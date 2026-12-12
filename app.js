@@ -1416,7 +1416,7 @@ function renderCollection() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn-outline collection-view";
-    button.textContent = "Рассмотреть";
+    button.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/></svg><span>Рассмотреть</span>';
     button.addEventListener("click",() => {
       let index = items.findIndex(entry => entry.id === item.id);
       if (index < 0) {
