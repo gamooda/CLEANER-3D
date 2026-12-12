@@ -96,6 +96,8 @@ scene.environmentIntensity = 1.18;
 scene.background = new THREE.Color(0xeee4d5);
 scene.backgroundBlurriness = .35;
 scene.backgroundIntensity = .68;
+canvas.dataset.environmentLoaded="fallback";
+canvas.dataset.environmentBackgroundBlur="0.35";
 roomEnvironment.dispose();
 pmrem.dispose();
 
