@@ -298,6 +298,7 @@ function createDirtLayers(root,itemIndex) {
   const elapsed=performance.now()-started;
   console.warn("[CLEANER-3D] "+(currentItem?.apiId || "model")+" total UV mask creation: "+elapsed.toFixed(1)+" ms for "+layers.length+" source meshes");
   if (elapsed>200) console.warn("[CLEANER-3D] WARNING: total UV mask creation exceeded 200 ms");
+  canvas.dataset.modelMaskResolution=String(layers[0]?.size || 0);
   if (!layers.length) triggerToast("У модели не найдена UV-развёртка для слоя загрязнений");
   return {elapsed,meshCount:layers.length};
 }
@@ -382,6 +383,7 @@ function clearCurrentModel() {
   currentModelRoot = null;
   canvas.dataset.modelTextureLoaded="false";
   canvas.dataset.modelTextureCount="0";
+  canvas.dataset.modelMaskResolution="0";
   modelPivot.rotation.set(0,0,0);
   modelPivot.position.set(0,0,0);
   for (const wave of activeWaves) {
