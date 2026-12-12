@@ -91,7 +91,7 @@ def main():
         "license": "CC0-1.0",
         "models": models,
     }
-    (ROOT / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (ROOT / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Catalog updated: {len(models)} models; {len(failures)} downloads failed")
     if not any(model["id"] == "jug-01" for model in models):
         raise SystemExit("Required Poly Haven Jug 01 model is missing")
