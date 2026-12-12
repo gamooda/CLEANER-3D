@@ -1536,14 +1536,19 @@ function refreshStats(notify=true) {
     }
   }
   const hint=$("liveInstruction");
+  hint.classList.remove("is-water","is-dry","is-complete");
   if (currentIsPreview) {
     hint.textContent="Очищенный экспонат из коллекции • чистый вид";
+    hint.classList.add("is-complete");
   } else if (stats.total&&stats.pct===100) {
     hint.textContent="Предмет полностью очищен • 100%";
+    hint.classList.add("is-complete");
   } else if (stats.wet>0&&currentTool==="water") {
     hint.textContent="Грязь размокла — выберите «Чистку»";
+    hint.classList.add("is-water");
   } else if (currentTool==="water") {
     hint.textContent="ЛКМ — размачивать корку • ПКМ — вращать • колесо — зум";
+    hint.classList.add("is-water");
   } else {
     hint.textContent="ЛКМ — счищать размокшую грязь • ПКМ — вращать";
   }
