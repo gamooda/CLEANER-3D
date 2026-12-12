@@ -1019,18 +1019,9 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
 
 function focusCameraAtPointer(clientX,clientY,zoom=true) {
   if (!currentModelRoot) return false;
-  const rect=canvas.getBoundingClientRect();
-  if (!rect.width||!rect.height) return false;
-  pointerNdc.x=((clientX-rect.left)/rect.width)*2-1;
-  pointerNdc.y=-((clientY-rect.top)/rect.height)*2+1;
-  raycaster.setFromCamera(pointerNdc,camera);
-  const targets=[];
-  currentModelRoot.traverse(node=>{
-    if (node.isMesh&&node.name!=="FullSurfaceDirt"&&node.visible) targets.push(node);
+  requestSurfaceRaycast(clientX,clientY,"focus",hit=>{
+    if (hit) animateCameraFocus(hit.point,zoom);
   });
-  const hits=raycaster.intersectObjects(targets,false);
-  if (!hits.length) return false;
-  animateCameraFocus(hits[0].point,zoom);
   return true;
 }
 
@@ -1068,17 +1059,29 @@ function toolFeedback() {
   toolFeedbackTimer=window.setTimeout(()=>wheel.classList.remove("is-working"),260);
 }
 
-function getPointerHit(event) {
-  const rect=canvas.getBoundingClientRect();
-  pointerNdc.x=((event.clientX-rect.left)/rect.width)*2-1;
-  pointerNdc.y=-((event.clientY-rect.top)/rect.height)*2+1;
-  raycaster.setFromCamera(pointerNdc,camera);
-  const targets=[];
-  modelPivot.traverse(node=>{
-    if (node.isMesh && node.userData.dirtLayer) targets.push(node);
+function requestSurfaceRaycast(clientX,clientY,mode,callback) {
+  pendingRaycast={clientX,clientY,mode,callback};
+  if (raycastScheduled) return;
+  raycastScheduled=true;
+  requestAnimationFrame(()=>{
+    raycastScheduled=false;
+    const job=pendingRaycast;
+    pendingRaycast=null;
+    if (!job||!currentModelRoot) { job?.callback?.(null); return; }
+    const rect=canvas.getBoundingClientRect();
+    if (!rect.width||!rect.height) { job.callback?.(null); return; }
+    pointerNdc.x=((job.clientX-rect.left)/rect.width)*2-1;
+    pointerNdc.y=-((job.clientY-rect.top)/rect.height)*2+1;
+    raycaster.setFromCamera(pointerNdc,camera);
+    const targets=[];
+    modelPivot.traverse(node=>{
+      if (!node.isMesh||!node.visible||node.name==="FullSurfaceDirt") return;
+      if (job.mode==="focus"||node.userData.dirtLayer) targets.push(node);
+    });
+    canvas.dataset.raycastCount=String(Number(canvas.dataset.raycastCount||0)+1);
+    const hits=raycaster.intersectObjects(targets,false);
+    job.callback?.(hits.length?hits[0]:null);
   });
-  const hits=raycaster.intersectObjects(targets,false);
-  return hits.length?hits[0]:null;
 }
 
 function getBrushRadius() {
