@@ -330,19 +330,6 @@ class DirtLayer {
     return field;
   }
 
-  sampleSurfaceNoise(index) {
-    const x=(index%this.size)*this.noiseSize/this.size;
-    const y=Math.floor(index/this.size)*this.noiseSize/this.size;
-    const x0=Math.min(this.noiseSize-1,Math.floor(x));
-    const y0=Math.min(this.noiseSize-1,Math.floor(y));
-    const x1=Math.min(this.noiseSize-1,x0+1);
-    const y1=Math.min(this.noiseSize-1,y0+1);
-    const tx=x-x0,ty=y-y0;
-    const top=this.noise[y0*this.noiseSize+x0]+(this.noise[y0*this.noiseSize+x1]-this.noise[y0*this.noiseSize+x0])*tx;
-    const bottom=this.noise[y1*this.noiseSize+x0]+(this.noise[y1*this.noiseSize+x1]-this.noise[y1*this.noiseSize+x0])*tx;
-    const grain=this.hashNoise(index%this.size,Math.floor(index/this.size),this.seed+149);
-    return Math.max(0,Math.min(255,Math.round(top+(bottom-top)*ty+(grain-.5)*30)));
-  }
 
   buildCoverage() {
     const uv=this.mesh.geometry.attributes.uv;
@@ -407,10 +394,10 @@ class DirtLayer {
       surface[offset+3]=255;
       return;
     }
-    const noise=this.sampleSurfaceNoise(index);
+    const x=index&511;
+    const y=index>>9;
+    const noise=this.noise[(y>>1)*this.noiseSize+(x>>1)];
     const variation=(noise-128)/128;
-    const x=index%this.size;
-    const y=Math.floor(index/this.size);
     const foam=state===2&&this.hasDryEdge(x,y);
     let red,green,blue,alpha;
     if (state===2) {
@@ -442,7 +429,7 @@ class DirtLayer {
       green=green*.42+174*.58;
       blue=blue*.42+49*.58;
     }
-    const grain=(this.hashNoise(x,y,this.seed+211)-.5)*13;
+    const grain=((noise&15)-7.5)*.55;
     data[offset]=Math.max(0,Math.min(255,Math.round(red+grain)));
     data[offset+1]=Math.max(0,Math.min(255,Math.round(green+grain*.82)));
     data[offset+2]=Math.max(0,Math.min(255,Math.round(blue+grain*.64)));
