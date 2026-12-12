@@ -53,9 +53,17 @@ jobs:
               assert re.search(r"(?:^|[_/])(diff|albedo|base_?color)(?:[_./]|$)", diffuse, re.I), f"Invalid diffuse map name: {model_id}"
               assert include[diffuse].startswith("https://"), f"Invalid diffuse URL: {model_id}"
               assert not any(key in model for key in ("fastAsset", "fastStart", "fastVerified")), f"Texture-free fallback still present: {model_id}"
+          cached = [model for model in models if model.get("localTexturedAsset")]
+          assert len(cached) >= 5, "At least five local GLBs with original embedded PBR textures are required"
+          for model in cached:
+              asset = Path(model["localTexturedAsset"])
+              assert asset.is_file(), f"Missing original textured GLB cache: {asset}"
+              data = asset.read_bytes()
+              assert data[:4] == b"glTF", f"Invalid original textured GLB: {asset}"
+              assert len(data) <= 24 * 1024 * 1024, f"Original textured GLB exceeds size limit: {asset}"
           assert catalog.get("maxBasePolygons") == 12000, "Catalog base polygon limit must be 12,000"
           assert catalog.get("maxTriangles") == 25000, "Runtime triangle limit must be 25,000"
-          print(f"Validated {len(models)} original 1K glTF models with diffuse textures, 12,000 base polygons and 25,000 runtime triangles")
+          print(f"Validated {len(models)} original 1K glTF models, {len(cached)} local textured GLBs, diffuse maps, 12,000 base polygons and 25,000 runtime triangles")
           PY
       - name: Set up Node.js for Playwright
         uses: actions/setup-node@v4
