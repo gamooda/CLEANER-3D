@@ -383,10 +383,11 @@ class DirtLayer {
 
   hasDryEdge(x,y) {
     const size=this.size;
-    return (x>0&&this.state[y*size+x-1]===1)||
-      (x<size-1&&this.state[y*size+x+1]===1)||
-      (y>0&&this.state[(y-1)*size+x]===1)||
-      (y<size-1&&this.state[(y+1)*size+x]===1);
+    const isRim=index=>this.coverage[index]&&this.state[index]!==2;
+    return (x>0&&isRim(y*size+x-1))||
+      (x<size-1&&isRim(y*size+x+1))||
+      (y>0&&isRim((y-1)*size+x))||
+      (y<size-1&&isRim((y+1)*size+x));
   }
 
   writePixel(index,state) {
