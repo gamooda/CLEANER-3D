@@ -16,7 +16,13 @@ const mime={
 
 const server=createServer(async(request,response)=>{
   try {
-    const pathname=decodeURIComponent(new URL(request.url,"http://127.0.0.1").pathname);
+    let pathname=decodeURIComponent(new URL(request.url,"http://127.0.0.1").pathname);
+    if (pathname==="/") pathname="/index.html";
+    if (pathname==="/favicon.ico") {
+      response.writeHead(204);
+      response.end();
+      return;
+    }
     const file=resolve(root,"."+pathname);
     if (file!==root && !file.startsWith(root+sep)) {
       response.writeHead(403);
@@ -57,6 +63,7 @@ try {
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   const errors=[];
   const missing=[];
+  const failedRequests=[];
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",message=>{
     if (message.type()==="error") errors.push(message.text());
@@ -64,11 +71,15 @@ try {
   page.on("response",response=>{
     if (response.status()===404) missing.push(response.url()+" ("+response.status()+")");
   });
+  page.on("requestfailed",request=>{
+    failedRequests.push(request.url()+" ("+(request.failure()?.errorText || "failed")+")");
+  });
   await page.goto("http://127.0.0.1:"+address.port+"/",{waitUntil:"domcontentloaded",timeout:15000});
-  await page.locator("#startBtn").waitFor({state:"visible",timeout:10000});
-  const started=Date.now();
-  await page.locator("#startBtn").click();
-  await page.waitForFunction(()=>{
+  try {
+    await page.locator("#startBtn").waitFor({state:"visible",timeout:10000});
+    const started=Date.now();
+    await page.locator("#startBtn").click();
+    await page.waitForFunction(()=>{
     const canvas=document.getElementById("cleanCanvas");
     const overlay=document.getElementById("loadOverlay");
     return canvas?.dataset.modelLoaded==="true" && overlay && !overlay.classList.contains("visible");
@@ -88,16 +99,21 @@ try {
       overlayVisible:document.getElementById("loadOverlay")?.classList.contains("visible")
     };
   });
-  assert.equal(result.loaded,"true","3D model did not reach the canvas");
-  assert.equal(result.overlayVisible,false,"Loading overlay remained visible");
-  assert.ok(result.webgl,"WebGL context was not initialized");
-  assert.ok(result.width>0 && result.height>0,"Canvas has no drawable size");
-  assert.ok(result.triangles>0 && result.triangles<=25000,"Runtime triangle count is outside the limit");
-  assert.ok(result.layers>0,"Dirt masks were not initialized");
-  assert.ok(elapsed<=3000,"First verified model took "+elapsed+" ms; expected at most 3,000 ms");
-  assert.deepEqual(errors,[],"Browser console contains errors: "+errors.join(" | "));
-  assert.deepEqual(missing,[],"Browser received 404 responses: "+missing.join(" | "));
-  console.log(JSON.stringify({status:"passed",elapsedMs:elapsed,...result,consoleErrors:errors,notFound:missing},null,2));
+    assert.equal(result.title,"Vintage Pocket Watch","Unexpected first model was selected");
+    assert.equal(result.loaded,"true","3D model did not reach the canvas");
+    assert.equal(result.overlayVisible,false,"Loading overlay remained visible");
+    assert.ok(result.webgl,"WebGL context was not initialized");
+    assert.ok(result.width>0 && result.height>0,"Canvas has no drawable size");
+    assert.ok(result.triangles>0 && result.triangles<=25000,"Runtime triangle count is outside the limit");
+    assert.ok(result.layers>0,"Dirt masks were not initialized");
+    assert.ok(elapsed<=3000,"First verified model took "+elapsed+" ms; expected at most 3,000 ms");
+    assert.deepEqual(errors,[],"Browser console contains errors: "+errors.join(" | "));
+    assert.deepEqual(missing,[],"Browser received 404 responses: "+missing.join(" | "));
+    console.log(JSON.stringify({status:"passed",elapsedMs:elapsed,...result,consoleErrors:errors,notFound:missing,failedRequests},null,2));
+  } catch (error) {
+    console.error("HEADLESS_BROWSER_DIAGNOSTICS",JSON.stringify({errors,missing,failedRequests,pageErrors:await page.locator("body").innerText().catch(()=> "")},null,2));
+    throw error;
+  }
 } finally {
   await browser.close();
   await new Promise(resolveServer=>server.close(resolveServer));
