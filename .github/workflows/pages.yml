@@ -53,14 +53,25 @@ jobs:
               assert re.search(r"(?:^|[_/])(diff|albedo|base_?color)(?:[_./]|$)", diffuse, re.I), f"Invalid diffuse map name: {model_id}"
               assert include[diffuse].startswith("https://"), f"Invalid diffuse URL: {model_id}"
               assert not any(key in model for key in ("fastAsset", "fastStart", "fastVerified")), f"Texture-free fallback still present: {model_id}"
+          starter_ids = ["vintage_pocket_watch", "medical_box", "jug_01", "metal_jug", "bench_vice_01"]
+          assert [model.get("apiId") for model in models[:5]] == starter_ids, "The five verified first-load models must stay at the top of the catalog"
           cached = [model for model in models if model.get("localTexturedAsset")]
+          cached_by_id = {model.get("apiId"): model for model in cached}
+          assert all(asset_id in cached_by_id for asset_id in starter_ids), "All five first-load models need real local textured GLB files"
           assert len(cached) >= 5, "At least five local GLBs with original embedded PBR textures are required"
           for model in cached:
               asset = Path(model["localTexturedAsset"])
+              assert str(asset).startswith("assets/models/textured-cache/"), f"Unexpected local GLB path: {asset}"
               assert asset.is_file(), f"Missing original textured GLB cache: {asset}"
               data = asset.read_bytes()
               assert data[:4] == b"glTF", f"Invalid original textured GLB: {asset}"
               assert len(data) <= 24 * 1024 * 1024, f"Original textured GLB exceeds size limit: {asset}"
+              json_length = int.from_bytes(data[12:16], "little")
+              gltf = json.loads(data[20:20 + json_length].decode("utf-8").strip())
+              assert gltf.get("images"), f"Textured GLB has no embedded images: {asset}"
+              assert any("bufferView" in image and image.get("mimeType", "").startswith("image/") for image in gltf["images"]), f"Textured GLB has no embedded PBR images: {asset}"
+              assert not any(image.get("uri") for image in gltf["images"]), f"Textured GLB contains external image links: {asset}"
+              assert any(material.get("pbrMetallicRoughness", {}).get("baseColorTexture") for material in gltf.get("materials", [])), f"Textured GLB has no base color map: {asset}"
           assert catalog.get("maxBasePolygons") == 12000, "Catalog base polygon limit must be 12,000"
           assert catalog.get("maxTriangles") == 25000, "Runtime triangle limit must be 25,000"
           print(f"Validated {len(models)} original 1K glTF models, {len(cached)} local textured GLBs, diffuse maps, 12,000 base polygons and 25,000 runtime triangles")
