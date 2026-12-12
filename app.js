@@ -960,6 +960,10 @@ function optimizeModel(root) {
 
 function clearCurrentModel() {
   cameraFocusMotion=null;
+  clearPartFlashes();
+  partProgressRows.clear();
+  $("partProgressList")?.replaceChildren();
+  $("partTooltip")?.classList.remove("visible");
   for (const layer of layers) layer.dispose();
   layers = [];
   const oldRoots = [...modelPivot.children];
@@ -1035,6 +1039,8 @@ function showLoading(visible,message="Загрузка модели…",progress
 
 function updateCaption(item) {
   $("objectTitle").textContent=item.title;
+  $("partProgressList")?.replaceChildren();
+  partProgressRows.clear();
   const category=String(item.category||"Коллекционный предмет").split("/")[0].trim();
   $("categoryBadge").textContent=category||"Коллекционный предмет";
   const source=item.source||"Открытая библиотека моделей • CC0";
@@ -1289,6 +1295,7 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
     canvas.dataset.modelDirtPbr="false";
     canvas.dataset.modelDirtRoughnessDry="0";
     canvas.dataset.modelDirtRoughnessWet="0";
+    canvas.dataset.modelPartCount="0";
     loadedRoot = await loadPolyHavenModel(currentItem,progress => {
       if (token !== loadingToken) return;
       showLoading(true,"Загрузка геометрии модели…",Math.min(90,progress));
@@ -1315,7 +1322,7 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
     canvas.dataset.modelRendered="true";
     console.warn("[CLEANER-3D] "+currentItem.apiId+" 96%: base model rendered in "+(performance.now()-firstRenderStarted).toFixed(1)+" ms; attached after "+(performance.now()-attachStarted).toFixed(1)+" ms");
     if (!currentIsPreview) {
-      showLoading(true,"Создание маски грязи…",97);
+      showLoading(true,"Создание маски грязи и списка деталей…",97);
       const maskStarted=performance.now();
       createDirtLayers(currentModelRoot,currentIdx);
       canvas.dataset.modelDirtPbr=String(layers.length>0&&layers.every(layer=>layer.material.map===layer.colorTexture&&layer.material.roughnessMap===layer.surfaceTexture&&layer.material.bumpMap===layer.surfaceTexture&&layer.material.clearcoatRoughnessMap===layer.surfaceTexture));
@@ -1326,6 +1333,7 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
     refreshStats(false);
     canvas.dataset.modelTriangles=String(actualTriangles);
     canvas.dataset.modelLayerCount=String(layers.length);
+    canvas.dataset.modelPartCount=String(layers.reduce((sum,layer)=>sum+layer.parts.length,0));
     canvas.dataset.modelTextureLoaded="true";
     canvas.dataset.modelTextureCount=String(textureStats.count);
     canvas.dataset.modelTextureWidth=String(textureStats.maxWidth);
@@ -1453,43 +1461,77 @@ function showCursorRatio(pct,left,duration=1200) {
 }
 
 function refreshStats(notify=true) {
-  const stats = getCleaningStats();
-  if (notify && stats.pct > lastReportedPercent) {
-    lastReportedPercent = stats.pct;
+  const stats=getCleaningStats();
+  if (notify&&stats.pct>lastReportedPercent) {
+    lastReportedPercent=stats.pct;
     showCursorRatio(stats.pct,stats.left,1200);
   }
-  if (!currentIsPreview && currentItem && stats.total > 0 && stats.pct === 100) storeCompletedItem(currentItem);
-  const hint = $("liveInstruction");
+  if (!currentIsPreview&&currentItem&&stats.total>0&&stats.pct===100) {
+    if (completedToastForId!==currentItem.id) {
+      completedToastForId=currentItem.id;
+      storeCompletedItem(currentItem);
+    }
+  }
+  const hint=$("liveInstruction");
   if (currentIsPreview) {
-    hint.textContent = "Очищенный экспонат из коллекции • чистый вид";
-  } else if (stats.total && stats.pct === 100) {
-    hint.textContent = "Предмет полностью очищен • 100%";
-  } else if (stats.wet > 0 && currentTool === "water") {
-    hint.textContent = "Грязь размокла — выберите «Чистку» в колесе снизу";
-  } else if (currentTool === "water") {
-    hint.textContent = "ЛКМ — размачивать корку • ПКМ — искать загрязнения • колесо — зум";
+    hint.textContent="Очищенный экспонат из коллекции • чистый вид";
+  } else if (stats.total&&stats.pct===100) {
+    hint.textContent="Предмет полностью очищен • 100%";
+  } else if (stats.wet>0&&currentTool==="water") {
+    hint.textContent="Грязь размокла — выберите «Чистку»";
+  } else if (currentTool==="water") {
+    hint.textContent="ЛКМ — размачивать корку • ПКМ — вращать • колесо — зум";
   } else {
-    hint.textContent = "ЛКМ — счищать размокшую грязь • ПКМ — искать загрязнения";
+    hint.textContent="ЛКМ — счищать размокшую грязь • ПКМ — вращать";
   }
   return stats;
 }
 
-function triggerToast(message) {
+function triggerToast(message,type="info") {
   const toast=$("softToast");
-  toast.textContent=message;
+  const icon=$("toastIcon");
+  const text=$("toastMessage");
+  const icons={
+    info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l4.9 4.9a6.9 6.9 0 1 1-9.8 0z"/><path d="M9 15.5c.5 1.2 1.5 1.8 3 1.8"/></svg>',
+    warning:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 22 20H2L12 3z"/><path d="M12 9v5m0 3v.2"/></svg>',
+    part:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/><path d="M12 2.5 14.5 5l3.5.5.5 3.5 2.5 3-2.5 3-.5 3.5-3.5.5-2.5 2.5-2.5-2.5-3.5-.5-.5-3.5L3 12l2.5-3 .5-3.5L9.5 5 12 2.5z"/></svg>',
+    success:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>',
+    complete:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.5 6.2L21 9l-5 4.2 1.4 6.5L12 16.3l-5.4 3.4L8 13.2 3 9l6.5-.8L12 2z"/><path d="M3 21h18"/></svg>'
+  };
+  toast.classList.remove("is-info","is-warning","is-part","is-success","is-complete");
+  toast.classList.add("is-"+type);
+  text.textContent=message;
+  icon.innerHTML=icons[type]||icons.info;
   toast.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>toast.classList.remove("show"),1900);
+  const duration=type==="complete"?3600:type==="part"?2800:type==="warning"?2500:2300;
+  toastTimer=setTimeout(()=>toast.classList.remove("show"),duration);
 }
 
 function interactWithHit(hit) {
-  if (currentIsPreview || !hit || !hit.uv || !hit.object.userData.dirtLayer) return;
-  const result=hit.object.userData.dirtLayer.apply(hit.uv,currentTool,getBrushRadius());
-  if (result.dry && currentTool==="brush" && performance.now()>dryToastCooldown) {
-    triggerToast("Сухая грязь не счищается — сначала размочите её водой");
+  if (currentIsPreview||!hit||!hit.uv||!hit.object.userData.dirtLayer) return;
+  const layer=hit.object.userData.dirtLayer;
+  const result=layer.apply(hit.uv,currentTool,getBrushRadius());
+  if (result.dry&&currentTool==="brush"&&performance.now()>dryToastCooldown) {
+    triggerToast("Сначала размочите сухую грязь водой","warning");
     dryToastCooldown=performance.now()+1200;
   }
-  if (result.changed) { toolFeedback(); refreshStats(true); }
+  if (result.wetAdded>0&&performance.now()>wetToastCooldown) {
+    triggerToast("Грязь размокла — теперь её можно счищать","info");
+    wetToastCooldown=performance.now()+1800;
+  }
+  if (result.completedParts?.length) {
+    for (const part of result.completedParts) flashCompletedPart(part);
+    const message=result.completedParts.length===1
+      ?"Деталь очищена: "+result.completedParts[0].name
+      :"Очищено деталей: "+result.completedParts.length;
+    triggerToast(message,"part");
+  }
+  if (result.changed) {
+    renderPartProgress();
+    toolFeedback();
+    refreshStats(true);
+  }
 }
 
 function triggerWave(hit) {
@@ -1514,8 +1556,11 @@ function chooseTool(tool) {
   currentTool=tool;
   $("btnWater").classList.toggle("selected",tool==="water");
   $("btnBrush").classList.toggle("selected",tool==="brush");
+  $("btnWater").classList.toggle("active",tool==="water");
+  $("btnBrush").classList.toggle("active",tool==="brush");
   $("hubActiveName").textContent=tool==="water"?"Вода":"Чистка";
   $("toolWheel").dataset.activeTool=tool;
+  $("toolWheel").setAttribute("aria-label",tool==="water"?"Активный инструмент: вода":"Активный инструмент: чистка");
   $("btnWater").setAttribute("aria-pressed",String(tool==="water"));
   $("btnBrush").setAttribute("aria-pressed",String(tool==="brush"));
   customCursor.classList.toggle("tool-water",tool==="water");
@@ -1553,6 +1598,7 @@ function animate() {
   }
   controls.update();
   for (const layer of layers) layer.flushTexture(now);
+  updatePartFlashes(now);
   for (let i=activeWaves.length-1;i>=0;i--) {
     const wave=activeWaves[i];
     const progress=Math.min(1,(now-wave.started)/wave.duration);
@@ -1623,7 +1669,13 @@ canvas.addEventListener("pointermove",event=>{
   if (middlePointer&&middlePointer.id===event.pointerId) {
     if (Math.hypot(event.clientX-middlePointer.x,event.clientY-middlePointer.y)>4) middlePointer.moved=true;
   }
-  if (painting&&paintPointerId===event.pointerId) requestSurfaceRaycast(event.clientX,event.clientY,"paint",interactWithHit);
+  if (painting&&paintPointerId===event.pointerId) {
+    requestSurfaceRaycast(event.clientX,event.clientY,"paint",interactWithHit);
+  } else if (currentModelRoot&&!currentIsPreview) {
+    requestSurfaceRaycast(event.clientX,event.clientY,"hover",hit=>updatePartTooltip(hit,event.clientX,event.clientY));
+  } else {
+    $("partTooltip")?.classList.remove("visible");
+  }
 });
 
 canvas.addEventListener("pointerup",event=>{
@@ -1657,6 +1709,7 @@ canvas.addEventListener("pointercancel",()=>{
   middlePointer=null;
   customCursor.classList.remove("is-down");
 });
+canvas.addEventListener("pointerleave",()=>$("partTooltip")?.classList.remove("visible"));
 canvas.addEventListener("contextmenu",event=>event.preventDefault());
 canvas.addEventListener("auxclick",event=>{if(event.button===1)event.preventDefault();});
 
@@ -1772,7 +1825,7 @@ function storeCompletedItem(item) {
     console.warn("Unable to save collection:",error);
   }
   updateCollectionButton();
-  triggerToast("Предмет добавлен в коллекцию");
+  triggerToast("Предмет отмыт на 100% и добавлен в коллекцию","complete");
 }
 
 function updateCollectionButton() {
