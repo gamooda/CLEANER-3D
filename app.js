@@ -57,6 +57,7 @@ let baseDistance = 3.35;
 let lastFrameTime = performance.now();
 const completedItems = readCompletedItems();
 const activeWaves = [];
+let environmentBackgroundTexture = null;
 
 const scene = new THREE.Scene();
 scene.background = null;
@@ -97,75 +98,113 @@ let environmentSourceTexture = null;
 scene.environment = environmentTexture;
 scene.environmentIntensity = 1.18;
 scene.background = new THREE.Color(0xeee4d5);
-scene.backgroundBlurriness = .35;
+scene.backgroundBlurriness = .02;
 scene.backgroundIntensity = .68;
 canvas.dataset.environmentLoaded="fallback";
-canvas.dataset.environmentBackgroundBlur="0.35";
+canvas.dataset.environmentBackgroundBlur="0.02";
 roomEnvironment.dispose();
 pmrem.dispose();
 
 async function loadWorkshopEnvironment() {
-  const fallbackUrl="https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/artist_workshop_1k.hdr";
+  const fallbackHdrUrl="https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/artist_workshop_1k.hdr";
+  const fallbackJpgUrl="https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/artist_workshop.jpg";
   let expired=false;
   let timeoutId=0;
-  let sourceTexture=null;
+  let hdrSourceTexture=null;
+  let jpgSourceTexture=null;
   const timeout=new Promise((resolve,reject)=>{
     timeoutId=window.setTimeout(()=>{
       expired=true;
-      reject(new Error("Artist Workshop HDRI timed out after 10 seconds"));
-    },10000);
+      reject(new Error("Artist Workshop environment timed out after 18 seconds"));
+    },18000);
   });
   const loading=(async()=>{
-    let url=fallbackUrl;
+    let hdrUrl=fallbackHdrUrl;
+    let backgroundUrl=fallbackJpgUrl;
     try {
       const response=await fetch(POLYHAVEN_API_ROOT+"/files/artist_workshop",{cache:"force-cache"});
       if (response.ok) {
         const payload=await response.json();
         const files=payload.data||payload;
-        url=files.hdri?.["1k"]?.hdr?.url||fallbackUrl;
+        hdrUrl=files.hdri?.["1k"]?.hdr?.url||fallbackHdrUrl;
+        backgroundUrl=files.tonemapped?.url||fallbackJpgUrl;
       } else {
-        console.warn("[CLEANER-3D] Artist Workshop API returned HTTP "+response.status+"; using its verified 1K URL");
+        console.warn("[CLEANER-3D] Artist Workshop API returned HTTP "+response.status+"; using official asset URLs");
       }
     } catch (error) {
-      console.warn("[CLEANER-3D] Artist Workshop API unavailable; using the verified official 1K HDR URL");
+      console.warn("[CLEANER-3D] Artist Workshop API unavailable; using official HDR and tonemapped JPG URLs");
     }
-    sourceTexture=await new RGBELoader().setDataType(THREE.HalfFloatType).loadAsync(url);
+    const loaded=await Promise.all([
+      new RGBELoader().setDataType(THREE.HalfFloatType).loadAsync(hdrUrl),
+      new THREE.TextureLoader().loadAsync(backgroundUrl)
+    ]);
+    hdrSourceTexture=loaded[0];
+    jpgSourceTexture=loaded[1];
     if (expired) {
-      sourceTexture.dispose();
+      hdrSourceTexture.dispose();
+      jpgSourceTexture.dispose();
       return false;
     }
-    sourceTexture.mapping=THREE.EquirectangularReflectionMapping;
+    hdrSourceTexture.mapping=THREE.EquirectangularReflectionMapping;
     const generator=new THREE.PMREMGenerator(renderer);
     generator.compileEquirectangularShader();
-    const generated=generator.fromEquirectangular(sourceTexture).texture;
+    const generatedEnvironment=generator.fromEquirectangular(hdrSourceTexture).texture;
     generator.dispose();
+    const sourceImage=jpgSourceTexture.image;
+    const maxWidth=Math.min(4096,renderer.capabilities.maxTextureSize||4096);
+    const targetWidth=Math.max(1,Math.min(sourceImage.width,maxWidth));
+    const targetHeight=Math.max(1,Math.round(sourceImage.height*targetWidth/sourceImage.width));
+    const backgroundCanvas=document.createElement("canvas");
+    backgroundCanvas.width=targetWidth;
+    backgroundCanvas.height=targetHeight;
+    const backgroundContext=backgroundCanvas.getContext("2d",{alpha:false});
+    if (!backgroundContext) throw new Error("Could not create the workshop panorama canvas");
+    backgroundContext.drawImage(sourceImage,0,0,targetWidth,targetHeight);
+    const generatedBackground=new THREE.CanvasTexture(backgroundCanvas);
+    generatedBackground.colorSpace=THREE.SRGBColorSpace;
+    generatedBackground.mapping=THREE.EquirectangularReflectionMapping;
+    generatedBackground.minFilter=THREE.LinearFilter;
+    generatedBackground.magFilter=THREE.LinearFilter;
+    generatedBackground.generateMipmaps=false;
+    generatedBackground.needsUpdate=true;
     const previousEnvironment=environmentTexture;
-    const previousBackground=environmentSourceTexture;
-    environmentTexture=generated;
-    environmentSourceTexture=sourceTexture;
-    scene.environment=generated;
+    const previousEnvironmentSource=environmentSourceTexture;
+    const previousBackground=environmentBackgroundTexture;
+    environmentTexture=generatedEnvironment;
+    environmentSourceTexture=hdrSourceTexture;
+    environmentBackgroundTexture=generatedBackground;
+    scene.environment=generatedEnvironment;
     scene.environmentIntensity=1.18;
-    scene.background=sourceTexture;
-    scene.backgroundBlurriness=.35;
-    scene.backgroundIntensity=.68;
-    if (previousEnvironment&&previousEnvironment!==generated) previousEnvironment.dispose();
-    if (previousBackground&&previousBackground!==sourceTexture) previousBackground.dispose();
+    scene.background=generatedBackground;
+    scene.backgroundBlurriness=.02;
+    scene.backgroundIntensity=.78;
+    if (previousEnvironment&&previousEnvironment!==generatedEnvironment) previousEnvironment.dispose();
+    if (previousEnvironmentSource&&previousEnvironmentSource!==hdrSourceTexture) previousEnvironmentSource.dispose();
+    if (previousBackground&&previousBackground!==generatedBackground) previousBackground.dispose();
+    jpgSourceTexture.dispose();
+    jpgSourceTexture=null;
     canvas.dataset.environmentLoaded="true";
-    canvas.dataset.environmentBackgroundBlur="0.35";
-    console.warn("[CLEANER-3D] Artist Workshop HDRI ready: official 1K HDR, PMREM reflections, background blur 0.35");
+    canvas.dataset.environmentBackgroundLoaded="true";
+    canvas.dataset.environmentBackgroundWidth=String(targetWidth);
+    canvas.dataset.environmentBackgroundHeight=String(targetHeight);
+    canvas.dataset.environmentBackgroundFormat="jpg";
+    canvas.dataset.environmentBackgroundBlur="0.02";
+    console.warn("[CLEANER-3D] Artist Workshop ready: 1K HDR PMREM lighting and sharp "+targetWidth+"px tonemapped JPG panorama");
     return true;
   })();
   try {
     return await Promise.race([loading,timeout]);
   } catch (error) {
-    console.warn("[CLEANER-3D] Artist Workshop HDRI unavailable; keeping the soft studio fallback: "+error.message);
+    console.warn("[CLEANER-3D] Artist Workshop panorama unavailable; keeping the studio fallback: "+error.message);
     scene.environment=environmentTexture;
     scene.background=new THREE.Color(0xeee4d5);
-    scene.backgroundBlurriness=.35;
+    scene.backgroundBlurriness=.02;
     scene.backgroundIntensity=.68;
     canvas.dataset.environmentLoaded="fallback";
-    canvas.dataset.environmentBackgroundBlur="0.35";
-    if (sourceTexture&&expired) sourceTexture.dispose();
+    canvas.dataset.environmentBackgroundLoaded="false";
+    canvas.dataset.environmentBackgroundBlur="0.02";
+    if (hdrSourceTexture&&expired) hdrSourceTexture.dispose();
+    if (jpgSourceTexture) jpgSourceTexture.dispose();
     return false;
   } finally {
     window.clearTimeout(timeoutId);
