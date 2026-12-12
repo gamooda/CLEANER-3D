@@ -106,7 +106,13 @@ try {
   });
   page.on("request",request=>requests.push(request.url()));
   page.on("requestfailed",request=>{
-    failedRequests.push(request.url()+" ("+(request.failure()?.errorText||"failed")+")");
+    const url=request.url();
+    const error=request.failure()?.errorText||"failed";
+    if (error==="net::ERR_ABORTED" && /_(?:arm|nor_gl|rough|metal|ao|disp|bump)_1k\.(?:jpg|jpeg|png|webp)$/i.test(url)) {
+      warnings.push("Optional PBR texture request cancelled after the texture deadline: "+url);
+      return;
+    }
+    failedRequests.push(url+" ("+error+")");
   });
   page.on("response",response=>{
     successfulResponses.push({url:response.url(),status:response.status()});
