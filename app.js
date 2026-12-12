@@ -196,6 +196,8 @@ class DirtLayer {
     this.overlay.frustumCulled = mesh.frustumCulled;
     this.overlay.raycast = () => {};
     mesh.add(this.overlay);
+    const uvTriangles=this.mesh.geometry.index ? this.mesh.geometry.index.count/3 : this.mesh.geometry.attributes.position.count/3;
+    console.warn("[CLEANER-3D] "+this.label+" mask start; triangles="+Math.round(uvTriangles)+"; uv="+this.mesh.geometry.attributes.uv.count);
     const coverageStarted = performance.now();
     this.buildCoverage();
     this.coverageTime = performance.now()-coverageStarted;
@@ -446,6 +448,7 @@ function createDirtLayers(root,itemIndex) {
     node.userData.cleanMaterial=node.material;
     const layerIndex=++meshIndex;
     const label=(currentItem?.apiId || currentItem?.id || "model")+" mesh "+layerIndex;
+    console.warn("[CLEANER-3D] "+label+" preparing UV mask");
     const layer=new DirtLayer(node,(itemIndex+1)*991+(layerIndex*317),label);
     node.userData.dirtLayer=layer;
     layers.push(layer);

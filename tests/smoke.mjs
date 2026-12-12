@@ -73,9 +73,17 @@ try {
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",message=>{
     if (message.type()==="error") errors.push(message.text());
-    if (message.type()==="warning") warnings.push(message.text());
+    if (message.type()==="warning") {
+      warnings.push(message.text());
+      console.log("BROWSER_WARNING "+message.text());
+    }
+    if (message.type()==="log") console.log("BROWSER_LOG "+message.text());
   });
   page.on("request",request=>requests.push(request.url()));
+  page.on("requestfailed",request=>{
+    failedRequests.push(request.url()+" ("+(request.failure()?.errorText || "failed")+")");
+    console.log("BROWSER_REQUEST_FAILED "+request.url()+" "+(request.failure()?.errorText || "failed"));
+  });
   page.on("response",response=>{
     if (response.status()===404) missing.push(response.url()+" ("+response.status()+")");
   });
