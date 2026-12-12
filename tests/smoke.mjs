@@ -85,15 +85,17 @@ const browser=await chromium.launch({
   ]
 });
 
+let page=null;
+const errors=[];
+const warnings=[];
+const missing=[];
+const badResponses=[];
+const failedRequests=[];
+const requests=[];
+const successfulResponses=[];
+
 try {
-  const page=await browser.newPage({viewport:{width:1440,height:900}});
-  const errors=[];
-  const warnings=[];
-  const missing=[];
-  const badResponses=[];
-  const failedRequests=[];
-  const requests=[];
-  const successfulResponses=[];
+  page=await browser.newPage({viewport:{width:1440,height:900}});
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",message=>{
     if (message.type()==="error") errors.push(message.text());
