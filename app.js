@@ -15,7 +15,7 @@ const iconBrushSVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none
 const MAX_TRIANGLES = 25000;
 const MAX_BASE_POLYGONS = 12000;
 const MAX_TEXTURE_SIZE = 1024;
-const MODEL_LOAD_TIMEOUT_MS = 10000;
+const MODEL_LOAD_TIMEOUT_MS = 15000;
 const POLYHAVEN_API_ROOT = "https://api.polyhaven.com";
 const COMPLETED_STORAGE_KEY = "cleaner3d.completed.v2";
 const fallbackItems = [];
@@ -213,18 +213,35 @@ class DirtLayer {
   }
 
   writePixel(index,state) {
-    const data=this.imageData.data,offset=index*4;
-    if (!state) { data[offset]=0; data[offset+1]=0; data[offset+2]=0; data[offset+3]=0; return; }
+    const data=this.imageData.data;
+    const offset=index*4;
+    if (!state) {
+      data[offset]=0;
+      data[offset+1]=0;
+      data[offset+2]=0;
+      data[offset+3]=0;
+      return;
+    }
     const noise=(((Math.imul(index+1,1664525)+this.seed)>>>0)%29)-14;
-    const base=state===2?(this.highlighted?[255,174,49]:[19,40,49]):(this.highlighted?[255,137,28]:[70,49,35]);
-    data[offset]=Math.max(0,Math.min(255,base[0]+noise));
-    data[offset+1]=Math.max(0,Math.min(255,base[1]+noise*.78));
-    data[offset+2]=Math.max(0,Math.min(255,base[2]+noise*.62));
+    let red=0,green=0,blue=0;
+    if (state===2) {
+      if (this.highlighted) { red=255; green=174; blue=49; }
+      else { red=19; green=40; blue=49; }
+    } else {
+      if (this.highlighted) { red=255; green=137; blue=28; }
+      else { red=70; green=49; blue=35; }
+    }
+    data[offset]=Math.max(0,Math.min(255,red+noise));
+    data[offset+1]=Math.max(0,Math.min(255,green+noise*.78));
+    data[offset+2]=Math.max(0,Math.min(255,blue+noise*.62));
     data[offset+3]=state===2?228:250;
   }
 
   draw() {
-    for (let i=0;i<this.state.length;i++) this.writePixel(i,this.state[i]);
+    const states=this.state;
+    for (let i=0;i<states.length;i++) {
+      if (states[i]) this.writePixel(i,states[i]);
+    }
     this.context.putImageData(this.imageData,0,0);
     this.colorTexture.needsUpdate=true;
   }
@@ -490,6 +507,24 @@ function getDiffuseTextureIndices(document) {
   return indices;
 }
 
+function removeTextureReferencesForImage(document,imageIndex) {
+  const textureIndices=new Set();
+  for (let index=0;index<(document.textures||[]).length;index++) {
+    const texture=document.textures[index];
+    const source=texture?.extensions?.KHR_texture_basisu?.source ?? texture?.source;
+    if (source===imageIndex) textureIndices.add(index);
+  }
+  const visit=value=>{
+    if (!value || typeof value!=="object") return;
+    for (const [key,child] of Object.entries(value)) {
+      if (/texture$/i.test(key) && child && Number.isInteger(child.index) && textureIndices.has(child.index)) {
+        delete value[key];
+      } else if (child && typeof child==="object") visit(child);
+    }
+  };
+  for (const material of document.materials || []) visit(material);
+}
+
 function inspectDiffuseTextures(root,item) {
   const maps=new Set();
   let maxWidth=0,maxHeight=0;
@@ -499,9 +534,9 @@ function inspectDiffuseTextures(root,item) {
     for (const material of materials) {
       const texture=material?.map;
       if (!texture?.isTexture) continue;
-      const image=texture.image || texture.source?.data;
-      const width=image?.width || image?.naturalWidth || image?.videoWidth || image?.data?.width || 0;
-      const height=image?.height || image?.naturalHeight || image?.videoHeight || image?.data?.height || 0;
+      const image=texture.image||texture.source?.data;
+      const width=image?.width||image?.naturalWidth||image?.videoWidth||image?.data?.width||0;
+      const height=image?.height||image?.naturalHeight||image?.videoHeight||image?.data?.height||0;
       if (!width||!height) throw new Error("Не удалось декодировать оригинальную diffuse-текстуру модели "+(item.apiId||item.id));
       maps.add(texture);
       maxWidth=Math.max(maxWidth,width);
@@ -551,9 +586,8 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
   const document=await modelResponse.json();
   const include=gltfFile.include||item.include||{};
   const entries=Object.entries(include);
-  const diffuseIndices=getDiffuseTextureIndices(document);
-  if (!diffuseIndices.size) throw new Error("В glTF модели "+apiId+" отсутствует diffuse/albedo map");
-  const images=document.images||[];
+  const diffuseImages=getDiffuseTextureIndices(document);
+  if (!diffuseImages.size) throw new Error("В glTF модели "+apiId+" отсутствует diffuse/albedo map");
   const tasks=[];
   for (const buffer of document.buffers||[]) {
     if (!buffer?.uri||/^(data:|blob:)/i.test(buffer.uri)) continue;
@@ -562,38 +596,77 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
     if (!found) found=entries.find(([key])=>path.endsWith("/"+normalizeAssetPath(key)));
     const url=found?(typeof found[1]==="string"?found[1]:found[1]?.url):"";
     if (!url&&!/^https?:\/\//i.test(buffer.uri)) throw new Error("Не найдена геометрическая зависимость "+buffer.uri+" для "+apiId);
-    tasks.push({kind:"buffer",target:buffer,uri:buffer.uri,url:url||buffer.uri});
+    tasks.push({kind:"buffer",target:buffer,uri:buffer.uri,url:url||buffer.uri,required:true});
   }
-  for (let i=0;i<images.length;i++) {
-    const image=images[i];
+  const images=document.images||[];
+  for (let index=0;index<images.length;index++) {
+    const image=images[index];
     if (!image?.uri||/^(data:|blob:)/i.test(image.uri)) continue;
     const path=normalizeAssetPath(image.uri);
     let found=entries.find(([key])=>normalizeAssetPath(key)===path);
     if (!found) found=entries.find(([key])=>path.endsWith("/"+normalizeAssetPath(key))||normalizeAssetPath(key).endsWith("/"+path));
     const url=found?(typeof found[1]==="string"?found[1]:found[1]?.url):"";
-    if (!url&&!/^https?:\/\//i.test(image.uri)) throw new Error("Не найдена обязательная PBR-текстура "+image.uri+" для "+apiId);
-    tasks.push({kind:"image",target:image,uri:image.uri,url:url||image.uri,index:i});
+    if (!url&&!/^https?:\/\//i.test(image.uri)) throw new Error("Не найдена PBR-текстура "+image.uri+" для "+apiId);
+    tasks.push({kind:"image",target:image,uri:image.uri,url:url||image.uri,index,required:diffuseImages.has(index)});
   }
-  const hasDiffuseSource=[...diffuseIndices].some(index=>images[index]?.uri||Number.isInteger(images[index]?.bufferView));
-  if (!hasDiffuseSource) throw new Error("Diffuse/albedo image не найдена в glTF модели "+apiId);
-  let loaded=0;
-  await Promise.all(tasks.map(async task=>{
-    const response=await fetchModelResource(task.url,signal,task.kind==="image"?"PBR-текстура "+task.uri:"Геометрия "+task.uri);
-    let objectUrl;
-    if (task.kind==="buffer") objectUrl=URL.createObjectURL(new Blob([await response.arrayBuffer()],{type:"application/octet-stream"}));
-    else {
-      const blob=await response.blob();
-      if (!blob.size) throw new Error("Пустая PBR-текстура "+task.uri);
-      objectUrl=URL.createObjectURL(blob);
+  if (![...diffuseImages].some(index=>images[index]?.uri||Number.isInteger(images[index]?.bufferView))) {
+    throw new Error("Diffuse/albedo image не найдена в glTF модели "+apiId);
+  }
+  const loadTask=async task=>{
+    const taskController=new AbortController();
+    task.controller=taskController;
+    const abort=()=>taskController.abort();
+    if (signal.aborted) abort();
+    else signal.addEventListener("abort",abort,{once:true});
+    try {
+      const response=await fetchModelResource(task.url,taskController.signal,task.kind==="image"?"PBR-текстура "+task.uri:"Геометрия "+task.uri);
+      let objectUrl;
+      if (task.kind==="buffer") objectUrl=URL.createObjectURL(new Blob([await response.arrayBuffer()],{type:"application/octet-stream"}));
+      else {
+        const blob=await response.blob();
+        if (!blob.size) throw new Error("Пустая PBR-текстура "+task.uri);
+        objectUrl=URL.createObjectURL(blob);
+      }
+      blobUrls.push(objectUrl);
+      task.target.uri=objectUrl;
+      return true;
+    } finally {
+      signal.removeEventListener("abort",abort);
     }
-    blobUrls.push(objectUrl);
-    task.target.uri=objectUrl;
-    loaded++;
-    onProgress(tasks.length?18+loaded/tasks.length*66:84);
-  }));
+  };
+  const requiredTasks=tasks.filter(task=>task.required);
+  await Promise.all(requiredTasks.map(loadTask));
+  onProgress(72);
+  const optionalTasks=tasks.filter(task=>!task.required);
+  const optionalPromises=optionalTasks.map(async task=>{
+    try {
+      await loadTask(task);
+      return true;
+    } catch (error) {
+      removeTextureReferencesForImage(document,task.index);
+      console.warn("[CLEANER-3D] "+apiId+": optional PBR map unavailable; diffuse map preserved: "+task.uri+" ("+error.message+")");
+      return false;
+    }
+  });
+  let optionalComplete=true;
+  if (optionalPromises.length) {
+    optionalComplete=await Promise.race([
+      Promise.all(optionalPromises).then(()=>true),
+      new Promise(resolve=>window.setTimeout(()=>resolve(false),1800))
+    ]);
+  }
+  if (!optionalComplete) {
+    const pending=optionalTasks.filter(task=>!task.target.uri || !task.target.uri.startsWith("blob:"));
+    for (const task of pending) {
+      task.controller?.abort();
+      removeTextureReferencesForImage(document,task.index);
+    }
+    await Promise.allSettled(optionalPromises);
+    console.warn("[CLEANER-3D] "+apiId+": remaining non-diffuse PBR maps omitted after 1.8 s; original diffuse map was loaded");
+  }
   onProgress(86);
   const started=performance.now();
-  console.warn("[CLEANER-3D] "+apiId+" 86%: parsing original geometry and 1K PBR textures; dependencies="+tasks.length);
+  console.warn("[CLEANER-3D] "+apiId+" 86%: parsing original geometry and diffuse/PBR textures");
   const gltf=await loader.parseAsync(JSON.stringify(document),"");
   const stats=inspectDiffuseTextures(gltf.scene,item);
   console.warn("[CLEANER-3D] "+apiId+" 92%: "+stats.count+" diffuse texture maps loaded; max="+stats.maxWidth+"x"+stats.maxHeight+"; parse="+(performance.now()-started).toFixed(1)+" ms");
