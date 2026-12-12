@@ -643,6 +643,10 @@ async function parseDirectGlb(item,signal,onProgress) {
 }
 
 async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
+  if (item.fastStart && item.fastVerified && item.fastAsset) {
+    console.warn("[CLEANER-3D] "+item.apiId+": loading pre-packed texture-free local GLB");
+    return parseDirectGlb(item,signal,onProgress);
+  }
   const apiId = getPolyHavenId(item);
   if (!apiId) return parseDirectGlb(item,signal,onProgress);
   onProgress(5);

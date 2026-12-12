@@ -44,8 +44,14 @@ jobs:
               assert isinstance(model.get("include"), dict), f"Missing dependency map: {model.get('id')}"
               for path, url in model["include"].items():
                   assert path and url.startswith("https://"), f"Invalid dependency URL: {model['apiId']} {path}"
-          fast = [model for model in catalog["models"] if model.get("fastStart") and model.get("fastVerified")]
-          assert len(fast) >= 3, "At least three URL-verified fast-start models are required"
+          fast = [model for model in catalog["models"] if model.get("fastStart") and model.get("fastVerified") and model.get("fastAsset")]
+          assert len(fast) >= 3, "At least three packed fast-start GLBs are required"
+          for model in fast:
+              asset = Path(model["fastAsset"])
+              assert asset.is_file(), f"Missing packed fast-start asset: {asset}"
+              data = asset.read_bytes()
+              assert data[:4] == b"glTF", f"Invalid fast-start GLB: {asset}"
+              assert len(data) <= 16 * 1024 * 1024, f"Fast-start GLB exceeds size limit: {asset}"
           assert catalog.get("maxBasePolygons") == 12000, "Catalog base polygon limit must be 12,000"
           assert catalog.get("maxTriangles") == 25000, "Runtime triangle limit must be 25,000"
           print(f"Validated {len(catalog['models'])} API models, {len(fast)} fast-start models, 12,000 base polygons and 25,000 runtime triangles")
