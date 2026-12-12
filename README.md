@@ -10,7 +10,7 @@
 
 Затем откройте `http://localhost:8000`. Сборка не требуется. Three.js и GLTFLoader подключаются как ES-модули через jsDelivr.
 
-## Каталог моделей
+## GitHub Pages\n\nПеред первым деплоем один раз откройте Settings → Pages → Build and deployment → Source и выберите GitHub Actions. После этого workflow автоматически проверяет JavaScript, JSON, Python и GLB-файлы, затем публикует сайт при каждом push в main.\n\n## Каталог моделей
 
 GLB-модели лежат в `assets/models/`. Файл `catalog.json` содержит названия, авторство, источники и лицензии. Для обновления набора запустите `python tools/sync_models.py` или workflow «Sync 3D models».
 
