@@ -1268,13 +1268,11 @@ canvas.addEventListener("pointerdown",event=>{
     return;
   }
   if (event.button!==0||event.detail>=2) return;
-  const hit=getPointerHit(event);
-  if (!hit||!hit.uv) return;
   painting=true;
   paintPointerId=event.pointerId;
   if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
   customCursor.classList.add("is-down");
-  interactWithHit(hit);
+  requestSurfaceRaycast(event.clientX,event.clientY,"paint",interactWithHit);
 });
 
 canvas.addEventListener("pointermove",event=>{
@@ -1285,14 +1283,14 @@ canvas.addEventListener("pointermove",event=>{
   if (middlePointer&&middlePointer.id===event.pointerId) {
     if (Math.hypot(event.clientX-middlePointer.x,event.clientY-middlePointer.y)>4) middlePointer.moved=true;
   }
-  if (painting&&paintPointerId===event.pointerId) interactWithHit(getPointerHit(event));
+  if (painting&&paintPointerId===event.pointerId) requestSurfaceRaycast(event.clientX,event.clientY,"paint",interactWithHit);
 });
 
 canvas.addEventListener("pointerup",event=>{
   if (event.button===2&&rightPointer&&rightPointer.id===event.pointerId) {
     const click=!rightPointer.moved&&!rightPointer.pan;
     rightPointer=null;
-    if (click) triggerWave(getPointerHit(event));
+    if (click) requestSurfaceRaycast(event.clientX,event.clientY,"focus",triggerWave);
   }
   if (event.button===1&&middlePointer&&middlePointer.id===event.pointerId) {
     const click=!middlePointer.moved;
