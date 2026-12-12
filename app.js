@@ -647,16 +647,24 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
   if (!apiId) return parseDirectGlb(item,signal,onProgress);
   onProgress(5);
   let fileTree;
-  try {
-    const apiResponse = await fetchModelResource(POLYHAVEN_API_ROOT+"/files/"+encodeURIComponent(apiId),signal,"Poly Haven API");
-    const payload = await apiResponse.json();
-    fileTree = payload.data || payload;
-  } catch (error) {
-    if (error.status===404) throw new Error("Poly Haven не нашёл модель "+apiId);
-    if (item.asset && item.include && Object.keys(item.include).length) {
-      fileTree = {gltf:{"1k":{gltf:{url:item.asset,include:item.include}}}};
-    } else {
-      throw error;
+  const catalogInclude=item.include && typeof item.include==="object" ? item.include : {};
+  if (item.asset && Object.keys(catalogInclude).length) {
+    fileTree={gltf:{"1k":{gltf:{url:item.asset,include:catalogInclude}}}};
+    console.warn("[CLEANER-3D] "+apiId+": using pre-verified Poly Haven API manifest from catalog.json");
+  } else {
+    try {
+      const apiResponse=await fetchModelResource(POLYHAVEN_API_ROOT+"/files/"+encodeURIComponent(apiId),signal,"Poly Haven API");
+      const payload=await apiResponse.json();
+      fileTree=payload.data || payload;
+    } catch (error) {
+      if (error.status===404) throw new Error("Poly Haven не нашёл модель "+apiId);
+      if (item.asset && Object.keys(catalogInclude).length) {
+        fileTree={gltf:{"1k":{gltf:{url:item.asset,include:catalogInclude}}}};
+      } else if (item.fastAsset) {
+        return parseDirectGlb(item,signal,onProgress);
+      } else {
+        throw error;
+      }
     }
   }
   const variants = fileTree.gltf || {};
