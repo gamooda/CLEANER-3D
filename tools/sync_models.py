@@ -332,6 +332,10 @@ def main():
     if not all(model.get("diffuseTexture") for model in models):
         raise RuntimeError("Catalog contains a model without an original diffuse/albedo texture")
     cache_count = build_textured_cache(models)
+    cache_ids = {model["apiId"] for model in models if model.get("localTexturedAsset")}
+    required_cache_ids = {"CoffeeTable_01", "Barrel_02"}
+    if not required_cache_ids.issubset(cache_ids):
+        raise RuntimeError(f"Missing local original-texture caches: {sorted(required_cache_ids - cache_ids)}")
     if cache_count < 5:
         raise RuntimeError(f"Only {cache_count} original textured GLB caches were built")
     catalog = {
