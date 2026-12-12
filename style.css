@@ -1043,3 +1043,9 @@ body.is-model-loading .empty-state{
   .tool-node,.tool-label,.icon-circle,.soft-toast,.part-tooltip{transition:none!important}
   .tool-node svg *{animation:none!important}
 }
+
+.tools-arc.is-working{animation:toolImpact .24s ease-out}
+body.is-model-loading .part-tooltip{opacity:0!important;pointer-events:none!important}
+.part-progress-row{position:relative}
+.part-progress-row.is-complete .part-row-value{color:#527d5a}
+.object-caption .part-progress-list:empty{display:none}
