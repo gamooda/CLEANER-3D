@@ -67,6 +67,7 @@ jobs:
           assert source.count("raycaster.setFromCamera") == 1, "Raycaster must be called through one RAF scheduler"
           assert 'backgroundBlurriness=.35' in source, "Artist Workshop background must be blurred"
           assert "roughness dry=1.0 wet=0.10" in source, "Wet and dry dirt roughness values changed"
+          assert "clearcoatRoughnessMap:this.surfaceTexture" in source, "Clearcoat roughness must respond to wet and dry surface states"
           print(f"Validated {len(models)} direct Poly Haven 1K models, {len(ids)} diffuse textures, 12,000 base polygons, 25,000 runtime triangles, 512 dirt masks and 30 Hz texture updates")
           PY
       - name: Set up Node.js for Playwright
