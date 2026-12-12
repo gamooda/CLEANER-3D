@@ -736,3 +736,5 @@ body.is-model-loading .empty-state{
   pointer-events:none !important;
   transition:opacity .34s ease,transform .34s ease;
 }
+
+.object-caption{transition:opacity .34s ease,transform .34s ease,filter .34s ease}
