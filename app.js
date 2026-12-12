@@ -849,8 +849,7 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
     canvas.dataset.modelLoaded="true";
     showLoading(true,"Готово",100);
     console.warn("[CLEANER-3D] "+currentItem.apiId+" 99%: geometry, scene and UV masks ready; total "+(performance.now()-loadStarted).toFixed(1)+" ms");
-    await new Promise(resolve=>setTimeout(resolve,80));
-    showLoading(false);
+    $("loadOverlay").classList.remove("visible");
     console.warn("[CLEANER-3D] "+currentItem.apiId+" 100%: loading overlay hidden; total "+(performance.now()-loadStarted).toFixed(1)+" ms");
     return true;
   } catch (error) {

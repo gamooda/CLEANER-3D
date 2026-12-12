@@ -117,13 +117,17 @@ try {
       width:canvas.width,
       height:canvas.height,
       webgl:gl ? gl.getParameter(gl.VERSION) : null,
-      overlayVisible:document.getElementById("loadOverlay")?.classList.contains("visible")
+      overlayVisible:document.getElementById("loadOverlay")?.classList.contains("visible"),
+      progressLabel:document.getElementById("loadLabel")?.textContent || "",
+      progressPercent:document.getElementById("loadPercent")?.textContent || ""
     };
   });
     assert.equal(result.title,"Vintage Pocket Watch","Unexpected first model was selected");
     assert.equal(result.loaded,"true","3D model did not reach the canvas");
     assert.equal(result.rendered,"true","WebGL render was not completed");
     assert.equal(result.overlayVisible,false,"Loading overlay remained visible");
+    assert.equal(result.progressLabel,"Готово","Loading state did not reach the completed label");
+    assert.equal(result.progressPercent,"100%","Progress did not reach 100% before hiding");
     assert.ok(result.webgl,"WebGL context was not initialized");
     assert.ok(result.width>0 && result.height>0,"Canvas has no drawable size");
     assert.ok(result.triangles>0 && result.triangles<=25000,"Runtime triangle count is outside the limit");
