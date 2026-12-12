@@ -915,6 +915,10 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
         URL.revokeObjectURL(objectUrl);
         throw new Error("Загрузка зависимости отменена");
       }
+      if (signal.aborted||taskController.signal.aborted) {
+        URL.revokeObjectURL(objectUrl);
+        throw new Error("Загрузка зависимости отменена");
+      }
       blobUrls.push(objectUrl);
       task.target.uri=objectUrl;
       return true;
@@ -1631,6 +1635,7 @@ startBtn.addEventListener("click",async() => {
   const count = await loadCatalog();
   const available = items.filter(item => !completedItems.has(item.id));
   if (!count) {
+    showLoading(false);
     revealAll();
     showEmptyWorkshop("Каталог пока недоступен","Не удалось получить список моделей. Проверьте подключение и обновите страницу.");
     return;
