@@ -15,7 +15,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate JavaScript module
+        run: node --input-type=module --check < app.js
+      - name: Validate catalog JSON
+        run: python -m json.tool catalog.json > /dev/null
+      - name: Validate Python model sync script
+        run: python -m py_compile tools/sync_models.py
+      - name: Validate GLB assets
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          files = sorted(Path("assets/models").glob("*.glb"))
+          assert len(files) == 8, f"Expected 8 models, found {len(files)}"
+          for file in files:
+              assert file.read_bytes()[:4] == b"glTF", f"Invalid GLB: {file}"
+          print(f"Validated {len(files)} GLB models")
+          PY
   deploy:
+    needs: validate
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
