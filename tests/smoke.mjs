@@ -6,6 +6,17 @@ import {chromium} from "playwright";
 
 const root=process.cwd();
 const catalog=JSON.parse(await readFile(resolve(root,"catalog.json"),"utf8"));
+const appSource=await readFile(resolve(root,"app.js"),"utf8");
+assert.ok(appSource.includes("BRUSH_WORLD_RADIUS_RATIO = .028"),"Brush world radius was not reduced");
+assert.ok(appSource.includes("Math.pow(1.0-distance/radius,2.0)"),"Brush radial falloff is missing");
+assert.ok(appSource.includes("function smoothstepMask"),"Smooth wet/dirt mask transitions are missing");
+assert.ok(appSource.includes("colorTexture.minFilter=THREE.LinearFilter"),"Color mask must use linear filtering");
+assert.ok(appSource.includes("surfaceTexture.minFilter=THREE.LinearFilter"),"Surface mask must use linear filtering");
+assert.ok(appSource.includes("colorTexture.generateMipmaps=false")&&appSource.includes("surfaceTexture.generateMipmaps=false"),"Mask mipmaps must be disabled");
+assert.ok(!appSource.includes("NearestFilter")&&!appSource.includes("alphaTest:"),"Mask uses a hard sampling or alpha cutoff");
+assert.ok(!appSource.includes("hasDryEdge"),"The artificial wet edge rim must be removed");
+assert.ok(appSource.includes("files.tonemapped?.url")&&appSource.includes("scene.backgroundBlurriness=.02"),"The sharp Poly Haven JPG panorama is not configured");
+
 const models=catalog.models||[];
 const requiredStarterIds=["vintage_pocket_watch","medical_box","jug_01","metal_jug","bench_vice_01"];
 assert.ok(models.length>=7,"Catalog has too few models");
@@ -149,6 +160,7 @@ try {
   assert.equal(loadingHud.instructionOpacity,"0","Instruction remained visible during loading");
   await gameplayComplete;
   const gameplayElapsed=Date.now()-gameplayStarted;
+  await page.waitForFunction(()=>document.getElementById("cleanCanvas")?.dataset.environmentBackgroundLoaded==="true",null,{timeout:16000,polling:100});
   await page.waitForTimeout(280);
   await page.evaluate(()=>{
     document.getElementById("tutPopover")?.classList.remove("active");
@@ -188,6 +200,12 @@ try {
       wetRoughness:Number(canvas.dataset.modelDirtRoughnessWet||0),
       environment:canvas.dataset.environmentLoaded||"",
       environmentBlur:canvas.dataset.environmentBackgroundBlur||"",
+      backgroundLoaded:canvas.dataset.environmentBackgroundLoaded||"",
+      backgroundWidth:Number(canvas.dataset.environmentBackgroundWidth||0),
+      backgroundHeight:Number(canvas.dataset.environmentBackgroundHeight||0),
+      backgroundFormat:canvas.dataset.environmentBackgroundFormat||"",
+      toastFontSize:Number.parseFloat(getComputedStyle(document.getElementById("softToast")).fontSize),
+      instructionFontSize:Number.parseFloat(getComputedStyle(document.getElementById("liveInstruction")).fontSize),
       raycastCount:Number(canvas.dataset.raycastCount||0),
       cameraFocusCount:Number(canvas.dataset.cameraFocusCount||0),
       cameraResetCount:Number(canvas.dataset.cameraResetCount||0),
@@ -224,7 +242,13 @@ try {
   assert.equal(gameplay.dryRoughness,1,"Dry crust roughness must be 1.0");
   assert.ok(Math.abs(gameplay.wetRoughness-.1)<.001,"Wet dirt roughness must be 0.10");
   assert.ok(["true","fallback"].includes(gameplay.environment),"Artist Workshop HDRI or its fallback did not initialize");
-  assert.equal(gameplay.environmentBlur,"0.35","Background blur must be 0.35");
+  assert.equal(gameplay.environmentBlur,"0.02","Background blur must be 0.02");
+  assert.equal(gameplay.backgroundLoaded,"true","Artist Workshop tonemapped JPG background did not load");
+  assert.equal(gameplay.backgroundFormat,"jpg","Workshop background must use the tonemapped JPG panorama");
+  assert.ok(gameplay.backgroundWidth>=2048&&gameplay.backgroundWidth<=4096,"Workshop JPG panorama must be at least 2K and capped at 4K");
+  assert.ok(gameplay.backgroundHeight>=1024,"Workshop JPG panorama height is too small");
+  assert.ok(gameplay.toastFontSize>=16,"Game toast text is too small");
+  assert.ok(gameplay.instructionFontSize>=16,"Top-center game instruction is too small");
   assert.equal(gameplay.overlayVisible,false,"Loading overlay remained visible");
   assert.equal(gameplay.loadingHud,false,"Workspace HUD was not restored after loading");
   assert.ok(Number(gameplay.topbarOpacity)>.9&&Number(gameplay.wheelOpacity)>.9,"Workspace HUD did not fade back in");
@@ -257,6 +281,27 @@ try {
   await page.locator("#btnWater").click();
   assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"water","Clicking the water arc node did not select it");
   const canvasBox=await page.locator("#cleanCanvas").boundingBox();
+  const centerX=canvasBox.x+canvasBox.width/2;
+  const centerY=canvasBox.y+canvasBox.height/2;
+  await page.mouse.click(centerX,centerY);
+  await page.waitForFunction(()=>Number(document.getElementById("cleanCanvas").dataset.lastBrushRadiusWorld||0)>0,null,{timeout:2500,polling:50});
+  const brushBeforeZoom=await page.evaluate(()=>{
+    const canvas=document.getElementById("cleanCanvas");
+    return {world:Number(canvas.dataset.lastBrushRadiusWorld),ratio:Number(canvas.dataset.brushWorldRatio),pixels:Number(canvas.dataset.lastBrushRadiusPixels)};
+  });
+  await page.mouse.wheel(0,640);
+  await page.waitForTimeout(300);
+  const beforeSecondStamp=await page.evaluate(()=>Number(document.getElementById("cleanCanvas").dataset.raycastCount||0));
+  await page.mouse.click(centerX,centerY);
+  await page.waitForFunction(count=>Number(document.getElementById("cleanCanvas").dataset.raycastCount||0)>count,null,beforeSecondStamp,{timeout:2500,polling:50});
+  await page.waitForFunction(()=>Number(document.getElementById("cleanCanvas").dataset.lastBrushRadiusWorld||0)>0,null,{timeout:1000,polling:50});
+  const brushAfterZoom=await page.evaluate(()=>{
+    const canvas=document.getElementById("cleanCanvas");
+    return {world:Number(canvas.dataset.lastBrushRadiusWorld),ratio:Number(canvas.dataset.brushWorldRatio),pixels:Number(canvas.dataset.lastBrushRadiusPixels)};
+  });
+  assert.equal(brushBeforeZoom.world,brushAfterZoom.world,"Brush world size changed after zooming the camera");
+  assert.equal(brushBeforeZoom.ratio,.028,"Brush size was not reduced to the compact world-space ratio");
+  assert.ok(brushBeforeZoom.pixels>=3.5&&brushBeforeZoom.pixels<=28,"Projected UV brush radius is outside its compact limits");
   let hoveredPart="";
   for (const point of [
     [.50,.50],[.44,.43],[.56,.43],[.42,.52],[.58,.52],[.50,.37],[.50,.63],[.37,.50],[.63,.50]
