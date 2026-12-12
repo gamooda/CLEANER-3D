@@ -148,6 +148,8 @@ try {
   assert.equal(loadingHud.loading,true,"HUD was not hidden while the model loaded");
   assert.equal(loadingHud.topbarPointerEvents,"none","Topbar remained interactive during loading");
   assert.equal(loadingHud.wheelPointerEvents,"none","Tool wheel remained interactive during loading");
+  assert.equal(loadingHud.captionOpacity,"0","Object caption remained visible during loading");
+  assert.equal(loadingHud.instructionOpacity,"0","Instruction remained visible during loading");
   await gameplayComplete;
   const gameplayElapsed=Date.now()-gameplayStarted;
   await page.waitForTimeout(280);
