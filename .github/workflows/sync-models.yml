@@ -1,9 +1,19 @@
-name: Sync 3D models
+name: Sync Poly Haven CC0 models
 
 on:
   workflow_dispatch:
+    inputs:
+      resolution:
+        description: Poly Haven texture resolution
+        required: true
+        default: "2k"
+        type: choice
+        options:
+          - "1k"
+          - "2k"
+          - "4k"
   schedule:
-    - cron: "17 5 1 * *"
+    - cron: "31 5 1 */2 *"
 
 permissions:
   contents: write
@@ -14,15 +24,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Discover and download CC0 models
-        run: python tools/sync_models.py
-      - name: Commit model updates
+      - name: Install GLTF tooling
+        run: python -m pip install pygltflib
+      - name: Download Poly Haven models
+        run: python tools/sync_models.py --res ${{ inputs.resolution || '2k' }}
+      - name: Commit model catalog
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -30,6 +40,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No model changes"
           else
-            git commit -m "Sync CC0 3D model catalog"
+            git commit -m "Sync detailed Poly Haven CC0 models"
             git push
           fi

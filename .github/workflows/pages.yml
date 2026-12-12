@@ -26,15 +26,20 @@ jobs:
         run: python -m json.tool catalog.json > /dev/null
       - name: Validate Python model sync script
         run: python -m py_compile tools/sync_models.py
-      - name: Validate GLB assets
+      - name: Validate local GLB assets and catalog
         run: |
           python - <<'PY'
+          import json
           from pathlib import Path
-          files = sorted(Path("assets/models").glob("*.glb"))
-          assert len(files) == 8, f"Expected 8 models, found {len(files)}"
-          for file in files:
-              assert file.read_bytes()[:4] == b"glTF", f"Invalid GLB: {file}"
-          print(f"Validated {len(files)} GLB models")
+          catalog = json.loads(Path("catalog.json").read_text(encoding="utf-8"))
+          assert len(catalog["models"]) >= 7, "Model catalog unexpectedly small"
+          local_models = [model for model in catalog["models"] if not model["asset"].startswith("http")]
+          assert len(local_models) >= 3, "Expected at least three locally stored GLB models"
+          for model in local_models:
+              asset = Path(model["asset"])
+              assert asset.is_file(), f"Missing model: {asset}"
+              assert asset.read_bytes()[:4] == b"glTF", f"Invalid GLB: {asset}"
+          print(f"Validated {len(local_models)} local GLB files and {len(catalog['models'])} catalog items")
           PY
   deploy:
     needs: validate
@@ -47,8 +52,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

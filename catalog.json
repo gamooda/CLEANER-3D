@@ -1,64 +1,88 @@
 {
-  "source": "Kenney Food Kit",
-  "sourceUrl": "https://kenney.nl/assets/food-kit",
-  "author": "Kenney",
+  "source": "Poly Haven + Khronos glTF Sample Assets",
   "license": "CC0-1.0",
   "models": [
     {
-      "id": "mug",
-      "title": "Керамическая кружка",
-      "source": "Kenney Food Kit • CC0 1.0",
-      "sourceUrl": "https://kenney.nl/assets/food-kit",
-      "asset": "assets/models/mug.glb"
+      "id": "tea-set-01",
+      "title": "Викторианский чайный сервиз",
+      "source": "Poly Haven • CC0 1.0 • 10K triangles",
+      "sourceUrl": "https://polyhaven.com/a/tea_set_01",
+      "asset": "assets/models/polyhaven/tea_set_01.glb",
+      "triangles": 9993,
+      "materials": [
+        "ceramic",
+        "metal"
+      ]
     },
     {
-      "id": "cup",
-      "title": "Чайная чашка",
-      "source": "Kenney Food Kit • CC0 1.0",
-      "sourceUrl": "https://kenney.nl/assets/food-kit",
-      "asset": "assets/models/cup.glb"
+      "id": "diffuse-teacup",
+      "title": "Фарфоровая чашка и блюдце",
+      "source": "Khronos / Poly Haven • CC0 1.0 • 28K triangles",
+      "sourceUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DiffuseTransmissionTeacup",
+      "asset": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/DiffuseTransmissionTeacup/glTF-Binary/DiffuseTransmissionTeacup.glb",
+      "triangles": 28184,
+      "materials": [
+        "ceramic",
+        "glazed porcelain"
+      ]
     },
     {
-      "id": "pot",
-      "title": "Кухонная кастрюля",
-      "source": "Kenney Food Kit • CC0 1.0",
-      "sourceUrl": "https://kenney.nl/assets/food-kit",
-      "asset": "assets/models/pot.glb"
+      "id": "jug-01",
+      "title": "Керамический молочник",
+      "source": "Poly Haven • CC0 1.0 • 5.8K triangles",
+      "sourceUrl": "https://polyhaven.com/a/jug_01",
+      "asset": "assets/models/polyhaven/jug_01.glb",
+      "triangles": 5770,
+      "materials": [
+        "ceramic",
+        "metal"
+      ]
     },
     {
-      "id": "pan",
-      "title": "Сковорода",
-      "source": "Kenney Food Kit • CC0 1.0",
-      "sourceUrl": "https://kenney.nl/assets/food-kit",
-      "asset": "assets/models/pan.glb"
+      "id": "metal-jug",
+      "title": "Старинный металлический кувшин",
+      "source": "Poly Haven • CC0 1.0 • 6K triangles",
+      "sourceUrl": "https://polyhaven.com/a/metal_jug",
+      "asset": "assets/models/polyhaven/metal_jug.glb",
+      "triangles": 6040,
+      "materials": [
+        "weathered metal"
+      ]
     },
     {
-      "id": "plate",
-      "title": "Керамическая тарелка",
-      "source": "Kenney Food Kit • CC0 1.0",
-      "sourceUrl": "https://kenney.nl/assets/food-kit",
-      "asset": "assets/models/plate.glb"
+      "id": "pipe-wrench",
+      "title": "Слесарный трубный ключ",
+      "source": "Poly Haven • CC0 1.0 • 10.7K triangles",
+      "sourceUrl": "https://polyhaven.com/a/pipe_wrench",
+      "asset": "https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/pipe_wrench.glb",
+      "triangles": 10746,
+      "materials": [
+        "worn metal"
+      ]
     },
     {
-      "id": "bowl",
-      "title": "Глубокая миска",
-      "source": "Kenney Food Kit • CC0 1.0",
-      "sourceUrl": "https://kenney.nl/assets/food-kit",
-      "asset": "assets/models/bowl.glb"
+      "id": "bench-vice",
+      "title": "Настольные тиски",
+      "source": "Poly Haven • CC0 1.0 • 2.8K triangles",
+      "sourceUrl": "https://polyhaven.com/a/bench_vice_01",
+      "asset": "https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/bench_vice_01.glb",
+      "triangles": 2864,
+      "materials": [
+        "rusted metal"
+      ]
     },
     {
-      "id": "knife",
-      "title": "Нож повара",
-      "source": "Kenney Food Kit • CC0 1.0",
-      "sourceUrl": "https://kenney.nl/assets/food-kit",
-      "asset": "assets/models/cooking-knife.glb"
-    },
-    {
-      "id": "glass",
-      "title": "Стеклянный стакан",
-      "source": "Kenney Food Kit • CC0 1.0",
-      "sourceUrl": "https://kenney.nl/assets/food-kit",
-      "asset": "assets/models/glass.glb"
+      "id": "metal-toolbox",
+      "title": "Старинный металлический ящик для инструментов",
+      "source": "Poly Haven • CC0 1.0 • 14.2K triangles",
+      "sourceUrl": "https://polyhaven.com/a/metal_toolbox",
+      "asset": "https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/metal_toolbox.glb",
+      "triangles": 14228,
+      "materials": [
+        "painted metal",
+        "brass",
+        "wood"
+      ]
     }
   ]
 }
