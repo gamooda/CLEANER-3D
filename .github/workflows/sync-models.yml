@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   sync:
@@ -42,4 +43,5 @@ jobs:
           else
             git commit -m "Sync detailed Poly Haven CC0 models"
             git push
+            gh workflow run pages.yml --ref main
           fi
