@@ -33,16 +33,20 @@ jobs:
           from pathlib import Path
           catalog = json.loads(Path("catalog.json").read_text(encoding="utf-8"))
           assert len(catalog["models"]) >= 3, "Catalog must contain fallback models"
+          ids = set()
           for model in catalog["models"]:
               triangles = int(model.get("triangles") or 0)
               assert 0 < triangles <= 8000, f"Model exceeds polygon limit: {model.get('id')}"
-              asset = model.get("asset")
-              assert asset, f"Missing direct model URL: {model.get('id')}"
-              if not asset.startswith("http"):
-                  path = Path(asset)
-                  assert path.is_file(), f"Missing local asset: {path}"
-                  assert path.read_bytes()[:4] == b"glTF", f"Invalid GLB: {path}"
-          print(f"Validated {len(catalog['models'])} models at or below 8,000 triangles")
+              assert model.get("apiId"), f"Missing official Poly Haven ID: {model.get('id')}"
+              assert model["apiId"] not in ids, f"Duplicate Poly Haven ID: {model['apiId']}"
+              ids.add(model["apiId"])
+              assert model.get("asset"), f"Missing 1K glTF URL: {model.get('id')}"
+              assert isinstance(model.get("include"), dict), f"Missing dependency map: {model.get('id')}"
+              for path, url in model["include"].items():
+                  assert path and url.startswith("https://"), f"Invalid dependency URL: {model['apiId']} {path}"
+          fast = [model for model in catalog["models"] if model.get("fastStart")]
+          assert len(fast) >= 3, "At least three fast-start models are required"
+          print(f"Validated {len(catalog['models'])} API models, {len(fast)} fast-start models and all dependency URLs")
           PY
   deploy:
     needs: validate

@@ -14,11 +14,13 @@ const iconBrushSVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none
 
 const MAX_TRIANGLES = 8000;
 const MAX_TEXTURE_SIZE = 1024;
+const MODEL_LOAD_TIMEOUT_MS = 10000;
+const POLYHAVEN_API_ROOT = "https://api.polyhaven.com";
 const COMPLETED_STORAGE_KEY = "cleaner3d.completed.v2";
 const fallbackItems = [
-  {id:"jug-01",title:"Керамический молочник",source:"Poly Haven • CC0 1.0",sourceUrl:"https://polyhaven.com/a/jug_01",asset:"assets/models/polyhaven/jug_01.glb",triangles:5770,category:"Food & Kitchen"},
-  {id:"metal-jug",title:"Старинный металлический кувшин",source:"Poly Haven • CC0 1.0",sourceUrl:"https://polyhaven.com/a/metal_jug",asset:"assets/models/polyhaven/metal_jug.glb",triangles:6040,category:"Food & Kitchen"},
-  {id:"bench-vice-01",title:"Настольные тиски",source:"Poly Haven • CC0 1.0",sourceUrl:"https://polyhaven.com/a/bench_vice_01",asset:"https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/bench_vice_01.glb",triangles:2864,category:"Tools & Equipment"}
+  {id:"jug-01",apiId:"jug_01",title:"Керамический молочник",source:"Poly Haven • CC0 1.0",sourceUrl:"https://polyhaven.com/a/jug_01",asset:"assets/models/polyhaven/jug_01.glb",fastAsset:"assets/models/polyhaven/jug_01.glb",triangles:5770,category:"Food & Kitchen"},
+  {id:"metal-jug",apiId:"metal_jug",title:"Старинный металлический кувшин",source:"Poly Haven • CC0 1.0",sourceUrl:"https://polyhaven.com/a/metal_jug",asset:"assets/models/polyhaven/metal_jug.glb",fastAsset:"assets/models/polyhaven/metal_jug.glb",triangles:6040,category:"Food & Kitchen"},
+  {id:"bench-vice-01",apiId:"bench_vice_01",title:"Настольные тиски",source:"Poly Haven • CC0 1.0",sourceUrl:"https://polyhaven.com/a/bench_vice_01",asset:"https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/bench_vice_01.glb",fastAsset:"https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/bench_vice_01.glb",triangles:2864,category:"Tools & Equipment"}
 ];
 
 let items = [];
@@ -40,6 +42,7 @@ let highlightActive = false;
 let dryToastCooldown = 0;
 let stepIdx = 0;
 let loadingToken = 0;
+const unavailableItems = new Set();
 let targetDistance = 3.35;
 let baseDistance = 3.35;
 let lastFrameTime = performance.now();
@@ -540,7 +543,180 @@ function updateCaption(item) {
   $("objectSource").innerHTML=source+link;
 }
 
-async function switchObject(index,cleanView=false) {
+function normalizeAssetPath(value) {
+  let path = String(value || "");
+  try {
+    path = decodeURIComponent(path);
+  } catch (error) {
+    path = String(value || "");
+  }
+  path = path.replace(/\\/g,"/").replace(/^\\.\\//,"").replace(/^\\/+/, "");
+  const parts = [];
+  for (const part of path.split("/")) {
+    if (!part || part === ".") continue;
+    if (part === "..") parts.pop();
+    else parts.push(part);
+  }
+  return parts.join("/");
+}
+
+async function fetchModelResource(url,signal,label) {
+  const response = await fetch(url,{signal,cache:"force-cache",headers:{Accept:"application/json, model/gltf-binary, model/gltf+json, image/*, application/octet-stream"}});
+  if (!response.ok) {
+    const error = new Error(label + ": HTTP " + response.status);
+    error.status = response.status;
+    throw error;
+  }
+  return response;
+}
+
+function getPolyHavenId(item) {
+  if (item.apiId) return item.apiId;
+  if (item.sourceUrl) {
+    try {
+      return new URL(item.sourceUrl).pathname.split("/").filter(Boolean).pop() || "";
+    } catch (error) {
+      return "";
+    }
+  }
+  return "";
+}
+
+async function parseDirectGlb(item,signal,onProgress) {
+  if (!item.fastAsset && !item.asset) throw new Error("У модели отсутствует резервный GLB-файл");
+  const source = item.fastAsset || item.asset;
+  const url = /^https?:\\/\\//i.test(source) ? source : new URL(source,import.meta.url).href;
+  const response = await fetchModelResource(url,signal,"Резервная GLB-модель");
+  const buffer = await response.arrayBuffer();
+  onProgress(88);
+  const gltf = await loader.parseAsync(buffer,"");
+  return gltf.scene;
+}
+
+async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
+  const apiId = getPolyHavenId(item);
+  if (!apiId) return parseDirectGlb(item,signal,onProgress);
+  onProgress(5);
+  let fileTree;
+  try {
+    const apiResponse = await fetchModelResource(POLYHAVEN_API_ROOT + "/files/" + encodeURIComponent(apiId),signal,"Poly Haven API");
+    const payload = await apiResponse.json();
+    fileTree = payload.data || payload;
+  } catch (error) {
+    if (error.status === 404) throw new Error("Poly Haven не нашёл модель " + apiId);
+    if (item.asset && item.include && Object.keys(item.include).length) {
+      fileTree = {gltf:{"1k":{gltf:{url:item.asset,include:item.include}}}};
+    } else {
+      throw error;
+    }
+  }
+  const variants = fileTree.gltf || {};
+  const oneK = variants["1k"] || {};
+  const glbFile = oneK.glb;
+  const gltfFile = oneK.gltf;
+  const modelFile = glbFile || gltfFile;
+  if (!modelFile || !modelFile.url) throw new Error("Poly Haven не предоставил glTF 1K для " + apiId);
+  if (glbFile) {
+    const response = await fetchModelResource(glbFile.url,signal,"GLB " + apiId);
+    onProgress(86);
+    const buffer = await response.arrayBuffer();
+    return (await loader.parseAsync(buffer,"")).scene;
+  }
+  onProgress(15);
+  const modelResponse = await fetchModelResource(modelFile.url,signal,"Файл модели " + apiId);
+  const document = await modelResponse.json();
+  const include = modelFile.include || item.include || {};
+  const includeEntries = Object.entries(include);
+  const resources = [];
+  for (const entry of [...(document.buffers || []),...(document.images || [])]) {
+    if (!entry || !entry.uri || /^(data:|blob:)/i.test(entry.uri)) continue;
+    if (!resources.some(resource => resource.uri === entry.uri)) resources.push({uri:entry.uri});
+  }
+  const dependencyUrls = new Map();
+  for (const resource of resources) {
+    const normalized = normalizeAssetPath(resource.uri);
+    let found = includeEntries.find(([path]) => normalizeAssetPath(path) === normalized);
+    if (!found) {
+      found = includeEntries.find(([path]) => normalized.endsWith("/" + normalizeAssetPath(path)));
+    }
+    if (found) {
+      const value = found[1];
+      const dependencyUrl = typeof value === "string" ? value : value && value.url;
+      if (dependencyUrl) {
+        dependencyUrls.set(resource.uri,dependencyUrl);
+        continue;
+      }
+    }
+    if (/^https?:\\/\\//i.test(resource.uri)) {
+      dependencyUrls.set(resource.uri,resource.uri);
+      continue;
+    }
+    const error = new Error("Poly Haven не вернул зависимость " + resource.uri + " для " + apiId);
+    error.status = 404;
+    throw error;
+  }
+  let loadedDependencies = 0;
+  await Promise.all([...dependencyUrls.entries()].map(async ([uri,url]) => {
+    const response = await fetchModelResource(url,signal,"Зависимость " + uri);
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    blobUrls.push(objectUrl);
+    const entry = resources.find(resource => resource.uri === uri);
+    if (entry) entry.objectUrl = objectUrl;
+    loadedDependencies++;
+    const progress = resources.length ? 20 + loadedDependencies / resources.length * 65 : 88;
+    onProgress(Math.min(88,progress));
+  }));
+  const replacements = new Map(resources.map(resource => [resource.uri,resource.objectUrl]));
+  for (const buffer of document.buffers || []) {
+    if (buffer.uri && replacements.has(buffer.uri)) buffer.uri = replacements.get(buffer.uri);
+  }
+  for (const image of document.images || []) {
+    if (image.uri && replacements.has(image.uri)) image.uri = replacements.get(image.uri);
+  }
+  onProgress(91);
+  const gltf = await loader.parseAsync(JSON.stringify(document),"");
+  onProgress(96);
+  return gltf.scene;
+}
+
+async function loadPolyHavenModel(item,onProgress) {
+  const controller = new AbortController();
+  const blobUrls = [];
+  let timeoutId = 0;
+  let timedOut = false;
+  const timeout = new Promise((resolve,reject) => {
+    timeoutId = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      reject(new Error("Превышено время загрузки модели: 10 секунд"));
+    },MODEL_LOAD_TIMEOUT_MS);
+  });
+  const loading = (async() => {
+    try {
+      return await parsePolyHavenFiles(item,controller.signal,onProgress,blobUrls);
+    } catch (error) {
+      if (!controller.signal.aborted && item.fastAsset) {
+        console.warn("Poly Haven asset failed; using verified GLB fallback:",item.apiId || item.id,error);
+        onProgress(82);
+        return await parseDirectGlb(item,controller.signal,onProgress);
+      }
+      throw error;
+    }
+  })();
+  try {
+    return await Promise.race([loading,timeout]);
+  } catch (error) {
+    if (timedOut) throw new Error("Модель не загрузилась за 10 секунд: " + item.title);
+    throw error;
+  } finally {
+    window.clearTimeout(timeoutId);
+    controller.abort();
+    for (const url of blobUrls) URL.revokeObjectURL(url);
+  }
+}
+
+async function switchObject(index,cleanView=false,fallbackDepth=0) {
   if (index < 0 || index >= items.length) return false;
   const token = ++loadingToken;
   currentIdx = index;
@@ -551,27 +727,21 @@ async function switchObject(index,cleanView=false) {
   lastReportedPercent = 0;
   disposeHighlight();
   cursorRatioTag.classList.remove("visible");
-  showLoading(true,cleanView ? "Загрузка очищенного экспоната…" : "Подготовка предмета…");
+  showLoading(true,cleanView ? "Загрузка очищенного экспоната…" : "Получение модели из Poly Haven…",2);
   clearCurrentModel();
   let loadedRoot = null;
   try {
-    let url = currentItem.asset;
-    if (!url) throw new Error("Для модели не указан прямой URL");
-    url = /^https?:\/\//i.test(url) ? url : new URL(url,import.meta.url).href;
-    const gltf = await new Promise((resolve,reject) => {
-      loader.load(url,resolve,event => {
-        if (token !== loadingToken) return;
-        const progress = event.total > 0 ? event.loaded / event.total * 100 : null;
-        showLoading(true,"Загрузка модели и текстур…",progress);
-      },reject);
+    loadedRoot = await loadPolyHavenModel(currentItem,progress => {
+      if (token !== loadingToken) return;
+      showLoading(true,"Загрузка модели и текстур…",Math.min(97,progress));
     });
-    loadedRoot = gltf.scene;
     if (token !== loadingToken) {
-      disposeModelResources(loadedRoot);
+      if (loadedRoot) disposeModelResources(loadedRoot);
       return false;
     }
     const actualTriangles = optimizeModel(loadedRoot);
-    if (actualTriangles > MAX_TRIANGLES) throw new Error("Превышен лимит полигонов");
+    if (actualTriangles > MAX_TRIANGLES) throw new Error("Модель превышает лимит в 8 000 треугольников");
+    showLoading(true,"Создание маски грязи…",98);
     fitModel(loadedRoot,currentItem);
     modelPivot.add(loadedRoot);
     currentModelRoot = loadedRoot;
@@ -583,11 +753,17 @@ async function switchObject(index,cleanView=false) {
     return true;
   } catch (error) {
     if (loadedRoot) disposeModelResources(loadedRoot);
-    console.error("Model load failed:",currentItem.asset,error);
-    if (token === loadingToken) {
-      showLoading(true,"Не удалось загрузить модель. Выберите следующий предмет или повторите попытку.");
-      triggerToast(error.message || "Не удалось загрузить 3D-модель");
+    if (token !== loadingToken) return false;
+    clearCurrentModel();
+    console.error("Model load failed:",currentItem.apiId || currentItem.asset,error);
+    unavailableItems.add(currentItem.id);
+    triggerToast("Модель недоступна — загружаю следующую");
+    const nextIndex = findNextAvailableIndex(currentIdx);
+    if (nextIndex >= 0 && fallbackDepth < items.length) {
+      return switchObject(nextIndex,false,fallbackDepth + 1);
     }
+    showLoading(false);
+    showEmptyWorkshop("Модели временно недоступны","Не удалось загрузить оставшиеся предметы. Проверьте подключение и попробуйте ещё раз.");
     return false;
   }
 }
@@ -876,7 +1052,10 @@ function storeCompletedItem(item) {
     title:item.title,
     source:item.source,
     sourceUrl:item.sourceUrl,
+    apiId:item.apiId || getPolyHavenId(item),
     asset:item.asset,
+    include:item.include || {},
+    fastAsset:item.fastAsset || "",
     triangles:item.triangles,
     category:item.category,
     thumbnail:item.thumbnail
@@ -967,16 +1146,31 @@ function hideEmptyWorkshop() {
   $("emptyState").classList.remove("visible");
 }
 
+function findNextAvailableIndex(startIndex) {
+  if (!items.length) return -1;
+  for (let offset=1;offset<=items.length;offset++) {
+    const index = (startIndex + offset) % items.length;
+    const item = items[index];
+    if (unavailableItems.has(item.id) || completedItems.has(item.id)) continue;
+    return index;
+  }
+  return -1;
+}
+
 function loadNextObject() {
   const remaining = items.filter(item => !completedItems.has(item.id));
-  const candidates = remaining.filter(item => !currentItem || item.id !== currentItem.id);
+  const candidates = remaining.filter(item => !unavailableItems.has(item.id) && (!currentItem || item.id !== currentItem.id));
   if (candidates.length) {
     const chosen = candidates[Math.floor(Math.random() * candidates.length)];
     switchObject(items.findIndex(item => item.id === chosen.id));
     return;
   }
-  if (remaining.length === 1 && currentItem && remaining[0].id === currentItem.id) {
+  if (remaining.length === 1 && currentItem && remaining[0].id === currentItem.id && !unavailableItems.has(currentItem.id)) {
     triggerToast("Это последний неочищенный предмет. Завершите его очистку.");
+    return;
+  }
+  if (remaining.length && remaining.every(item => unavailableItems.has(item.id))) {
+    showEmptyWorkshop("Модели временно недоступны","Не удалось получить файлы моделей. Проверьте подключение и попробуйте ещё раз.");
     return;
   }
   showEmptyWorkshop();
@@ -1002,14 +1196,18 @@ async function loadCatalog() {
       title:String(entry.title || entry.name || entry.id),
       source:String(entry.source || "Poly Haven • CC0 1.0"),
       sourceUrl:entry.sourceUrl || (entry.apiId ? "https://polyhaven.com/a/" + entry.apiId : ""),
+      apiId:String(entry.apiId || ""),
       asset:String(entry.asset),
+      include:entry.include && typeof entry.include === "object" ? entry.include : {},
+      fastAsset:String(entry.fastAsset || ""),
+      fastStart:Boolean(entry.fastStart),
       triangles,
       category:String(entry.category || ""),
       thumbnail:entry.thumbnail || entry.thumbnail_url || ""
     };
     if (!unique.has(item.id)) unique.set(item.id,item);
   }
-  items = [...unique.values()];
+  items = [...unique.values()].sort((a,b) => Number(b.fastStart) - Number(a.fastStart));
   return items.length;
 }
 
@@ -1037,7 +1235,7 @@ startBtn.addEventListener("click",async() => {
     showEmptyWorkshop();
     return;
   }
-  const first = available[Math.floor(Math.random() * available.length)];
+  const first = available.find(item => item.fastStart) || available[0];
   const loaded = await switchObject(items.findIndex(item => item.id === first.id));
   if (loaded) {
     stepIdx = 0;
