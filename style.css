@@ -727,3 +727,12 @@ body.is-model-loading .load-box{
   .object-title{font-size:13px}
   .object-sub{font-size:9px}
 }
+
+
+body.is-model-loading .custom-cursor,
+body.is-model-loading .cursor-ratio-tag,
+body.is-model-loading .empty-state{
+  opacity:0 !important;
+  pointer-events:none !important;
+  transition:opacity .34s ease,transform .34s ease;
+}
