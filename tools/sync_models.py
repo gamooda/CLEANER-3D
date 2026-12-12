@@ -215,7 +215,7 @@ def build_textured_glb(model):
     json_chunk = json.dumps(document, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     json_chunk += b" " * ((4 - len(json_chunk) % 4) % 4)
     binary_chunk = bytes(merged)
-    binary_chunk += b"\\x00" * ((4 - len(binary_chunk) % 4) % 4)
+    binary_chunk += b"\x00" * ((4 - len(binary_chunk) % 4) % 4)
     chunks = [struct.pack("<II", len(json_chunk), 0x4E4F534A), json_chunk]
     if binary_chunk:
         chunks.extend([struct.pack("<II", len(binary_chunk), 0x004E4942), binary_chunk])
