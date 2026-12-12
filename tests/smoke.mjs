@@ -103,7 +103,7 @@ try {
     const canvas=document.getElementById("cleanCanvas");
     const overlay=document.getElementById("loadOverlay");
     return canvas?.dataset.modelLoaded==="true" && overlay && !overlay.classList.contains("visible");
-  },null,{timeout:3000});
+  },null,{timeout:3000,polling:100});
   const elapsed=Date.now()-started;
   const result=await page.evaluate(()=>{
     const canvas=document.getElementById("cleanCanvas");
