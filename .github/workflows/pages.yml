@@ -26,35 +26,36 @@ jobs:
         run: python -m json.tool catalog.json > /dev/null
       - name: Validate Python catalog sync script
         run: python -m py_compile tools/sync_models.py
-      - name: Validate catalog limits and local assets
+      - name: Validate catalog texture requirements
         run: |
           python - <<'PY'
           import json
+          import re
           from pathlib import Path
           catalog = json.loads(Path("catalog.json").read_text(encoding="utf-8"))
-          assert len(catalog["models"]) >= 3, "Catalog must contain fallback models"
+          models = catalog["models"]
+          assert len(models) >= 7, "Catalog must contain at least seven usable models"
+          assert catalog.get("requiresDiffuseTexture") is True, "Catalog must require native diffuse maps"
           ids = set()
-          for model in catalog["models"]:
+          for model in models:
+              model_id = model.get("apiId") or model.get("id")
               triangles = int(model.get("triangles") or 0)
-              assert 0 < triangles <= 12000, f"Model exceeds base polygon limit: {model.get('id')}"
-              assert model.get("apiId"), f"Missing official Poly Haven ID: {model.get('id')}"
-              assert model["apiId"] not in ids, f"Duplicate Poly Haven ID: {model['apiId']}"
-              ids.add(model["apiId"])
-              assert model.get("asset"), f"Missing 1K glTF URL: {model.get('id')}"
-              assert isinstance(model.get("include"), dict), f"Missing dependency map: {model.get('id')}"
-              for path, url in model["include"].items():
-                  assert path and url.startswith("https://"), f"Invalid dependency URL: {model['apiId']} {path}"
-          fast = [model for model in catalog["models"] if model.get("fastStart") and model.get("fastVerified") and model.get("fastAsset")]
-          assert len(fast) >= 3, "At least three packed fast-start GLBs are required"
-          for model in fast:
-              asset = Path(model["fastAsset"])
-              assert asset.is_file(), f"Missing packed fast-start asset: {asset}"
-              data = asset.read_bytes()
-              assert data[:4] == b"glTF", f"Invalid fast-start GLB: {asset}"
-              assert len(data) <= 16 * 1024 * 1024, f"Fast-start GLB exceeds size limit: {asset}"
+              assert 0 < triangles <= 12000, f"Model exceeds base polygon limit: {model_id}"
+              assert model_id and model_id not in ids, f"Missing or duplicate Poly Haven ID: {model_id}"
+              ids.add(model_id)
+              assert model.get("asset", "").endswith(".gltf"), f"Original 1K glTF is required: {model_id}"
+              include = model.get("include")
+              assert isinstance(include, dict) and include, f"Missing PBR dependency map: {model_id}"
+              for path, url in include.items():
+                  assert path and url.startswith("https://"), f"Invalid dependency URL: {model_id} {path}"
+              diffuse = model.get("diffuseTexture", "")
+              assert diffuse in include, f"Missing original diffuse/albedo texture: {model_id}"
+              assert re.search(r"(?:^|[_/])(diff|albedo|base_?color)(?:[_./]|$)", diffuse, re.I), f"Invalid diffuse map name: {model_id}"
+              assert include[diffuse].startswith("https://"), f"Invalid diffuse URL: {model_id}"
+              assert not any(key in model for key in ("fastAsset", "fastStart", "fastVerified")), f"Texture-free fallback still present: {model_id}"
           assert catalog.get("maxBasePolygons") == 12000, "Catalog base polygon limit must be 12,000"
           assert catalog.get("maxTriangles") == 25000, "Runtime triangle limit must be 25,000"
-          print(f"Validated {len(catalog['models'])} API models, {len(fast)} fast-start models, 12,000 base polygons and 25,000 runtime triangles")
+          print(f"Validated {len(models)} original 1K glTF models with diffuse textures, 12,000 base polygons and 25,000 runtime triangles")
           PY
       - name: Set up Node.js for Playwright
         uses: actions/setup-node@v4
@@ -64,7 +65,7 @@ jobs:
         run: npm install --no-save playwright@1.66.0
       - name: Install headless Chromium
         run: npx playwright install --only-shell chromium
-      - name: Test first 3D model in headless Chromium
+      - name: Test textured gameplay and clean collection preview
         run: node tests/smoke.mjs
   deploy:
     needs: validate
