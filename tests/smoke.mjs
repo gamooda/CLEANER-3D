@@ -206,6 +206,8 @@ try {
       backgroundFormat:canvas.dataset.environmentBackgroundFormat||"",
       toastFontSize:Number.parseFloat(getComputedStyle(document.getElementById("softToast")).fontSize),
       instructionFontSize:Number.parseFloat(getComputedStyle(document.getElementById("liveInstruction")).fontSize),
+      instructionIcon:Boolean(document.getElementById("instructionIcon")?.querySelector("svg")),
+      instructionMessage:document.getElementById("liveInstructionText")?.textContent||"",
       raycastCount:Number(canvas.dataset.raycastCount||0),
       cameraFocusCount:Number(canvas.dataset.cameraFocusCount||0),
       cameraResetCount:Number(canvas.dataset.cameraResetCount||0),
@@ -249,6 +251,8 @@ try {
   assert.ok(gameplay.backgroundHeight>=1024,"Workshop JPG panorama height is too small");
   assert.ok(gameplay.toastFontSize>=16,"Game toast text is too small");
   assert.ok(gameplay.instructionFontSize>=16,"Top-center game instruction is too small");
+  assert.equal(gameplay.instructionIcon,true,"Top-center instruction status icon is missing");
+  assert.ok(gameplay.instructionMessage.length>0,"Top-center instruction message is missing");
   assert.equal(gameplay.overlayVisible,false,"Loading overlay remained visible");
   assert.equal(gameplay.loadingHud,false,"Workspace HUD was not restored after loading");
   assert.ok(Number(gameplay.topbarOpacity)>.9&&Number(gameplay.wheelOpacity)>.9,"Workspace HUD did not fade back in");
