@@ -187,15 +187,20 @@ try {
   assert.equal(gameplay.progressPercent,"100%","Gameplay progress did not reach 100%");
   assert.ok(gameplayElapsed<10000,"Textured gameplay model took too long to load: "+gameplayElapsed+" ms");
 
-  await page.locator("#collectionBtn").click();
-  await page.locator(".collection-view").first().waitFor({state:"visible",timeout:5000});
+  console.log("HEADLESS_STAGE: dismissing first-run tutorial");
+  await page.locator("#tutSkip").click({timeout:3000});
+  await page.locator("#tutPopover").waitFor({state:"hidden",timeout:3000});
+  console.log("HEADLESS_STAGE: opening collection");
+  await page.locator("#collectionBtn").click({timeout:5000});
+  await page.locator(".collection-view").first().waitFor({state:"visible",timeout:10000});
   const previewComplete=page.waitForEvent("console",{
     predicate:message=>message.type()==="warning"&&message.text().includes("100%: loading overlay hidden"),
     timeout:15000
   });
   const previewStarted=Date.now();
   const barrelCard=page.locator(".collection-card").filter({hasText:completedModel.title});
-  await barrelCard.locator(".collection-view").click();
+  await barrelCard.locator(".collection-view").click({timeout:5000});
+  console.log("HEADLESS_STAGE: waiting for original-texture Barrel collection preview");
   await previewComplete;
   const previewElapsed=Date.now()-previewStarted;
   const preview=await page.evaluate(()=>{
