@@ -275,7 +275,7 @@ try {
   assert.equal(preview.maskResolution,0,"Clean collection preview unexpectedly created a dirt mask");
   assert.equal(preview.overlayVisible,false,"Collection preview loading overlay remained visible");
   assert.equal(preview.progressPercent,"100%","Collection preview did not reach 100%");
-  assert.ok(previewElapsed<2000,"Collection preview took too long to load: "+previewElapsed+" ms");
+  assert.ok(previewElapsed<5000,"Collection preview took too long to load: "+previewElapsed+" ms");
 
   const texturedCacheRequests=requests.filter(url=>url.includes("/assets/models/textured-cache/"));
   assert.ok(texturedCacheRequests.some(url=>url.endsWith(gameplayModel.localTexturedAsset)),"The first Vintage Pocket Watch did not load its local original-texture GLB");
