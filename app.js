@@ -649,11 +649,16 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
     }
   });
   let optionalComplete=true;
+  let optionalTimer=0;
   if (optionalPromises.length) {
+    const optionalDeadline=new Promise(resolve=>{
+      optionalTimer=window.setTimeout(()=>resolve(false),1800);
+    });
     optionalComplete=await Promise.race([
       Promise.all(optionalPromises).then(()=>true),
-      new Promise(resolve=>window.setTimeout(()=>resolve(false),1800))
+      optionalDeadline
     ]);
+    window.clearTimeout(optionalTimer);
   }
   if (!optionalComplete) {
     const pending=optionalTasks.filter(task=>!task.target.uri || !task.target.uri.startsWith("blob:"));
