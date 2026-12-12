@@ -17,6 +17,7 @@ const MAX_TRIANGLES = 25000;
 const MAX_BASE_POLYGONS = 12000;
 const MAX_TEXTURE_SIZE = 1024;
 const DIRT_TEXTURE_SIZE = 512;
+const BRUSH_WORLD_RADIUS_RATIO = .028;
 const TEXTURE_UPLOAD_INTERVAL = 1000/30;
 const MODEL_LOAD_TIMEOUT_MS = 12000;
 const POLYHAVEN_API_ROOT = "https://api.polyhaven.com";
@@ -254,6 +255,11 @@ function seededRandom(seed) {
   };
 }
 
+function smoothstepMask(value,edge0=.1,edge1=.85) {
+  const t=THREE.MathUtils.clamp((value-edge0)/(edge1-edge0),0,1);
+  return t*t*(3-2*t);
+}
+
 function pointInTriangle(px,py,ax,ay,bx,by,cx,cy) {
   const d1 = (px-bx)*(ay-by)-(ax-bx)*(py-by);
   const d2 = (px-cx)*(by-cy)-(bx-cx)*(py-cy);
@@ -264,11 +270,16 @@ function pointInTriangle(px,py,ax,ay,bx,by,cx,cy) {
 }
 
 class DirtLayer {
-  constructor(mesh,seed,label="model mesh",meshIndex=1,segmentSingleMesh=false) {
+  constructor(mesh,seed,label="model mesh",meshIndex=1,segmentSingleMesh=false,objectWorldSize=0) {
     this.mesh=mesh;
     this.label=label;
     this.meshIndex=meshIndex;
     this.segmentSingleMesh=segmentSingleMesh;
+    mesh.updateWorldMatrix(true,false);
+    const meshWorldBounds=new THREE.Box3().setFromObject(mesh);
+    const meshWorldSize=meshWorldBounds.getSize(new THREE.Vector3());
+    this.worldReferenceSize=Math.max(objectWorldSize,meshWorldSize.x,meshWorldSize.y,meshWorldSize.z,.001);
+    this.worldBrushRadius=this.worldReferenceSize*BRUSH_WORLD_RADIUS_RATIO;
     this.parts=[];
     this.partByName=new Map();
     this.size=DIRT_TEXTURE_SIZE;
@@ -277,6 +288,8 @@ class DirtLayer {
     this.facePartIds=new Uint16Array(Math.ceil(faceCount));
     this.noiseSize=256;
     this.state=new Uint8Array(this.size*this.size);
+    this.dirtStrength=new Uint8Array(this.size*this.size);
+    this.wetness=new Uint8Array(this.size*this.size);
     this.coverage=new Uint8Array(this.size*this.size);
     this.seed=seed>>>0;
     this.dryRoughness=1;
@@ -298,16 +311,16 @@ class DirtLayer {
     this.surfaceTexture=new THREE.DataTexture(this.surfaceData,this.size,this.size,THREE.RGBAFormat,THREE.UnsignedByteType);
     this.surfaceTexture.colorSpace=THREE.NoColorSpace;
     this.surfaceTexture.flipY=true;
-    this.surfaceTexture.minFilter=THREE.LinearMipmapLinearFilter;
+    this.surfaceTexture.minFilter=THREE.LinearFilter;
     this.surfaceTexture.magFilter=THREE.LinearFilter;
-    this.surfaceTexture.generateMipmaps=true;
+    this.surfaceTexture.generateMipmaps=false;
     this.surfaceTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
     this.surfaceTexture.needsUpdate=true;
     this.colorTexture=new THREE.CanvasTexture(this.canvas);
     this.colorTexture.colorSpace=THREE.SRGBColorSpace;
-    this.colorTexture.minFilter=THREE.LinearMipmapLinearFilter;
+    this.colorTexture.minFilter=THREE.LinearFilter;
     this.colorTexture.magFilter=THREE.LinearFilter;
-    this.colorTexture.generateMipmaps=true;
+    this.colorTexture.generateMipmaps=false;
     this.colorTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
     this.material=new THREE.MeshPhysicalMaterial({
       map:this.colorTexture,
@@ -321,7 +334,6 @@ class DirtLayer {
       clearcoatRoughness:1,
       envMapIntensity:1.35,
       transparent:true,
-      alphaTest:.025,
       side:THREE.FrontSide,
       depthWrite:false,
       polygonOffset:true,
@@ -522,6 +534,8 @@ class DirtLayer {
       if (!this.componentMap[pixel]) this.componentMap[pixel]=1;
       const part=this.parts[this.componentMap[pixel]-1]||this.parts[0];
       this.state[pixel]=1;
+      this.dirtStrength[pixel]=255;
+      this.wetness[pixel]=0;
       this.total++;
       part.total++;
       part.remaining++;
@@ -557,6 +571,8 @@ class DirtLayer {
       if (this.componentMap[index]!==partCode||this.state[index]===0) continue;
       const state=this.state[index];
       this.state[index]=0;
+      this.dirtStrength[index]=0;
+      this.wetness[index]=0;
       this.remaining--;
       part.remaining--;
       if (state===2) {
@@ -600,15 +616,6 @@ class DirtLayer {
     for (const part of this.parts) part.flashUntil=0;
   }
 
-  hasDryEdge(x,y) {
-    const size=this.size;
-    const isRim=index=>this.coverage[index]&&this.state[index]!==2;
-    return (x>0&&isRim(y*size+x-1))||
-      (x<size-1&&isRim(y*size+x+1))||
-      (y>0&&isRim((y-1)*size+x))||
-      (y<size-1&&isRim((y+1)*size+x));
-  }
-
   writePixel(index,state) {
     const data=this.imageData.data;
     const offset=index*4;
@@ -640,47 +647,35 @@ class DirtLayer {
     const y=index>>9;
     const noise=this.noise[(y>>1)*this.noiseSize+(x>>1)];
     const variation=(noise-128)/128;
-    const foam=state===2&&this.hasDryEdge(x,y);
-    let red,green,blue,alpha;
-    if (state===2) {
-      if (foam) {
-        red=188+variation*18;
-        green=174+variation*16;
-        blue=153+variation*13;
-        alpha=246;
-      } else {
-        red=118+variation*20;
-        green=101+variation*17;
-        blue=84+variation*14;
-        alpha=237;
-      }
-    } else {
-      const earthy=Math.max(0,Math.min(1,(noise-35)/210));
-      red=47+earthy*115+variation*13;
-      green=39+earthy*91+variation*11;
-      blue=31+earthy*63+variation*9;
-      if (this.highlighted) {
-        red=red*.48+255*.52;
-        green=green*.48+148*.52;
-        blue=blue*.48+54*.52;
-      }
-      alpha=171+noise*.22;
-    }
-    if (this.highlighted&&state===2) {
-      red=red*.42+255*.58;
-      green=green*.42+174*.58;
-      blue=blue*.42+49*.58;
+    const dirtAlpha=smoothstepMask(this.dirtStrength[index]/255);
+    const wet=smoothstepMask(this.wetness[index]/255);
+    const earthy=Math.max(0,Math.min(1,(noise-35)/210));
+    const dryRed=47+earthy*115+variation*13;
+    const dryGreen=39+earthy*91+variation*11;
+    const dryBlue=31+earthy*63+variation*9;
+    const wetRed=118+variation*20;
+    const wetGreen=101+variation*17;
+    const wetBlue=84+variation*14;
+    let red=dryRed+(wetRed-dryRed)*wet;
+    let green=dryGreen+(wetGreen-dryGreen)*wet;
+    let blue=dryBlue+(wetBlue-dryBlue)*wet;
+    if (this.highlighted) {
+      red=red*.48+255*.52;
+      green=green*.48+148*.52;
+      blue=blue*.48+54*.52;
     }
     const grain=((noise&15)-7.5)*.55;
     data[offset]=Math.max(0,Math.min(255,Math.round(red+grain)));
     data[offset+1]=Math.max(0,Math.min(255,Math.round(green+grain*.82)));
     data[offset+2]=Math.max(0,Math.min(255,Math.round(blue+grain*.64)));
-    data[offset+3]=Math.max(0,Math.min(255,Math.round(alpha)));
-    const bump=foam?180:(state===2?Math.round(78+noise*.18):Math.round(112+noise*.48));
-    const roughness=foam?.32:(state===2?this.wetRoughness:this.dryRoughness);
-    surface[offset]=bump;
+    data[offset+3]=Math.max(0,Math.min(255,Math.round((171+noise*.22)*dirtAlpha)));
+    const dryBump=112+noise*.48;
+    const wetBump=78+noise*.18;
+    const bump=dryBump+(wetBump-dryBump)*wet;
+    const roughness=this.dryRoughness+(this.wetRoughness-this.dryRoughness)*wet;
+    surface[offset]=Math.round(bump);
     surface[offset+1]=Math.round(roughness*255);
-    surface[offset+2]=bump;
+    surface[offset+2]=Math.round(bump);
     surface[offset+3]=255;
   }
 
