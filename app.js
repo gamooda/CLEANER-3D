@@ -12,22 +12,24 @@ const cursorRatioTag = $("cursorRatioTag");
 const iconWaterSVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>';
 const iconBrushSVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3l3 3-9 9-3-3 9-9z"/><path d="M9 12l-4 4c-1.5 1.5-2 3.5-2 5 1.5 0 3.5-.5 5-2l4-4"/></svg>';
 
+const MAX_TRIANGLES = 8000;
+const MAX_TEXTURE_SIZE = 1024;
+const COMPLETED_STORAGE_KEY = "cleaner3d.completed.v2";
 const fallbackItems = [
-  {id:"tea-set-01",title:"Викторианский чайный сервиз",source:"Poly Haven • CC0",sourceUrl:"https://polyhaven.com/a/tea_set_01",asset:"assets/models/polyhaven/tea_set_01.glb",triangles:9993},
-  {id:"diffuse-teacup",title:"Фарфоровая чашка и блюдце",source:"Khronos / Poly Haven • CC0",sourceUrl:"https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DiffuseTransmissionTeacup",asset:"https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/DiffuseTransmissionTeacup/glTF-Binary/DiffuseTransmissionTeacup.glb",triangles:28184},
-  {id:"jug-01",title:"Керамический молочник",source:"Poly Haven • CC0",sourceUrl:"https://polyhaven.com/a/jug_01",asset:"assets/models/polyhaven/jug_01.glb",triangles:5770},
-  {id:"metal-jug",title:"Старинный металлический кувшин",source:"Poly Haven • CC0",sourceUrl:"https://polyhaven.com/a/metal_jug",asset:"assets/models/polyhaven/metal_jug.glb",triangles:6040},
-  {id:"pipe-wrench",title:"Слесарный трубный ключ",source:"Poly Haven • CC0",sourceUrl:"https://polyhaven.com/a/pipe_wrench",asset:"https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/pipe_wrench.glb",triangles:10746},
-  {id:"bench-vice",title:"Настольные тиски",source:"Poly Haven • CC0",sourceUrl:"https://polyhaven.com/a/bench_vice_01",asset:"https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/bench_vice_01.glb",triangles:2864},
-  {id:"metal-toolbox",title:"Старинный металлический ящик для инструментов",source:"Poly Haven • CC0",sourceUrl:"https://polyhaven.com/a/metal_toolbox",asset:"https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/metal_toolbox.glb",triangles:14228}
+  {id:"jug-01",title:"Керамический молочник",source:"Poly Haven • CC0 1.0",sourceUrl:"https://polyhaven.com/a/jug_01",asset:"assets/models/polyhaven/jug_01.glb",triangles:5770,category:"Food & Kitchen"},
+  {id:"metal-jug",title:"Старинный металлический кувшин",source:"Poly Haven • CC0 1.0",sourceUrl:"https://polyhaven.com/a/metal_jug",asset:"assets/models/polyhaven/metal_jug.glb",triangles:6040,category:"Food & Kitchen"},
+  {id:"bench-vice-01",title:"Настольные тиски",source:"Poly Haven • CC0 1.0",sourceUrl:"https://polyhaven.com/a/bench_vice_01",asset:"https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/bench_vice_01.glb",triangles:2864,category:"Tools & Equipment"}
 ];
 
 let items = [];
-let currentIdx = 0;
+let items = [];
+let currentIdx = -1;
+let currentItem = null;
 let currentTool = "water";
 let layers = [];
-let modelCache = new Map();
 let modelPivot;
+let currentModelRoot = null;
+let currentIsPreview = false;
 let painting = false;
 let paintPointerId = null;
 let rightPointer = null;
@@ -42,6 +44,7 @@ let loadingToken = 0;
 let targetDistance = 3.35;
 let baseDistance = 3.35;
 let lastFrameTime = performance.now();
+const completedItems = readCompletedItems();
 const activeWaves = [];
 
 const scene = new THREE.Scene();
@@ -51,27 +54,17 @@ const camera = new THREE.PerspectiveCamera(42,1,.05,100);
 camera.position.set(0,.35,3.35);
 
 const renderer = new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.14;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = false;
 renderer.setClearColor(0x000000,0);
 
 scene.add(new THREE.HemisphereLight(0xfff9f1,0x806e5b,2.15));
 
 const keyLight = new THREE.DirectionalLight(0xfff1de,4.1);
 keyLight.position.set(-3.6,5.8,4.6);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(2048,2048);
-keyLight.shadow.camera.left = -4;
-keyLight.shadow.camera.right = 4;
-keyLight.shadow.camera.top = 4;
-keyLight.shadow.camera.bottom = -4;
-keyLight.shadow.bias = -.00012;
-keyLight.shadow.normalBias = .018;
-keyLight.shadow.radius = 5;
 scene.add(keyLight);
 
 const fillLight = new THREE.DirectionalLight(0xe4efff,1.65);
@@ -93,15 +86,6 @@ scene.environment = environmentTexture;
 scene.environmentIntensity = 1.18;
 roomEnvironment.dispose();
 pmrem.dispose();
-
-const shadowPlane = new THREE.Mesh(
-  new THREE.PlaneGeometry(10,10),
-  new THREE.ShadowMaterial({color:0x594b3d,opacity:.22})
-);
-shadowPlane.rotation.x = -Math.PI/2;
-shadowPlane.position.y = -1.08;
-shadowPlane.receiveShadow = true;
-scene.add(shadowPlane);
 
 modelPivot = new THREE.Group();
 scene.add(modelPivot);
@@ -156,7 +140,7 @@ class DirtLayer {
   constructor(mesh,seed) {
     this.mesh = mesh;
     this.size = 128;
-    this.canvasSize = 1024;
+    this.canvasSize = 512;
     this.cellPixels = this.canvasSize/this.size;
     this.state = new Uint8Array(this.size*this.size);
     this.coverage = new Uint8Array(this.size*this.size);
@@ -174,7 +158,7 @@ class DirtLayer {
     this.bumpCanvas.height = this.canvasSize;
     this.colorTexture = new THREE.CanvasTexture(this.colorCanvas);
     this.colorTexture.colorSpace = THREE.SRGBColorSpace;
-    this.colorTexture.anisotropy = Math.min(8,renderer.capabilities.getMaxAnisotropy());
+    this.colorTexture.anisotropy = 1;
     this.roughTexture = new THREE.CanvasTexture(this.roughCanvas);
     this.bumpTexture = new THREE.CanvasTexture(this.bumpCanvas);
     this.roughTexture.anisotropy = this.colorTexture.anisotropy;
@@ -414,8 +398,8 @@ function createDirtLayers(root,itemIndex) {
   let meshIndex=0;
   root.traverse(node => {
     if (!node.isMesh || !node.geometry || !node.geometry.attributes.uv) return;
-    node.castShadow=true;
-    node.receiveShadow=true;
+    node.castShadow=false;
+    node.receiveShadow=false;
     node.userData.cleanMaterial=node.material;
     const layer=new DirtLayer(node,(itemIndex+1)*991+(++meshIndex*317));
     node.userData.dirtLayer=layer;
@@ -424,10 +408,84 @@ function createDirtLayers(root,itemIndex) {
   if (!layers.length) triggerToast("У модели не найдена UV-развёртка для слоя загрязнений");
 }
 
+function disposeModelResources(root) {
+  const geometries = new Set();
+  const materials = new Set();
+  const textures = new Set();
+  root.traverse(node => {
+    if (node.geometry) geometries.add(node.geometry);
+    const materialList = Array.isArray(node.material) ? node.material : [node.material];
+    for (const material of materialList) {
+      if (!material) continue;
+      materials.add(material);
+      for (const value of Object.values(material)) {
+        if (value && value.isTexture) textures.add(value);
+      }
+    }
+  });
+  for (const texture of textures) texture.dispose();
+  for (const geometry of geometries) geometry.dispose();
+  for (const material of materials) material.dispose();
+}
+
+function optimizeModel(root) {
+  let triangles = 0;
+  const seenTextures = new Set();
+  root.traverse(node => {
+    if (!node.isMesh || !node.geometry) return;
+    const position = node.geometry.attributes.position;
+    if (position) {
+      const count = node.geometry.index ? node.geometry.index.count : position.count;
+      triangles += Math.floor(count / 3) * (node.isInstancedMesh ? Math.max(1,node.count) : 1);
+    }
+    node.castShadow = false;
+    node.receiveShadow = false;
+    const materialList = Array.isArray(node.material) ? node.material : [node.material];
+    for (const material of materialList) {
+      if (!material) continue;
+      for (const value of Object.values(material)) {
+        if (!value || !value.isTexture || seenTextures.has(value)) continue;
+        seenTextures.add(value);
+        const image = value.image;
+        const width = image ? image.width || image.naturalWidth || image.videoWidth || 0 : 0;
+        const height = image ? image.height || image.naturalHeight || image.videoHeight || 0 : 0;
+        if (width > MAX_TEXTURE_SIZE || height > MAX_TEXTURE_SIZE) {
+          const scale = Math.min(MAX_TEXTURE_SIZE / width,MAX_TEXTURE_SIZE / height);
+          const resized = document.createElement("canvas");
+          resized.width = Math.max(1,Math.round(width * scale));
+          resized.height = Math.max(1,Math.round(height * scale));
+          const context = resized.getContext("2d");
+          if (!context) throw new Error("Не удалось уменьшить текстуру модели");
+          try {
+            context.drawImage(image,0,0,resized.width,resized.height);
+          } catch (error) {
+            throw new Error("Не удалось оптимизировать текстуру: " + error.message);
+          }
+          value.image = resized;
+          value.needsUpdate = true;
+        }
+        value.anisotropy = 1;
+        value.generateMipmaps = false;
+        value.minFilter = THREE.LinearFilter;
+        value.magFilter = THREE.LinearFilter;
+      }
+    }
+  });
+  if (triangles > MAX_TRIANGLES) {
+    throw new Error("Модель превышает лимит: " + triangles + " треугольников");
+  }
+  return triangles;
+}
+
 function clearCurrentModel() {
   for (const layer of layers) layer.dispose();
-  layers=[];
-  modelPivot.clear();
+  layers = [];
+  const oldRoots = [...modelPivot.children];
+  for (const root of oldRoots) {
+    modelPivot.remove(root);
+    disposeModelResources(root);
+  }
+  currentModelRoot = null;
   modelPivot.rotation.set(0,0,0);
   modelPivot.position.set(0,0,0);
   for (const wave of activeWaves) {
@@ -435,9 +493,8 @@ function clearCurrentModel() {
     wave.mesh.geometry.dispose();
     wave.mesh.material.dispose();
   }
-  activeWaves.length=0;
+  activeWaves.length = 0;
 }
-
 function fitModel(root,item) {
   root.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(root);
@@ -449,15 +506,15 @@ function fitModel(root,item) {
   root.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
   if (Array.isArray(item.rotation)) modelPivot.rotation.set(...item.rotation);
   const scaledSize = size.multiplyScalar(scale);
-  shadowPlane.position.y = -scaledSize.y*.5-.035;
+  
   const vFov = THREE.MathUtils.degToRad(camera.fov);
   const hFov = 2*Math.atan(Math.tan(vFov*.5)*camera.aspect);
   const fitDistance = Math.max(
     scaledSize.y/(2*Math.tan(vFov*.5)),
     scaledSize.x/(2*Math.tan(hFov*.5)),
-    scaledSize.z*.62
-  )*1.14;
-  baseDistance = THREE.MathUtils.clamp(fitDistance,2.15,4.6);
+    scaledSize.z*.8
+  )*1.06;
+  baseDistance = THREE.MathUtils.clamp(fitDistance,1.8,5.2);
   targetDistance = baseDistance;
   camera.position.set(baseDistance*.46,baseDistance*.34,baseDistance*.82);
   camera.position.setLength(baseDistance);
@@ -467,9 +524,14 @@ function fitModel(root,item) {
   controls.update();
 }
 
-function showLoading(visible,message="Загрузка детализированной модели…") {
-  $("loadLabel").textContent=message;
+function showLoading(visible,message="Загрузка модели…",progress=null) {
+  $("loadLabel").textContent = message;
   $("loadOverlay").classList.toggle("visible",visible);
+  const fill = $("loadProgressFill");
+  const percent = $("loadPercent");
+  if (fill) fill.style.width = progress === null ? "28%" : Math.max(0,Math.min(100,progress)) + "%";
+  if (percent) percent.textContent = progress === null ? "" : Math.round(progress) + "%";
+  $("loadOverlay").classList.toggle("has-progress",progress !== null);
 }
 
 function updateCaption(item) {
@@ -479,40 +541,55 @@ function updateCaption(item) {
   $("objectSource").innerHTML=source+link;
 }
 
-async function switchObject(index) {
-  if (!items.length) return;
-  const token=++loadingToken;
-  currentIdx=(index+items.length)%items.length;
-  const item=items[currentIdx];
-  updateCaption(item);
+async function switchObject(index,cleanView=false) {
+  if (index < 0 || index >= items.length) return false;
+  const token = ++loadingToken;
+  currentIdx = index;
+  currentItem = items[currentIdx];
+  currentIsPreview = cleanView;
+  updateCaption(currentItem);
   chooseTool("water");
-  lastReportedPercent=0;
+  lastReportedPercent = 0;
   disposeHighlight();
   cursorRatioTag.classList.remove("visible");
-  showLoading(true);
+  showLoading(true,cleanView ? "Загрузка очищенного экспоната…" : "Подготовка предмета…");
   clearCurrentModel();
+  let loadedRoot = null;
   try {
-    let sourceRoot=modelCache.get(item.id);
-    if (!sourceRoot) {
-      const url=new URL(item.asset,import.meta.url).href;
-      const gltf=await loader.loadAsync(url);
-      sourceRoot=gltf.scene;
-      modelCache.set(item.id,sourceRoot);
+    let url = currentItem.asset;
+    if (!url) throw new Error("Для модели не указан прямой URL");
+    url = /^https?:\/\//i.test(url) ? url : new URL(url,import.meta.url).href;
+    const gltf = await new Promise((resolve,reject) => {
+      loader.load(url,resolve,event => {
+        if (token !== loadingToken) return;
+        const progress = event.total > 0 ? event.loaded / event.total * 100 : null;
+        showLoading(true,"Загрузка модели и текстур…",progress);
+      },reject);
+    });
+    loadedRoot = gltf.scene;
+    if (token !== loadingToken) {
+      disposeModelResources(loadedRoot);
+      return false;
     }
-    if (token!==loadingToken) return;
-    const root=sourceRoot.clone(true);
-    fitModel(root,item);
-    modelPivot.add(root);
-    root.updateMatrixWorld(true);
-    createDirtLayers(root,currentIdx);
+    const actualTriangles = optimizeModel(loadedRoot);
+    if (actualTriangles > MAX_TRIANGLES) throw new Error("Превышен лимит полигонов");
+    fitModel(loadedRoot,currentItem);
+    modelPivot.add(loadedRoot);
+    currentModelRoot = loadedRoot;
+    loadedRoot = null;
+    modelPivot.updateMatrixWorld(true);
+    if (!currentIsPreview) createDirtLayers(currentModelRoot,currentIdx);
     refreshStats(false);
     showLoading(false);
+    return true;
   } catch (error) {
-    console.error("Model load failed:",item.asset,error);
-    if (token===loadingToken) {
-      showLoading(true,"Не удалось загрузить модель. Проверьте подключение и повторите.");
-      triggerToast("Не удалось загрузить 3D-модель");
+    if (loadedRoot) disposeModelResources(loadedRoot);
+    console.error("Model load failed:",currentItem.asset,error);
+    if (token === loadingToken) {
+      showLoading(true,"Не удалось загрузить модель. Выберите следующий предмет или повторите попытку.");
+      triggerToast(error.message || "Не удалось загрузить 3D-модель");
     }
+    return false;
   }
 }
 
@@ -535,17 +612,18 @@ function getBrushRadius() {
 }
 
 function getCleaningStats() {
-  let total=0;
-  let remaining=0;
-  let wet=0;
+  if (currentIsPreview) return {pct:100,left:0,wet:0,total:1,cleaned:1};
+  let total = 0;
+  let remaining = 0;
+  let wet = 0;
   for (const layer of layers) {
-    const count=layer.counts();
-    total+=count.total;
-    remaining+=count.remaining;
-    wet+=count.wet;
+    const count = layer.counts();
+    total += count.total;
+    remaining += count.remaining;
+    wet += count.wet;
   }
-  const cleaned=Math.max(0,total-remaining);
-  const pct=total?Math.round(cleaned/total*100):0;
+  const cleaned = Math.max(0,total-remaining);
+  const pct = total ? Math.round(cleaned / total * 100) : 0;
   return {pct,left:100-pct,wet,total,cleaned};
 }
 
@@ -558,20 +636,23 @@ function showCursorRatio(pct,left,duration=1200) {
 }
 
 function refreshStats(notify=true) {
-  const stats=getCleaningStats();
-  if (notify && stats.pct>lastReportedPercent) {
-    lastReportedPercent=stats.pct;
+  const stats = getCleaningStats();
+  if (notify && stats.pct > lastReportedPercent) {
+    lastReportedPercent = stats.pct;
     showCursorRatio(stats.pct,stats.left,1200);
   }
-  const hint=$("liveInstruction");
-  if (stats.total && stats.pct===100) {
-    hint.textContent="Предмет полностью очищен • 100%";
-  } else if (stats.wet>0 && currentTool==="water") {
-    hint.textContent="Грязь размокла — выберите «Чистку» в колесе снизу";
-  } else if (currentTool==="water") {
-    hint.textContent="ЛКМ — размачивать корку • ПКМ — искать загрязнения • колесо — зум";
+  if (!currentIsPreview && currentItem && stats.total > 0 && stats.pct === 100) storeCompletedItem(currentItem);
+  const hint = $("liveInstruction");
+  if (currentIsPreview) {
+    hint.textContent = "Очищенный экспонат из коллекции • чистый вид";
+  } else if (stats.total && stats.pct === 100) {
+    hint.textContent = "Предмет полностью очищен • 100%";
+  } else if (stats.wet > 0 && currentTool === "water") {
+    hint.textContent = "Грязь размокла — выберите «Чистку» в колесе снизу";
+  } else if (currentTool === "water") {
+    hint.textContent = "ЛКМ — размачивать корку • ПКМ — искать загрязнения • колесо — зум";
   } else {
-    hint.textContent="ЛКМ — счищать размокшую грязь • ПКМ — искать загрязнения";
+    hint.textContent = "ЛКМ — счищать размокшую грязь • ПКМ — искать загрязнения";
   }
   return stats;
 }
@@ -585,7 +666,7 @@ function triggerToast(message) {
 }
 
 function interactWithHit(hit) {
-  if (!hit || !hit.uv || !hit.object.userData.dirtLayer) return;
+  if (currentIsPreview || !hit || !hit.uv || !hit.object.userData.dirtLayer) return;
   const result=hit.object.userData.dirtLayer.apply(hit.uv,currentTool,getBrushRadius());
   if (result.dry && currentTool==="brush" && performance.now()>dryToastCooldown) {
     triggerToast("Сухая грязь не счищается — сначала размочите её водой");
@@ -729,16 +810,16 @@ window.addEventListener("mouseup",()=>customCursor.classList.remove("is-down"));
 
 $("btnWater").addEventListener("click",()=>chooseTool("water"));
 $("btnBrush").addEventListener("click",()=>chooseTool("brush"));
-$("nextObjectBtn").addEventListener("click",()=>switchObject((currentIdx+1)%items.length));
+$("nextObjectBtn").addEventListener("click",loadNextObject);
 
 const steps = [
-  {revealIds:["tableStage","objectStage"],layerUpId:"objectStage",focusId:"canvasFrame",badge:"Шаг 1 из 3",heading:"Модель, масштаб и вращение",body:"Предмет занимает почти всю сцену. Зажмите ПКМ и двигайте мышь, чтобы осмотреть его со всех сторон. Колёсико плавно приближает и отдаляет поверхность.",pos:{top:"150px",left:"calc(50% + 225px)"}},
-  {revealIds:["wheelStage"],layerUpId:"wheelStage",focusId:"toolWheel",badge:"Шаг 2 из 3",heading:"Вода и чистка",body:"Вся поверхность покрыта сухой коркой. Сначала размочите её водой, затем уберите щёткой. Радиус кисти уменьшается при приближении камеры.",pos:{bottom:"238px",left:"calc(50% - 165px)"}},
-  {revealIds:["topbarStage"],layerUpId:"topbarStage",focusId:"nextObjectBtn",badge:"Шаг 3 из 3",heading:"Каталог детализированных моделей",body:"Переключайтесь между предметами из Poly Haven и Khronos. Счётчик очистки и поиск грязи доступны в любой момент.",pos:{top:"86px",right:"40px"}}
+  {revealIds:["objectStage"],layerUpId:"objectStage",focusId:"canvasFrame",badge:"Шаг 1 из 3",heading:"Осмотр предмета",body:"Предмет занимает большую часть экрана. Зажмите ПКМ и двигайте мышь, чтобы осмотреть его со всех сторон. Колёсико плавно приближает и отдаляет поверхность.",pos:{top:"150px",left:"calc(50% + 225px)"}},
+  {revealIds:["wheelStage"],layerUpId:"wheelStage",focusId:"toolWheel",badge:"Шаг 2 из 3",heading:"Вода и чистка",body:"Сначала размочите сухую корку водой, затем уберите её щёткой. Радиус кисти уменьшается при приближении камеры.",pos:{bottom:"238px",left:"calc(50% - 165px)"}},
+  {revealIds:["topbarStage"],layerUpId:"topbarStage",focusId:"collectionBtn",badge:"Шаг 3 из 3",heading:"Следующие предметы и коллекция",body:"После очистки на 100% предмет сохраняется в вашей коллекции. Кнопка «Следующий предмет» выдаёт только ещё не очищенные модели.",pos:{top:"86px",right:"40px"}}
 ];
 
 function revealAll() {
-  ["tableStage","objectStage","wheelStage","topbarStage"].forEach(id=>$(id).classList.add("visible"));
+  ["objectStage","wheelStage","topbarStage"].forEach(id => $(id).classList.add("visible"));
 }
 
 function clearFocus() {
@@ -778,49 +859,194 @@ $("tutNext").addEventListener("click",()=>{
 });
 $("tutSkip").addEventListener("click",()=>runTutorialStep(steps.length));
 
-function renderFoundList() {
-  const list=$("foundList");
-  list.replaceChildren();
-  for (const item of items) {
-    const row=document.createElement("div");
-    row.className="found-item";
-    const title=document.createElement("span");
-    title.textContent=item.title;
-    const tag=document.createElement("span");
-    tag.className="found-tag";
-    tag.textContent=item.triangles ? Math.round(item.triangles/1000)+"K tris" : "CC0";
-    row.append(title,tag);
-    list.append(row);
+function readCompletedItems() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(COMPLETED_STORAGE_KEY) || "[]");
+    if (Array.isArray(stored)) return new Map(stored.filter(item => item && item.id).map(item => [item.id,item]));
+    if (stored && typeof stored === "object") return new Map(Object.values(stored).filter(item => item && item.id).map(item => [item.id,item]));
+  } catch (error) {
+    console.warn("Unable to read collection:",error);
   }
-  $("modelCount").textContent="Найдено моделей: "+items.length;
-  startBtn.disabled=!items.length;
+  return new Map();
+}
+
+function storeCompletedItem(item) {
+  if (!item || completedItems.has(item.id)) return;
+  const saved = {
+    id:item.id,
+    title:item.title,
+    source:item.source,
+    sourceUrl:item.sourceUrl,
+    asset:item.asset,
+    triangles:item.triangles,
+    category:item.category,
+    thumbnail:item.thumbnail
+  };
+  completedItems.set(saved.id,saved);
+  try {
+    localStorage.setItem(COMPLETED_STORAGE_KEY,JSON.stringify([...completedItems.values()]));
+  } catch (error) {
+    console.warn("Unable to save collection:",error);
+  }
+  updateCollectionButton();
+  triggerToast("Предмет добавлен в коллекцию");
+}
+
+function updateCollectionButton() {
+  $("collectionCount").textContent = String(completedItems.size);
+}
+
+function openCollection() {
+  renderCollection();
+  $("collectionModal").classList.add("active");
+  $("collectionModal").setAttribute("aria-hidden","false");
+}
+
+function closeCollection() {
+  $("collectionModal").classList.remove("active");
+  $("collectionModal").setAttribute("aria-hidden","true");
+}
+
+function renderCollection() {
+  const grid = $("collectionGrid");
+  const records = [...completedItems.values()].sort((a,b) => a.title.localeCompare(b.title,"ru"));
+  grid.replaceChildren();
+  $("collectionSummary").textContent = "Полностью очищено: " + records.length;
+  if (!records.length) {
+    const empty = document.createElement("div");
+    empty.className = "collection-empty";
+    empty.textContent = "Здесь появятся предметы, очищенные на 100%.";
+    grid.append(empty);
+    return;
+  }
+  for (const item of records) {
+    const card = document.createElement("article");
+    card.className = "collection-card";
+    const visual = document.createElement("div");
+    visual.className = "collection-visual";
+    if (item.thumbnail) {
+      const image = document.createElement("img");
+      image.src = item.thumbnail;
+      image.alt = "";
+      image.loading = "lazy";
+      visual.append(image);
+    } else {
+      visual.textContent = "✦";
+    }
+    const title = document.createElement("div");
+    title.className = "collection-title";
+    title.textContent = item.title;
+    const meta = document.createElement("div");
+    meta.className = "collection-meta";
+    meta.textContent = "Очищено на 100%";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn-outline collection-view";
+    button.textContent = "Рассмотреть";
+    button.addEventListener("click",() => {
+      let index = items.findIndex(entry => entry.id === item.id);
+      if (index < 0) {
+        items.push(item);
+        index = items.length - 1;
+      }
+      closeCollection();
+      switchObject(index,true);
+    });
+    card.append(visual,title,meta,button);
+    grid.append(card);
+  }
+}
+
+function showEmptyWorkshop(title="Вся мастерская очищена",message="Все доступные предметы отмыты на 100%. Новых предметов пока нет.") {
+  $("emptyHeading").textContent = title;
+  $("emptyMessage").textContent = message;
+  $("emptyState").classList.add("visible");
+  showLoading(false);
+}
+
+function hideEmptyWorkshop() {
+  $("emptyState").classList.remove("visible");
+}
+
+function loadNextObject() {
+  const remaining = items.filter(item => !completedItems.has(item.id));
+  const candidates = remaining.filter(item => !currentItem || item.id !== currentItem.id);
+  if (candidates.length) {
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    switchObject(items.findIndex(item => item.id === chosen.id));
+    return;
+  }
+  if (remaining.length === 1 && currentItem && remaining[0].id === currentItem.id) {
+    triggerToast("Это последний неочищенный предмет. Завершите его очистку.");
+    return;
+  }
+  showEmptyWorkshop();
 }
 
 async function loadCatalog() {
+  showLoading(true,"Загрузка каталога лёгких CC0-моделей…");
+  let catalogItems = fallbackItems;
   try {
-    const response=await fetch(new URL("./catalog.json",import.meta.url),{cache:"no-cache"});
-    if (!response.ok) throw new Error("catalog.json returned "+response.status);
-    const data=await response.json();
-    items=Array.isArray(data.models)?data.models:fallbackItems;
-    if (!items.length) items=fallbackItems;
-  } catch(error) {
+    const response = await fetch(new URL("./catalog.json",import.meta.url),{cache:"no-store"});
+    if (!response.ok) throw new Error("catalog.json returned " + response.status);
+    const data = await response.json();
+    if (Array.isArray(data.models) && data.models.length) catalogItems = data.models;
+  } catch (error) {
     console.warn("Catalog fallback:",error);
-    items=fallbackItems;
   }
-  renderFoundList();
+  const unique = new Map();
+  for (const entry of catalogItems) {
+    const triangles = Number(entry.triangles || 0);
+    if (!entry.id || !entry.asset || triangles > MAX_TRIANGLES) continue;
+    const item = {
+      id:String(entry.id),
+      title:String(entry.title || entry.name || entry.id),
+      source:String(entry.source || "Poly Haven • CC0 1.0"),
+      sourceUrl:entry.sourceUrl || (entry.apiId ? "https://polyhaven.com/a/" + entry.apiId : ""),
+      asset:String(entry.asset),
+      triangles,
+      category:String(entry.category || ""),
+      thumbnail:entry.thumbnail || entry.thumbnail_url || ""
+    };
+    if (!unique.has(item.id)) unique.set(item.id,item);
+  }
+  items = [...unique.values()];
+  return items.length;
 }
 
-startBtn.addEventListener("click",async()=>{
-  if (!items.length) return;
-  startBtn.disabled=true;
+$("collectionBtn").addEventListener("click",openCollection);
+$("closeCollectionBtn").addEventListener("click",closeCollection);
+$("collectionBackdrop").addEventListener("click",closeCollection);
+$("emptyCollectionBtn").addEventListener("click",openCollection);
+
+startBtn.addEventListener("click",async() => {
+  if (startBtn.disabled) return;
+  startBtn.disabled = true;
   startScreen.classList.add("hidden");
-  $("tableStage").classList.add("visible");
   $("objectStage").classList.add("visible");
   resizeRenderer();
-  await switchObject(0);
-  stepIdx=0;
-  setTimeout(()=>runTutorialStep(0),240);
+  showLoading(true,"Подключение к каталогу моделей…");
+  const count = await loadCatalog();
+  const available = items.filter(item => !completedItems.has(item.id));
+  if (!count) {
+    revealAll();
+    showEmptyWorkshop("Каталог пока недоступен","Не удалось получить список моделей. Проверьте подключение и обновите страницу.");
+    return;
+  }
+  if (!available.length) {
+    revealAll();
+    showEmptyWorkshop();
+    return;
+  }
+  const first = available[Math.floor(Math.random() * available.length)];
+  const loaded = await switchObject(items.findIndex(item => item.id === first.id));
+  if (loaded) {
+    stepIdx = 0;
+    setTimeout(() => runTutorialStep(0),240);
+  } else {
+    revealAll();
+  }
 });
 
-loadCatalog();
 chooseTool("water");
+updateCollectionButton();

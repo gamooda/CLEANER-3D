@@ -1,17 +1,12 @@
-name: Sync Poly Haven CC0 models
+name: Sync optimized Poly Haven CC0 catalog
 
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - "tools/sync_models.py"
+      - ".github/workflows/sync-models.yml"
   workflow_dispatch:
-    inputs:
-      resolution:
-        description: Poly Haven texture resolution
-        required: true
-        default: "2k"
-        type: choice
-        options:
-          - "1k"
-          - "2k"
-          - "4k"
   schedule:
     - cron: "31 5 1 */2 *"
 
@@ -29,19 +24,19 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Install GLTF tooling
-        run: python -m pip install pygltflib
-      - name: Download Poly Haven models
-        run: python tools/sync_models.py --res ${{ inputs.resolution || '2k' }}
-      - name: Commit model catalog
+      - name: Generate optimized direct-URL catalog
+        run: python tools/sync_models.py
+      - name: Commit catalog and redeploy
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog.json assets/models
+          git add catalog.json
           if git diff --cached --quiet; then
-            echo "No model changes"
+            echo "Catalog is already current"
           else
-            git commit -m "Sync detailed Poly Haven CC0 models"
+            git commit -m "Refresh optimized Poly Haven model catalog"
             git push
             gh workflow run pages.yml --ref main
           fi

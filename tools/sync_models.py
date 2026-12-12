@@ -1,100 +1,121 @@
-import argparse
 import json
-import tempfile
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_DIR = ROOT / "assets" / "models" / "polyhaven"
-API_ROOT = "https://api.polyhaven.com/files/"
-ASSETS = [
-    ("tea_set_01", "Викторианский чайный сервиз", 9993),
-    ("jug_01", "Керамический молочник", 5770),
-    ("metal_jug", "Старинный металлический кувшин", 6040),
-    ("pipe_wrench", "Слесарный трубный ключ", 10746),
-    ("bench_vice_01", "Настольные тиски", 2864),
-    ("metal_toolbox", "Старинный металлический ящик для инструментов", 14228),
-    ("brass_pan_01", "Латунная сковорода", 4000),
-    ("hand_plane_no4", "Столярный рубанок", 8000),
-    ("wooden_hammer_01", "Деревянный молоток", 4000),
-    ("wooden_bowl_02", "Деревянная миска", 5000),
-]
-KHRONOS_MODEL = {
-    "id": "diffuse-teacup",
-    "title": "Фарфоровая чашка и блюдце",
-    "source": "Khronos / Poly Haven • CC0 1.0 • 28K triangles",
-    "sourceUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DiffuseTransmissionTeacup",
-    "asset": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/DiffuseTransmissionTeacup/glTF-Binary/DiffuseTransmissionTeacup.glb",
-    "triangles": 28184,
-    "materials": ["ceramic", "glazed porcelain"],
-}
-
-def request_bytes(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "CLEANER-3D/2.0"})
-    with urllib.request.urlopen(request, timeout=90) as response:
-        return response.read()
+CATALOG_PATH = ROOT / "catalog.json"
+API_ROOT = "https://api.polyhaven.com"
+USER_AGENT = "CLEANER-3D/3.0 (+https://github.com/gamooda/CLEANER-3D)"
+MAX_TRIANGLES = 8000
+MAX_MODELS = 72
+ALLOWED_CATEGORIES = (
+    "food & kitchen",
+    "tools & equipment",
+    "containers & storage",
+    "decor & art",
+    "electronics & appliances",
+    "office & stationery",
+    "furniture",
+    "apparel & personal items",
+    "industrial & infrastructure",
+    "lighting",
+)
+BLOCKED_TERMS = (
+    "tree", "plant", "flower", "grass", "boulder", "rock",
+    "weapon", "rifle", "pistol", "firearm", "terrain",
+    "vehicle", "car ", "truck",
+)
 
 def request_json(url):
-    return json.loads(request_bytes(url).decode("utf-8"))
+    request = urllib.request.Request(url,headers={"User-Agent":USER_AGENT,"Accept":"application/json"})
+    with urllib.request.urlopen(request,timeout=45) as response:
+        return json.loads(response.read().decode("utf-8"))
 
-def download_asset(asset_id, resolution):
-    metadata = request_json(API_ROOT + asset_id)
-    entry = (metadata.get("gltf") or {}).get(resolution, {}).get("gltf")
-    if not entry or not entry.get("url"):
-        raise RuntimeError(f"No {resolution} glTF file available for {asset_id}")
-    with tempfile.TemporaryDirectory() as temp_dir:
-        temp = Path(temp_dir)
-        gltf_path = temp / (asset_id + ".gltf")
-        gltf_path.write_bytes(request_bytes(entry["url"]))
-        for relative_path, info in (entry.get("include") or {}).items():
-            target = temp / relative_path
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(request_bytes(info["url"]))
-        try:
-            from pygltflib import GLTF2, ImageFormat
-        except ImportError as error:
-            raise RuntimeError("Install pygltflib: python -m pip install pygltflib") from error
-        gltf = GLTF2().load(str(gltf_path))
-        gltf.convert_images(ImageFormat.DATAURI, path=str(temp))
-        output = MODEL_DIR / (asset_id + ".glb")
-        gltf.save_binary(str(output))
-    if output.read_bytes()[:4] != b"glTF":
-        output.unlink(missing_ok=True)
-        raise RuntimeError(f"Invalid GLB generated for {asset_id}")
-    return output.stat().st_size
+def is_relevant(asset_id,metadata):
+    if int(metadata.get("type",0)) != 2:
+        return False
+    triangles = int(metadata.get("polycount") or 0)
+    if triangles < 1 or triangles > MAX_TRIANGLES:
+        return False
+    category = str(metadata.get("category") or "").lower()
+    if not any(value in category for value in ALLOWED_CATEGORIES):
+        return False
+    title = str(metadata.get("name") or asset_id).lower()
+    tags = " ".join(metadata.get("tags") or []).lower()
+    searchable = title + " " + category + " " + tags
+    return not any(value in searchable for value in BLOCKED_TERMS)
+
+def primary_category(metadata):
+    category = str(metadata.get("category") or "Other")
+    return category.split("/")[0]
+
+def build_model(item):
+    asset_id,metadata = item
+    try:
+        files = request_json(f"{API_ROOT}/files/{asset_id}")
+        levels = files.get("gltf") or {}
+        one_k = levels.get("1k") or {}
+        gltf = one_k.get("gltf") or one_k.get("glb")
+        if not gltf or not gltf.get("url"):
+            return None
+        title = str(metadata.get("name") or asset_id)
+        return {
+            "id":asset_id.replace("_","-"),
+            "apiId":asset_id,
+            "title":title,
+            "source":"Poly Haven • CC0 1.0",
+            "sourceUrl":f"https://polyhaven.com/a/{asset_id}",
+            "asset":gltf["url"],
+            "triangles":int(metadata.get("polycount") or 0),
+            "category":str(metadata.get("category") or ""),
+            "thumbnail":str(metadata.get("thumbnail_url") or ""),
+        }
+    except Exception as error:
+        print(f"Skipped {asset_id}: {error}")
+        return None
+
+def select_diverse(candidates):
+    buckets = {}
+    for asset_id,metadata in candidates:
+        buckets.setdefault(primary_category(metadata),[]).append((asset_id,metadata))
+    for bucket in buckets.values():
+        bucket.sort(key=lambda value: str(value[1].get("name") or value[0]).lower())
+    selected = []
+    while buckets and len(selected) < MAX_MODELS:
+        for category in list(buckets):
+            bucket = buckets[category]
+            if bucket:
+                selected.append(bucket.pop(0))
+            if not bucket:
+                del buckets[category]
+            if len(selected) >= MAX_MODELS:
+                break
+    return selected
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--res", default="2k", choices=["1k", "2k", "4k", "8k"])
-    args = parser.parse_args()
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    assets = request_json(f"{API_ROOT}/assets")
+    candidates = [(asset_id,metadata) for asset_id,metadata in assets.items() if is_relevant(asset_id,metadata)]
+    selected = select_diverse(candidates)
     models = []
-    failures = []
-    for asset_id, title, triangles in ASSETS:
-        try:
-            size = download_asset(asset_id, args.res)
-            print(f"Downloaded {asset_id}: {size / 1e6:.2f} MB")
-            models.append({
-                "id": asset_id.replace("_", "-"),
-                "title": title,
-                "source": f"Poly Haven • CC0 1.0 • {triangles // 1000}K triangles",
-                "sourceUrl": f"https://polyhaven.com/a/{asset_id}",
-                "asset": f"assets/models/polyhaven/{asset_id}.glb",
-                "triangles": triangles,
-            })
-        except Exception as error:
-            failures.append((asset_id, str(error)))
-            print(f"Skipped {asset_id}: {error}")
-    models.append(KHRONOS_MODEL)
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        futures = [executor.submit(build_model,item) for item in selected]
+        for future in as_completed(futures):
+            model = future.result()
+            if model:
+                models.append(model)
+    models.sort(key=lambda model:(model["category"].lower(),model["title"].lower()))
+    if len(models) < 7:
+        raise RuntimeError(f"Only {len(models)} compatible models found; catalog was not replaced")
     catalog = {
-        "source": "Poly Haven + Khronos glTF Sample Assets",
-        "license": "CC0-1.0",
-        "models": models,
+        "source":"Poly Haven live model library",
+        "license":"CC0-1.0",
+        "maxTriangles":MAX_TRIANGLES,
+        "textureResolution":"1k",
+        "models":models,
     }
-    (ROOT / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Catalog updated: {len(models)} models; {len(failures)} downloads failed")
-    if not any(model["id"] == "jug-01" for model in models):
-        raise SystemExit("Required Poly Haven Jug 01 model is missing")
+    CATALOG_PATH.write_text(json.dumps(catalog,ensure_ascii=False,indent=2) + "\n",encoding="utf-8")
+    print(f"Catalog updated: {len(models)} models; maximum {MAX_TRIANGLES} triangles; 1K textures")
 
 if __name__ == "__main__":
     main()

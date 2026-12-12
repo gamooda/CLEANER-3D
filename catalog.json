@@ -1,88 +1,38 @@
 {
-  "source": "Poly Haven + Khronos glTF Sample Assets",
+  "source": "Poly Haven CC0 model library",
   "license": "CC0-1.0",
+  "maxTriangles": 8000,
+  "textureResolution": "1k",
   "models": [
     {
-      "id": "tea-set-01",
-      "title": "Викторианский чайный сервиз",
-      "source": "Poly Haven • CC0 1.0 • 10K triangles",
-      "sourceUrl": "https://polyhaven.com/a/tea_set_01",
-      "asset": "assets/models/polyhaven/tea_set_01.glb",
-      "triangles": 9993,
-      "materials": [
-        "ceramic",
-        "metal"
-      ]
-    },
-    {
-      "id": "diffuse-teacup",
-      "title": "Фарфоровая чашка и блюдце",
-      "source": "Khronos / Poly Haven • CC0 1.0 • 28K triangles",
-      "sourceUrl": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DiffuseTransmissionTeacup",
-      "asset": "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/DiffuseTransmissionTeacup/glTF-Binary/DiffuseTransmissionTeacup.glb",
-      "triangles": 28184,
-      "materials": [
-        "ceramic",
-        "glazed porcelain"
-      ]
-    },
-    {
       "id": "jug-01",
+      "apiId": "jug_01",
       "title": "Керамический молочник",
-      "source": "Poly Haven • CC0 1.0 • 5.8K triangles",
+      "source": "Poly Haven • CC0 1.0",
       "sourceUrl": "https://polyhaven.com/a/jug_01",
       "asset": "assets/models/polyhaven/jug_01.glb",
       "triangles": 5770,
-      "materials": [
-        "ceramic",
-        "metal"
-      ]
+      "category": "Food & Kitchen"
     },
     {
       "id": "metal-jug",
+      "apiId": "metal_jug",
       "title": "Старинный металлический кувшин",
-      "source": "Poly Haven • CC0 1.0 • 6K triangles",
+      "source": "Poly Haven • CC0 1.0",
       "sourceUrl": "https://polyhaven.com/a/metal_jug",
       "asset": "assets/models/polyhaven/metal_jug.glb",
       "triangles": 6040,
-      "materials": [
-        "weathered metal"
-      ]
+      "category": "Food & Kitchen"
     },
     {
-      "id": "pipe-wrench",
-      "title": "Слесарный трубный ключ",
-      "source": "Poly Haven • CC0 1.0 • 10.7K triangles",
-      "sourceUrl": "https://polyhaven.com/a/pipe_wrench",
-      "asset": "https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/pipe_wrench.glb",
-      "triangles": 10746,
-      "materials": [
-        "worn metal"
-      ]
-    },
-    {
-      "id": "bench-vice",
+      "id": "bench-vice-01",
+      "apiId": "bench_vice_01",
       "title": "Настольные тиски",
-      "source": "Poly Haven • CC0 1.0 • 2.8K triangles",
+      "source": "Poly Haven • CC0 1.0",
       "sourceUrl": "https://polyhaven.com/a/bench_vice_01",
       "asset": "https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/bench_vice_01.glb",
       "triangles": 2864,
-      "materials": [
-        "rusted metal"
-      ]
-    },
-    {
-      "id": "metal-toolbox",
-      "title": "Старинный металлический ящик для инструментов",
-      "source": "Poly Haven • CC0 1.0 • 14.2K triangles",
-      "sourceUrl": "https://polyhaven.com/a/metal_toolbox",
-      "asset": "https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/metal_toolbox.glb",
-      "triangles": 14228,
-      "materials": [
-        "painted metal",
-        "brass",
-        "wood"
-      ]
+      "category": "Tools & Equipment"
     }
   ]
 }

@@ -3,20 +3,8 @@
 Poly Haven
 https://polyhaven.com/models
 License: CC0 1.0 Universal
-Models in this project:
-- Tea Set 01 — https://polyhaven.com/a/tea_set_01
-- Jug 01 — https://polyhaven.com/a/jug_01
-- Metal Jug — https://polyhaven.com/a/metal_jug
-- Pipe Wrench — https://polyhaven.com/a/pipe_wrench
-- Bench Vice 01 — https://polyhaven.com/a/bench_vice_01
-- Metal Toolbox — https://polyhaven.com/a/metal_toolbox
 
-Khronos glTF Sample Assets
-https://github.com/KhronosGroup/glTF-Sample-Assets
-Model: Diffuse Transmission Teacup
-https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DiffuseTransmissionTeacup
-License: CC0 1.0 Universal
-Credits in source README: Polyhaven.com and Eric Chadwick for models and textures.
-
-Three Poly Haven models are stored locally under assets/models/polyhaven.
-The Khronos Teacup and three larger Poly Haven props are fetched from public raw GitHub URLs at runtime to avoid oversized repository binaries. Their source repositories and CC0 attribution are listed above.
+The runtime catalog is synchronized from the official Poly Haven API.
+Only models with no more than 8,000 reported polygons are included.
+Models are streamed from direct Poly Haven glTF URLs with 1K textures.
+No third-party Khronos sample models are included in the runtime catalog.

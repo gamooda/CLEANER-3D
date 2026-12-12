@@ -20,29 +20,30 @@
 <body>
 <section class="start-screen" id="startScreen">
   <div class="start-card">
-    <div class="start-kicker sans">Открытая мастерская</div>
     <h1 class="start-heading">Реставрация предметов</h1>
-    <p class="start-subtext sans">Детализированные 3D-модели из открытых библиотек с PBR-материалами. Осматривайте предметы крупным планом и очищайте каждую деталь от плотной корки засохшей грязи.</p>
-    <div class="catalog-summary sans"><span class="status-dot"></span><span id="modelCount">Поиск моделей…</span></div>
-    <div class="found-list sans" id="foundList"><div class="catalog-loading">Загрузка каталога моделей…</div></div>
-    <button class="btn-warm sans" id="startBtn" disabled>Старт</button>
-    <div class="start-footnote sans">PBR • GLB • CC0 • Three.js</div>
-  </div>
+    <p class="start-subtext sans">Осматривайте старинные вещи, размачивайте засохшую грязь и возвращайте предметам первоначальный вид.</p>
+    <button class="btn-warm sans" id="startBtn">Приступить</button>  </div>
 </section>
 <header class="topbar stage-reveal" id="topbarStage">
   <div class="brand"><div class="brand-mark">&#9998;</div><div class="brand-name">Реставрационная Лавка</div></div>
   <div class="header-right sans">
-    <div class="catalog-pill"><span class="status-dot"></span><span>ЛКМ — чистка • ПКМ — вращение • колесо — зум</span></div>
-    <button class="btn-outline" id="nextObjectBtn">Следующий предмет</button>
+    <div class="catalog-pill"><span class="status-dot"></span><span>Poly Haven • CC0 • ЛКМ — чистка • ПКМ — осмотр</span></div>
+    <button class="btn-outline" id="collectionBtn" type="button">Коллекция <span id="collectionCount">0</span></button>
+    <button class="btn-outline" id="nextObjectBtn" type="button">Следующий предмет</button>
   </div>
 </header>
 <main class="workspace">
-  <div class="table-ledge stage-reveal" id="tableStage"></div>
   <div class="object-showcase stage-reveal" id="objectStage">
     <div class="canvas-frame" id="canvasFrame">
       <div class="floating-instruction sans" id="liveInstruction">ЛКМ — работать инструментом • ПКМ — вращать камеру • колесо — зум</div>
       <canvas id="cleanCanvas" aria-label="Интерактивная 3D-модель предмета"></canvas>
-      <div class="load-overlay sans" id="loadOverlay"><span class="loader-ring"></span><span id="loadLabel">Подготовка 3D-сцены…</span></div>
+      <div class="load-overlay sans" id="loadOverlay">
+        <div class="load-box">
+          <span class="loader-ring"></span>
+          <div class="load-text"><span id="loadLabel">Подготовка 3D-сцены…</span><span id="loadPercent"></span></div>
+          <div class="load-progress"><div id="loadProgressFill"></div></div>
+        </div>
+      </div>
     </div>
     <div class="object-caption sans"><div class="object-title" id="objectTitle">Викторианский чайный сервиз</div><div class="object-sub" id="objectSource">Poly Haven • CC0 1.0</div></div>
   </div>
@@ -60,6 +61,22 @@
     </button>
     <div class="wheel-hub sans"><span class="hub-title">Выбор</span><span class="hub-value" id="hubActiveName">Вода</span></div>
   </div>
+</div>
+<div class="collection-modal sans" id="collectionModal" aria-hidden="true">
+  <div class="collection-backdrop" id="collectionBackdrop"></div>
+  <section class="collection-panel">
+    <div class="collection-heading-row">
+      <div><h2>Коллекция</h2><p id="collectionSummary">Полностью очищенные предметы</p></div>
+      <button class="collection-close" id="closeCollectionBtn" type="button" aria-label="Закрыть">×</button>
+    </div>
+    <div class="collection-grid" id="collectionGrid"></div>
+  </section>
+</div>
+<div class="empty-state sans" id="emptyState">
+  <div class="empty-mark">✦</div>
+  <h2 id="emptyHeading">Вся мастерская очищена</h2>
+  <p id="emptyMessage">Все доступные предметы отмыты на 100%. Новых предметов пока нет.</p>
+  <button class="btn-outline" id="emptyCollectionBtn" type="button">Открыть коллекцию</button>
 </div>
 <div class="tut-dimmer" id="tutDimmer"></div>
 <div class="tut-popover sans" id="tutPopover">

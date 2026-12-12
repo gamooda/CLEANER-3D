@@ -24,22 +24,25 @@ jobs:
         run: node --input-type=module --check < app.js
       - name: Validate catalog JSON
         run: python -m json.tool catalog.json > /dev/null
-      - name: Validate Python model sync script
+      - name: Validate Python catalog sync script
         run: python -m py_compile tools/sync_models.py
-      - name: Validate local GLB assets and catalog
+      - name: Validate catalog limits and local assets
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
           catalog = json.loads(Path("catalog.json").read_text(encoding="utf-8"))
-          assert len(catalog["models"]) >= 7, "Model catalog unexpectedly small"
-          local_models = [model for model in catalog["models"] if not model["asset"].startswith("http")]
-          assert len(local_models) >= 3, "Expected at least three locally stored GLB models"
-          for model in local_models:
-              asset = Path(model["asset"])
-              assert asset.is_file(), f"Missing model: {asset}"
-              assert asset.read_bytes()[:4] == b"glTF", f"Invalid GLB: {asset}"
-          print(f"Validated {len(local_models)} local GLB files and {len(catalog['models'])} catalog items")
+          assert len(catalog["models"]) >= 3, "Catalog must contain fallback models"
+          for model in catalog["models"]:
+              triangles = int(model.get("triangles") or 0)
+              assert 0 < triangles <= 8000, f"Model exceeds polygon limit: {model.get('id')}"
+              asset = model.get("asset")
+              assert asset, f"Missing direct model URL: {model.get('id')}"
+              if not asset.startswith("http"):
+                  path = Path(asset)
+                  assert path.is_file(), f"Missing local asset: {path}"
+                  assert path.read_bytes()[:4] == b"glTF", f"Invalid GLB: {path}"
+          print(f"Validated {len(catalog['models'])} models at or below 8,000 triangles")
           PY
   deploy:
     needs: validate
