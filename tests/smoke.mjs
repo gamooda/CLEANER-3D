@@ -8,12 +8,16 @@ const root=process.cwd();
 const catalog=JSON.parse(await readFile(resolve(root,"catalog.json"),"utf8"));
 const models=catalog.models||[];
 assert.ok(models.length>=7,"Catalog has too few models");
-const gameplayModel=models.find(model=>model.apiId==="CoffeeTable_01");
+const requiredStarterIds=["vintage_pocket_watch","medical_box","jug_01","metal_jug","bench_vice_01"];
+const gameplayModel=models[0];
 const completedModel=models.find(model=>model.apiId==="Barrel_02");
-assert.ok(gameplayModel?.localTexturedAsset,"Coffee Table 01 must have a local GLB with original textures");
+assert.equal(gameplayModel?.apiId,"vintage_pocket_watch","Vintage Pocket Watch must be the first startup model");
+for (let index=0;index<requiredStarterIds.length;index++) {
+  assert.equal(models[index]?.apiId,requiredStarterIds[index],"Starter model order changed at index "+index);
+  assert.ok(models[index]?.localTexturedAsset,"Missing local original-texture GLB for "+requiredStarterIds[index]);
+}
 assert.ok(completedModel?.localTexturedAsset,"Barrel 02 must have a local GLB with original textures");
-const gameplayIndex=models.findIndex(model=>model.id===gameplayModel.id);
-const completedRecords=models.filter((model,index)=>index<gameplayIndex||model.id===completedModel.id).map(model=>({
+const completedRecords=[completedModel].map(model=>({
   id:model.id,
   title:model.title,
   source:model.source,
@@ -39,7 +43,7 @@ async function validateTexturedGlb(assetPath) {
   return {asset:assetPath,images:document.images.length,textures:document.textures.length};
 }
 const embeddedTextureChecks=await Promise.all([
-  validateTexturedGlb(gameplayModel.localTexturedAsset),
+  ...models.slice(0,5).map(model=>validateTexturedGlb(model.localTexturedAsset)),
   validateTexturedGlb(completedModel.localTexturedAsset)
 ]);
 const watchdog=setTimeout(()=>{
@@ -149,7 +153,7 @@ try {
   await page.locator("#startBtn").waitFor({state:"visible",timeout:10000});
   const gameplayComplete=page.waitForEvent("console",{
     predicate:message=>message.type()==="warning"&&message.text().includes("100%: loading overlay hidden"),
-    timeout:15000
+    timeout:5000
   });
   const gameplayStarted=Date.now();
   await page.locator("#startBtn").click({timeout:5000});
@@ -168,6 +172,12 @@ try {
       triangles:Number(canvas.dataset.modelTriangles||0),
       layers:Number(canvas.dataset.modelLayerCount||0),
       maskResolution:Number(canvas.dataset.modelMaskResolution||0),
+      dirtPbr:canvas.dataset.modelDirtPbr,
+      dryRoughness:Number(canvas.dataset.modelDirtRoughnessDry||0),
+      wetRoughness:Number(canvas.dataset.modelDirtRoughnessWet||0),
+      cameraFocusCount:Number(canvas.dataset.cameraFocusCount||0),
+      cameraResetCount:Number(canvas.dataset.cameraResetCount||0),
+      activeTool:document.getElementById("toolWheel")?.dataset.activeTool||"",
       overlayVisible:document.getElementById("loadOverlay")?.classList.contains("visible"),
       progressLabel:document.getElementById("loadLabel")?.textContent||"",
       progressPercent:document.getElementById("loadPercent")?.textContent||""
@@ -183,10 +193,13 @@ try {
   assert.ok(gameplay.triangles>0&&gameplay.triangles<=25000,"Runtime triangle count is outside the limit");
   assert.ok(gameplay.layers>0,"Gameplay dirt masks were not initialized");
   assert.equal(gameplay.maskResolution,1024,"Dirt mask resolution is not 1024x1024");
+  assert.equal(gameplay.dirtPbr,"true","Dirt PBR roughness and bump maps were not attached");
+  assert.equal(gameplay.dryRoughness,1,"Dry crust roughness must be 1.0");
+  assert.ok(Math.abs(gameplay.wetRoughness-.15)<.001,"Wet dirt roughness must be 0.15");
   assert.equal(gameplay.overlayVisible,false,"Gameplay loading overlay remained visible");
   assert.equal(gameplay.progressLabel,"Готово","Gameplay loading state did not complete");
   assert.equal(gameplay.progressPercent,"100%","Gameplay progress did not reach 100%");
-  assert.ok(gameplayElapsed<10000,"Textured gameplay model took too long to load: "+gameplayElapsed+" ms");
+  assert.ok(gameplayElapsed<2000,"First model did not open within two seconds: "+gameplayElapsed+" ms");
 
   console.log("HEADLESS_STAGE: clearing first-run tutorial overlay");
   const tutorialCleared=await page.evaluate(()=>{
@@ -201,13 +214,32 @@ try {
     return Boolean(popover&&dimmer);
   });
   assert.equal(tutorialCleared,true,"Tutorial overlay elements were not found");
+  console.log("HEADLESS_STAGE: testing tool and camera shortcuts");
+  await page.keyboard.press("2");
+  assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"brush","Key 2 did not select the brush");
+  await page.keyboard.press("1");
+  assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"water","Key 1 did not select water");
+  await page.keyboard.down("Alt");
+  await page.mouse.wheel(0,120);
+  await page.keyboard.up("Alt");
+  assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"brush","Alt+wheel did not switch tools");
+  const canvasBox=await page.locator("#cleanCanvas").boundingBox();
+  await page.mouse.dblclick(canvasBox.x+canvasBox.width/2,canvasBox.y+canvasBox.height/2,{delay:80});
+  await page.waitForTimeout(100);
+  const focusCount=Number(await page.locator("#cleanCanvas").getAttribute("data-camera-focus-count")||0);
+  assert.ok(focusCount>0,"Double-click did not focus the clicked model surface");
+  await page.keyboard.press("r");
+  await page.waitForTimeout(80);
+  const resetCount=Number(await page.locator("#cleanCanvas").getAttribute("data-camera-reset-count")||0);
+  assert.ok(resetCount>0,"R did not reset the camera");
+  await page.locator("#resetCameraBtn").evaluate(button=>button.click());
   console.log("HEADLESS_STAGE: opening collection");
   await page.locator("#collectionBtn").evaluate(button=>button.click());
   await page.locator("#collectionModal.active").waitFor({state:"visible",timeout:5000});
   await page.locator(".collection-view").first().waitFor({state:"visible",timeout:10000});
   const previewComplete=page.waitForEvent("console",{
     predicate:message=>message.type()==="warning"&&message.text().includes("100%: loading overlay hidden"),
-    timeout:15000
+    timeout:5000
   });
   const previewStarted=Date.now();
   const barrelCard=page.locator(".collection-card").filter({hasText:completedModel.title});
@@ -242,19 +274,21 @@ try {
   assert.equal(preview.maskResolution,0,"Clean collection preview unexpectedly created a dirt mask");
   assert.equal(preview.overlayVisible,false,"Collection preview loading overlay remained visible");
   assert.equal(preview.progressPercent,"100%","Collection preview did not reach 100%");
-  assert.ok(previewElapsed<10000,"Collection preview took too long to load: "+previewElapsed+" ms");
+  assert.ok(previewElapsed<2000,"Collection preview took too long to load: "+previewElapsed+" ms");
 
   const texturedCacheRequests=requests.filter(url=>url.includes("/assets/models/textured-cache/"));
-  assert.ok(texturedCacheRequests.some(url=>url.endsWith(gameplayModel.localTexturedAsset)),"Gameplay did not load the original textured Coffee Table GLB");
+  assert.ok(texturedCacheRequests.some(url=>url.endsWith(gameplayModel.localTexturedAsset)),"The first Vintage Pocket Watch did not load its local original-texture GLB");
   assert.ok(texturedCacheRequests.some(url=>url.endsWith(completedModel.localTexturedAsset)),"Collection did not load the original textured Barrel GLB");
   assert.deepEqual(errors,[],"Browser console contains errors: "+errors.join(" | "));
   assert.deepEqual(missing,[],"Browser received 404 responses: "+missing.join(" | "));
   assert.deepEqual(badResponses,[],"Browser received failed HTTP responses: "+badResponses.join(" | "));
   assert.deepEqual(failedRequests,[],"Browser requests failed: "+failedRequests.join(" | "));
   assert.ok(!requests.some(url=>url.includes("assets/models/fast-start")),"Obsolete texture-free GLB was still requested");
-  assert.ok(!requests.some(url=>url.includes("api.polyhaven.com")),"Catalog manifest unexpectedly required a live API request");
+  assert.ok(!requests.some(url=>url.includes("api.polyhaven.com")),"Verified local startup and collection caches should not need a live API request");
   console.log(JSON.stringify({
     status:"passed",
+    firstModelId:gameplayModel.apiId,
+    starterCacheCount:models.slice(0,5).filter(model=>model.localTexturedAsset).length,
     gameplayElapsedMs:gameplayElapsed,
     gameplay,
     previewElapsedMs:previewElapsed,
