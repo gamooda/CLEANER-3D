@@ -284,7 +284,7 @@ class DirtLayer {
       envMapIntensity:1.35,
       transparent:true,
       alphaTest:.025,
-      side:THREE.DoubleSide,
+      side:THREE.FrontSide,
       depthWrite:false,
       polygonOffset:true,
       polygonOffsetFactor:-1
@@ -486,13 +486,9 @@ class DirtLayer {
       part.remaining++;
     }
     if (!this.total) {
-      const part=this.parts[0]||this.ensurePart(baseName);
-      this.coverage.fill(1);
-      this.componentMap.fill(part.id+1);
-      this.state.fill(1);
-      this.total=this.state.length;
-      part.total=this.total;
-      part.remaining=this.total;
+      console.warn("[CLEANER-3D] "+this.label+": no outward-facing UV triangles are accessible; inner/back-facing surfaces were excluded");
+      this.parts.length=0;
+      this.partByName.clear();
     }
     this.remaining=this.total;
     this.wetCount=0;
@@ -772,8 +768,13 @@ function createDirtLayers(root,itemIndex) {
     const readable=node.name?String(node.name).replace(/[_.-]+/g," ").trim():"";
     const label=readable&& !/^mesh\s*\d*$/i.test(readable)?readable:"Деталь "+layerIndex;
     const layer=new DirtLayer(node,(itemIndex+1)*991+(layerIndex*317),(currentItem?.apiId||"model")+" · "+label,layerIndex,singleMesh);
-    node.userData.dirtLayer=layer;
-    layers.push(layer);
+    if (layer.total>0) {
+      node.userData.dirtLayer=layer;
+      layers.push(layer);
+    } else {
+      delete node.userData.dirtLayer;
+      layer.dispose();
+    }
   }
   const elapsed=performance.now()-started;
   console.warn("[CLEANER-3D] "+(currentItem?.apiId||"model")+" component UV masks created in "+elapsed.toFixed(1)+" ms; meshes="+layers.length+"; details="+layers.reduce((sum,layer)=>sum+layer.parts.length,0));
