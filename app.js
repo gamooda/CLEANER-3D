@@ -152,7 +152,7 @@ async function loadWorkshopEnvironment() {
     const generatedEnvironment=generator.fromEquirectangular(hdrSourceTexture).texture;
     generator.dispose();
     const sourceImage=jpgSourceTexture.image;
-    const maxWidth=Math.min(4096,renderer.capabilities.maxTextureSize||4096);
+    const maxWidth=Math.min(2048,renderer.capabilities.maxTextureSize||2048);
     const targetWidth=Math.max(1,Math.min(sourceImage.width,maxWidth));
     const targetHeight=Math.max(1,Math.round(sourceImage.height*targetWidth/sourceImage.width));
     const backgroundCanvas=document.createElement("canvas");
