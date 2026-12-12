@@ -15,7 +15,7 @@ const iconBrushSVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none
 const MAX_TRIANGLES = 25000;
 const MAX_BASE_POLYGONS = 12000;
 const MAX_TEXTURE_SIZE = 1024;
-const MODEL_LOAD_TIMEOUT_MS = 15000;
+const MODEL_LOAD_TIMEOUT_MS = 5000;
 const POLYHAVEN_API_ROOT = "https://api.polyhaven.com";
 const COMPLETED_STORAGE_KEY = "cleaner3d.completed.v2";
 const fallbackItems = [];
@@ -547,34 +547,61 @@ function inspectDiffuseTextures(root,item) {
   return {count:maps.size,maxWidth,maxHeight};
 }
 
-async function parseDirectGlb(item,signal,onProgress,source=item.asset) {
+async function parseDirectGlb(item,signal,onProgress,source=item.asset,timeoutMs=1200) {
   if (!source) throw new Error("У модели отсутствует оригинальный 1K-файл");
   const url=source.startsWith("http://")||source.startsWith("https://")?source:new URL(source,import.meta.url).href;
-  const response=await fetchModelResource(url,signal,"Оригинальный GLB-файл");
-  const gltf=await loader.parseAsync(await response.arrayBuffer(),"");
-  onProgress(88);
-  inspectDiffuseTextures(gltf.scene,item);
-  return gltf.scene;
+  const controller=new AbortController();
+  const abortFromParent=()=>controller.abort();
+  if (signal.aborted) controller.abort();
+  else signal.addEventListener("abort",abortFromParent,{once:true});
+  let timeoutId=0;
+  let parsedRoot=null;
+  const timeout=new Promise((resolve,reject)=>{
+    timeoutId=window.setTimeout(()=>{
+      controller.abort();
+      reject(new Error("Локальный GLB не ответил за "+timeoutMs+" мс"));
+    },timeoutMs);
+  });
+  const loading=(async()=>{
+    const response=await fetchModelResource(url,controller.signal,"Локальный текстурированный GLB");
+    const gltf=await loader.parseAsync(await response.arrayBuffer(),"");
+    parsedRoot=gltf.scene;
+    onProgress(88);
+    inspectDiffuseTextures(parsedRoot,item);
+    return parsedRoot;
+  })();
+  try {
+    return await Promise.race([loading,timeout]);
+  } catch (error) {
+    if (parsedRoot) disposeModelResources(parsedRoot);
+    throw error;
+  } finally {
+    window.clearTimeout(timeoutId);
+    controller.abort();
+    signal.removeEventListener("abort",abortFromParent);
+  }
 }
 
 async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
   const apiId=getPolyHavenId(item);
   if (item.localTexturedAsset) {
-    console.warn("[CLEANER-3D] "+apiId+": loading original PBR textures from local embedded 1K GLB");
-    return parseDirectGlb(item,signal,onProgress,item.localTexturedAsset);
+    try {
+      console.warn("[CLEANER-3D] "+apiId+": verifying local original-texture GLB cache");
+      const localRoot=await parseDirectGlb(item,signal,onProgress,item.localTexturedAsset,1200);
+      console.warn("[CLEANER-3D] "+apiId+": local original PBR GLB loaded");
+      return localRoot;
+    } catch (error) {
+      if (signal.aborted) throw error;
+      console.warn("[CLEANER-3D] "+apiId+": local GLB unavailable; switching directly to current Poly Haven API: "+error.message);
+    }
   }
   if (!apiId) return parseDirectGlb(item,signal,onProgress);
   onProgress(5);
-  const catalogInclude=item.include&&typeof item.include==="object"?item.include:{};
-  let fileTree;
-  if (item.asset&&Object.keys(catalogInclude).length) {
-    fileTree={gltf:{"1k":{gltf:{url:item.asset,include:catalogInclude}}}};
-    console.warn("[CLEANER-3D] "+apiId+": using verified original Poly Haven 1K manifest");
-  } else {
-    const apiResponse=await fetchModelResource(POLYHAVEN_API_ROOT+"/files/"+encodeURIComponent(apiId),signal,"Poly Haven API");
-    const payload=await apiResponse.json();
-    fileTree=payload.data||payload;
-  }
+  onProgress(8);
+  const apiResponse=await fetchModelResource(POLYHAVEN_API_ROOT+"/files/"+encodeURIComponent(apiId),signal,"Poly Haven API");
+  const payload=await apiResponse.json();
+  const fileTree=payload.data||payload;
+  console.warn("[CLEANER-3D] "+apiId+": current 1K manifest fetched from Poly Haven API");
   const oneK=(fileTree.gltf||{})["1k"]||{};
   const gltfFile=oneK.gltf,glbFile=oneK.glb,modelFile=gltfFile||glbFile;
   if (!modelFile?.url) throw new Error("Poly Haven не предоставил оригинальную модель 1K для "+apiId);
@@ -686,14 +713,20 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
 async function loadPolyHavenModel(item,onProgress) {
   const controller=new AbortController();
   const blobUrls=[];
-  let timeoutId=0,timedOut=false;
+  let timeoutId=0;
+  let timedOut=false;
   const timeout=new Promise((resolve,reject)=>{
-    timeoutId=window.setTimeout(()=>{timedOut=true;controller.abort();reject(new Error("Превышено время загрузки модели: 10 секунд"));},MODEL_LOAD_TIMEOUT_MS);
+    timeoutId=window.setTimeout(()=>{
+      timedOut=true;
+      controller.abort();
+      reject(new Error("Модель не ответила за 5 секунд: "+item.title));
+    },MODEL_LOAD_TIMEOUT_MS);
   });
   const loading=parsePolyHavenFiles(item,controller.signal,onProgress,blobUrls);
-  try { return await Promise.race([loading,timeout]); }
-  catch (error) {
-    if (timedOut) throw new Error("Модель и оригинальные текстуры не загрузились за 10 секунд: "+item.title);
+  try {
+    return await Promise.race([loading,timeout]);
+  } catch (error) {
+    if (timedOut) throw new Error("Превышен лимит загрузки 5 секунд: "+item.title);
     throw error;
   } finally {
     window.clearTimeout(timeoutId);
