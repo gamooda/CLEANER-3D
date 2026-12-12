@@ -376,6 +376,8 @@ class DirtLayer {
   }
 
   classifyTriangle(normal,center,boxCenter) {
+    const dominant=Math.max(Math.abs(normal.x),Math.abs(normal.y),Math.abs(normal.z));
+    if (dominant<.58&&this.partBoxDiagonal&&center.distanceTo(boxCenter)>this.partBoxDiagonal*.22) return "Выступающие элементы";
     if (Math.abs(normal.y)>=.64) return normal.y>0?"Верхняя часть":"Основание";
     if (Math.abs(normal.x)>=.64) return normal.x>0?"Правая сторона":"Левая сторона";
     if (Math.abs(normal.z)>=.42) return normal.z>0?"Передняя часть":"Задняя часть";
@@ -394,6 +396,7 @@ class DirtLayer {
     const size=this.size;
     if (!geometry.boundingBox) geometry.computeBoundingBox();
     const boxCenter=geometry.boundingBox.getCenter(new THREE.Vector3());
+    this.partBoxDiagonal=geometry.boundingBox.getSize(new THREE.Vector3()).length();
     const aPos=new THREE.Vector3();
     const bPos=new THREE.Vector3();
     const cPos=new THREE.Vector3();
