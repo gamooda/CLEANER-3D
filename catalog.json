@@ -23,6 +23,7 @@
       "category": "Apparel & Personal Items/Accessories/Watches & Timepieces",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_pocket_watch.png?width=256&height=256&format=webp&v=8d14c3ae",
       "fastStart": true,
+      "fastAsset": "assets/models/fast-start/vintage_pocket_watch.glb",
       "fastVerified": true
     },
     {
@@ -43,6 +44,7 @@
       "category": "Apparel & Personal Items/Mobility & Medical/Medical Kits",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/medical_box.png?width=256&height=256&format=webp&v=a65ebaa5",
       "fastStart": true,
+      "fastAsset": "assets/models/fast-start/medical_box.glb",
       "fastVerified": true
     },
     {
@@ -63,7 +65,7 @@
       "category": "Food & Kitchen/Tableware/Jugs & Pitchers",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/jug_01.png?width=256&height=256&format=webp&v=accaeb42",
       "fastStart": true,
-      "fastAsset": "assets/models/polyhaven/jug_01.glb",
+      "fastAsset": "assets/models/fast-start/jug_01.glb",
       "fastVerified": true
     },
     {
@@ -84,7 +86,7 @@
       "category": "Food & Kitchen/Tableware/Jugs & Pitchers",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/metal_jug.png?width=256&height=256&format=webp&v=f3184bde",
       "fastStart": true,
-      "fastAsset": "assets/models/polyhaven/metal_jug.glb",
+      "fastAsset": "assets/models/fast-start/metal_jug.glb",
       "fastVerified": true
     },
     {
@@ -105,7 +107,7 @@
       "category": "Tools & Equipment/Workshop Equipment/Vices & Clamps",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/bench_vice_01.png?width=256&height=256&format=webp&v=2359feca",
       "fastStart": true,
-      "fastAsset": "https://raw.githubusercontent.com/joeholloway445-maker/Periliminal.Space/main/godot/assets/models/polyhaven/bench_vice_01.glb",
+      "fastAsset": "assets/models/fast-start/bench_vice_01.glb",
       "fastVerified": true
     },
     {
