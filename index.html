@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f1ea">
+<meta name="description" content="Реставрационная мастерская — 3D-игра по очистке предметов.">
+<title>Реставрационная Лавка — CLEANER-3D</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<section class="start-screen" id="startScreen">
+  <div class="start-card">
+    <div class="start-kicker sans">Открытая мастерская</div>
+    <h1 class="start-heading">Реставрация предметов</h1>
+    <p class="start-subtext sans">Каталог автоматически загружает подготовленные 3D-модели из открытых библиотек. Выберите предмет и бережно очистите его поверхность от времени.</p>
+    <div class="catalog-summary sans"><span class="status-dot"></span><span id="modelCount">Поиск моделей…</span></div>
+    <div class="found-list sans" id="foundList"><div class="catalog-loading">Загрузка каталога моделей…</div></div>
+    <button class="btn-warm sans" id="startBtn" disabled>Старт</button>
+    <div class="start-footnote sans">3D • GLB / glTF • CC0</div>
+  </div>
+</section>
+<header class="topbar stage-reveal" id="topbarStage">
+  <div class="brand"><div class="brand-mark">&#9998;</div><div class="brand-name">Реставрационная Лавка</div></div>
+  <div class="header-right sans">
+    <div class="catalog-pill"><span class="status-dot"></span><span>ПКМ — подсветить загрязнения на 3 сек</span></div>
+    <button class="btn-outline" id="nextObjectBtn">Следующий предмет</button>
+  </div>
+</header>
+<main class="workspace">
+  <div class="table-ledge stage-reveal" id="tableStage"></div>
+  <div class="object-showcase stage-reveal" id="objectStage">
+    <div class="canvas-frame" id="canvasFrame">
+      <div class="floating-instruction sans" id="liveInstruction">ЛКМ — работать инструментом • перетаскивание вне модели — вращение</div>
+      <canvas id="cleanCanvas" aria-label="Интерактивная 3D-модель предмета"></canvas>
+      <div class="load-overlay sans" id="loadOverlay"><span class="loader-ring"></span><span id="loadLabel">Подготовка 3D-сцены…</span></div>
+    </div>
+    <div class="object-caption sans"><div class="object-title" id="objectTitle">Керамическая кружка</div><div class="object-sub" id="objectSource">Kenney Food Kit • CC0 1.0</div></div>
+  </div>
+</main>
+<div class="wheel-container stage-reveal" id="wheelStage">
+  <div class="tool-wheel" id="toolWheel">
+    <div class="wheel-split-line"></div>
+    <button class="wheel-half wheel-left selected" id="btnWater" type="button" aria-label="Выбрать воду">
+      <span class="tool-icon-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4d7c94" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span>
+      <span class="tool-label sans">Вода</span><span class="tool-hint sans">Размочить</span>
+    </button>
+    <button class="wheel-half wheel-right" id="btnBrush" type="button" aria-label="Выбрать чистку">
+      <span class="tool-icon-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b86b4b" stroke-width="2"><path d="M18 3l3 3-9 9-3-3 9-9z"/><path d="M9 12l-4 4c-1.5 1.5-2 3.5-2 5 1.5 0 3.5-.5 5-2l4-4"/></svg></span>
+      <span class="tool-label sans">Чистка</span><span class="tool-hint sans">Очистить</span>
+    </button>
+    <div class="wheel-hub sans"><span class="hub-title">Выбор</span><span class="hub-value" id="hubActiveName">Вода</span></div>
+  </div>
+</div>
+<div class="tut-dimmer" id="tutDimmer"></div>
+<div class="tut-popover sans" id="tutPopover">
+  <div class="tut-badge" id="tutBadge">Шаг 1 из 3</div>
+  <div class="tut-heading" id="tutHeading">3D-модель и осмотр</div>
+  <div class="tut-body" id="tutBody">Перетаскивайте мышь за пределами предмета, чтобы вращать его и осматривать со всех сторон.</div>
+  <div class="tut-footer"><button class="tut-skip" id="tutSkip" type="button">Пропустить</button><button class="btn-outline" id="tutNext" type="button">Далее</button></div>
+</div>
+<div class="soft-toast sans" id="softToast">Сухая грязь не счищается — сначала размочите её водой</div>
+<div class="custom-cursor tool-water sans" id="customCursor">
+  <div class="cursor-visual"><div class="cursor-halo"></div><div class="cursor-orbit"></div><div class="cursor-core" id="cursorIconSlot"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div></div>
+  <div class="cursor-ratio-tag" id="cursorRatioTag"><span class="ratio-done" id="ratioDone">0%</span><span class="ratio-sep">/</span><span class="ratio-left" id="ratioLeft">100%</span></div>
+</div>
+</body>
+</html>

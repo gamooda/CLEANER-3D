@@ -1,0 +1,64 @@
+{
+  "source": "Kenney Food Kit",
+  "sourceUrl": "https://kenney.nl/assets/food-kit",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "models": [
+    {
+      "id": "mug",
+      "title": "Керамическая кружка",
+      "source": "Kenney Food Kit • CC0 1.0",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "asset": "assets/models/mug.glb"
+    },
+    {
+      "id": "cup",
+      "title": "Чайная чашка",
+      "source": "Kenney Food Kit • CC0 1.0",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "asset": "assets/models/cup.glb"
+    },
+    {
+      "id": "pot",
+      "title": "Кухонная кастрюля",
+      "source": "Kenney Food Kit • CC0 1.0",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "asset": "assets/models/pot.glb"
+    },
+    {
+      "id": "pan",
+      "title": "Сковорода",
+      "source": "Kenney Food Kit • CC0 1.0",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "asset": "assets/models/pan.glb"
+    },
+    {
+      "id": "plate",
+      "title": "Керамическая тарелка",
+      "source": "Kenney Food Kit • CC0 1.0",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "asset": "assets/models/plate.glb"
+    },
+    {
+      "id": "bowl",
+      "title": "Глубокая миска",
+      "source": "Kenney Food Kit • CC0 1.0",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "asset": "assets/models/bowl.glb"
+    },
+    {
+      "id": "knife",
+      "title": "Нож повара",
+      "source": "Kenney Food Kit • CC0 1.0",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "asset": "assets/models/cooking-knife.glb"
+    },
+    {
+      "id": "glass",
+      "title": "Стеклянный стакан",
+      "source": "Kenney Food Kit • CC0 1.0",
+      "sourceUrl": "https://kenney.nl/assets/food-kit",
+      "asset": "assets/models/glass.glb"
+    }
+  ]
+}
