@@ -550,7 +550,9 @@ function normalizeAssetPath(value) {
   } catch (error) {
     path = String(value || "");
   }
-  path = path.replace(/\\/g,"/").replace(/^\\.\\//,"").replace(/^\\/+/, "");
+  path = path.split("\\").join("/");
+  while (path.startsWith("./")) path = path.slice(2);
+  while (path.startsWith("/")) path = path.slice(1);
   const parts = [];
   for (const part of path.split("/")) {
     if (!part || part === ".") continue;
@@ -585,7 +587,7 @@ function getPolyHavenId(item) {
 async function parseDirectGlb(item,signal,onProgress) {
   if (!item.fastAsset && !item.asset) throw new Error("У модели отсутствует резервный GLB-файл");
   const source = item.fastAsset || item.asset;
-  const url = /^https?:\\/\\//i.test(source) ? source : new URL(source,import.meta.url).href;
+  const url = source.startsWith("http://") || source.startsWith("https://") ? source : new URL(source,import.meta.url).href;
   const response = await fetchModelResource(url,signal,"Резервная GLB-модель");
   const buffer = await response.arrayBuffer();
   onProgress(88);
@@ -647,7 +649,7 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
         continue;
       }
     }
-    if (/^https?:\\/\\//i.test(resource.uri)) {
+    if (resource.uri.startsWith("http://") || resource.uri.startsWith("https://")) {
       dependencyUrls.set(resource.uri,resource.uri);
       continue;
     }
