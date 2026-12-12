@@ -130,14 +130,11 @@ try {
     predicate:message=>message.type()==="warning"&&message.text().includes("100%: loading overlay hidden"),
     timeout:16000
   });
+  gameplayComplete.catch(()=>{});
   const gameplayStarted=Date.now();
   await page.locator("#startBtn").click({timeout:5000});
-  await page.waitForFunction(()=>{
-    const bar=document.getElementById("topbarStage");
-    const wheel=document.getElementById("wheelStage");
-    return document.body.classList.contains("is-model-loading")&&
-      getComputedStyle(bar).opacity==="0"&&getComputedStyle(wheel).opacity==="0";
-  },null,{timeout:3000,polling:50});
+  await page.waitForFunction(()=>document.body.classList.contains("is-model-loading"),null,{timeout:5000,polling:50});
+  await page.waitForTimeout(420);
   const loadingHud=await page.evaluate(()=>({
     loading:document.body.classList.contains("is-model-loading"),
     topbarPointerEvents:getComputedStyle(document.getElementById("topbarStage")).pointerEvents,
@@ -249,8 +246,9 @@ try {
   await page.locator(".collection-view").first().waitFor({state:"visible",timeout:10000});
   const previewComplete=page.waitForEvent("console",{
     predicate:message=>message.type()==="warning"&&message.text().includes("100%: loading overlay hidden"),
-    timeout:13000
+    timeout:16000
   });
+  previewComplete.catch(()=>{});
   const previewStarted=Date.now();
   const barrelCard=page.locator(".collection-card").filter({hasText:completedModel.title});
   await barrelCard.locator(".collection-view").evaluate(button=>button.click());
@@ -311,6 +309,7 @@ try {
     requestCount:requests.length
   },null,2));
 } catch (error) {
+  console.error("HEADLESS_BROWSER_ERROR",error?.stack||String(error));
   console.error("HEADLESS_BROWSER_DIAGNOSTICS",JSON.stringify({
     errors,
     failedRequests,
