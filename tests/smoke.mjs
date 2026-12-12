@@ -293,7 +293,7 @@ try {
   await page.waitForTimeout(300);
   const beforeSecondStamp=await page.evaluate(()=>Number(document.getElementById("cleanCanvas").dataset.raycastCount||0));
   await page.mouse.click(centerX,centerY);
-  await page.waitForFunction(count=>Number(document.getElementById("cleanCanvas").dataset.raycastCount||0)>count,null,beforeSecondStamp,{timeout:2500,polling:50});
+  await page.waitForFunction(count=>Number(document.getElementById("cleanCanvas").dataset.raycastCount||0)>count,beforeSecondStamp,{timeout:2500,polling:50});
   await page.waitForFunction(()=>Number(document.getElementById("cleanCanvas").dataset.lastBrushRadiusWorld||0)>0,null,{timeout:1000,polling:50});
   const brushAfterZoom=await page.evaluate(()=>{
     const canvas=document.getElementById("cleanCanvas");
