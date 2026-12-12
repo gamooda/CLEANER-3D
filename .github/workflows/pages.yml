@@ -68,6 +68,21 @@ jobs:
           assert 'backgroundBlurriness=.35' in source, "Artist Workshop background must be blurred"
           assert "roughness dry=1.0 wet=0.10" in source, "Wet and dry dirt roughness values changed"
           assert "clearcoatRoughnessMap:this.surfaceTexture" in source, "Clearcoat roughness must respond to wet and dry surface states"
+          assert "side:THREE.FrontSide" in source, "Dirt overlays must render only on front-facing polygons"
+          assert "faceNormal.dot(outward.normalize())<-.15" in source, "Interior-facing polygons must be excluded from dirt masks"
+          assert "part.remaining/part.total<=.02" in source, "Details must auto-complete at 98 percent"
+          assert "function getPartForFace(faceIndex)" in source, "Hover detail lookup is missing"
+          assert "function renderPartProgress(rebuild=false)" in source, "Part progress list is missing"
+          assert "function flashCompletedPart(part)" in source, "Completed part highlight is missing"
+          assert "triggerToast(message,type=" in source, "Typed game notifications are missing"
+          html = Path("index.html").read_text(encoding="utf-8")
+          styles = Path("style.css").read_text(encoding="utf-8")
+          assert 'class="tools-arc"' in html, "The uploaded animated arc tool selector is missing"
+          assert 'id="btnWater" data-id="water"' in html and 'id="btnBrush" data-id="clean"' in html, "Arc tool selectors are not wired to the game controls"
+          assert 'class="water-main-drop"' in html and 'class="brush-body"' in html, "Animated SVG tool icons are missing"
+          assert "body.is-model-loading #wheelStage" in styles, "Arc selector must hide during model loading"
+          assert "@keyframes waterDrip" in styles and "@keyframes brushSweep" in styles, "Uploaded tool icon animations are missing"
+          print(f"Validated {len(models)} direct Poly Haven 1K models, {len(ids)} diffuse textures, per-detail masks, front-face-only dirt and animated arc tools")
           print(f"Validated {len(models)} direct Poly Haven 1K models, {len(ids)} diffuse textures, 12,000 base polygons, 25,000 runtime triangles, 512 dirt masks and 30 Hz texture updates")
           PY
       - name: Set up Node.js for Playwright
