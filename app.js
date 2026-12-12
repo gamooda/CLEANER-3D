@@ -439,10 +439,14 @@ class DirtLayer {
 
 function createDirtLayers(root,itemIndex) {
   layers=[];
+  const sourceMeshes=[];
+  root.traverse(node=>{
+    if (node.isMesh && node.geometry && node.geometry.attributes.uv) sourceMeshes.push(node);
+  });
   let meshIndex=0;
   const started=performance.now();
-  root.traverse(node => {
-    if (!node.isMesh || !node.geometry || !node.geometry.attributes.uv) return;
+  console.warn("[CLEANER-3D] "+(currentItem?.apiId || "model")+" found "+sourceMeshes.length+" source meshes for UV masks");
+  for (const node of sourceMeshes) {
     node.castShadow=false;
     node.receiveShadow=false;
     node.userData.cleanMaterial=node.material;
@@ -452,9 +456,9 @@ function createDirtLayers(root,itemIndex) {
     const layer=new DirtLayer(node,(itemIndex+1)*991+(layerIndex*317),label);
     node.userData.dirtLayer=layer;
     layers.push(layer);
-  });
+  }
   const elapsed=performance.now()-started;
-  console.warn("[CLEANER-3D] "+(currentItem?.apiId || "model")+" total UV mask creation: "+elapsed.toFixed(1)+" ms for "+layers.length+" meshes");
+  console.warn("[CLEANER-3D] "+(currentItem?.apiId || "model")+" total UV mask creation: "+elapsed.toFixed(1)+" ms for "+layers.length+" source meshes");
   if (elapsed>200) console.warn("[CLEANER-3D] WARNING: total UV mask creation exceeded 200 ms");
   if (!layers.length) triggerToast("У модели не найдена UV-развёртка для слоя загрязнений");
   return {elapsed,meshCount:layers.length};

@@ -126,6 +126,7 @@ try {
     assert.ok(result.width>0 && result.height>0,"Canvas has no drawable size");
     assert.ok(result.triangles>0 && result.triangles<=25000,"Runtime triangle count is outside the limit");
     assert.ok(result.layers>0,"Dirt masks were not initialized");
+    assert.ok(result.layers<=32,"Dirt mask creation recursively included overlay meshes: "+result.layers);
     assert.ok(elapsed<=3000,"First verified model took "+elapsed+" ms; expected at most 3,000 ms");
     assert.deepEqual(errors,[],"Browser console contains errors: "+errors.join(" | "));
     assert.deepEqual(missing,[],"Browser received 404 responses: "+missing.join(" | "));
