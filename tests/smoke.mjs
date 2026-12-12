@@ -148,7 +148,7 @@ try {
   await page.addInitScript(records=>{
     localStorage.setItem("cleaner3d.completed.v2",JSON.stringify(records));
   },completedRecords);
-  console.log("HEADLESS_STAGE: opening local game page");
+  console.log("HEADLESS_STAGE: opening local game page and testing first catalog model");
   await page.goto("http://127.0.0.1:"+address.port+"/",{waitUntil:"domcontentloaded",timeout:15000});
   await page.locator("#startBtn").waitFor({state:"visible",timeout:10000});
   const gameplayComplete=page.waitForEvent("console",{
@@ -219,11 +219,12 @@ try {
   assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"brush","Key 2 did not select the brush");
   await page.keyboard.press("1");
   assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"water","Key 1 did not select water");
+  const canvasBox=await page.locator("#cleanCanvas").boundingBox();
+  await page.mouse.move(canvasBox.x+canvasBox.width/2,canvasBox.y+canvasBox.height/2);
   await page.keyboard.down("Alt");
   await page.mouse.wheel(0,120);
   await page.keyboard.up("Alt");
   assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"brush","Alt+wheel did not switch tools");
-  const canvasBox=await page.locator("#cleanCanvas").boundingBox();
   await page.mouse.dblclick(canvasBox.x+canvasBox.width/2,canvasBox.y+canvasBox.height/2,{delay:80});
   await page.waitForTimeout(100);
   const focusCount=Number(await page.locator("#cleanCanvas").getAttribute("data-camera-focus-count")||0);
