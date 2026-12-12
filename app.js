@@ -22,7 +22,6 @@ const fallbackItems = [
 ];
 
 let items = [];
-let items = [];
 let currentIdx = -1;
 let currentItem = null;
 let currentTool = "water";
