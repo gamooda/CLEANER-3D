@@ -5,6 +5,10 @@ import {extname,resolve,sep} from "node:path";
 import {chromium} from "playwright";
 
 const root=process.cwd();
+const watchdog=setTimeout(()=>{
+  console.error("HEADLESS_TEST_WATCHDOG: browser test exceeded 30 seconds");
+  process.exit(2);
+},30000);
 const mime={
   ".html":"text/html; charset=utf-8",
   ".js":"text/javascript; charset=utf-8",
@@ -62,23 +66,31 @@ const browser=await chromium.launch({
 try {
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   const errors=[];
+  const warnings=[];
   const missing=[];
   const failedRequests=[];
+  const requests=[];
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",message=>{
     if (message.type()==="error") errors.push(message.text());
+    if (message.type()==="warning") warnings.push(message.text());
   });
+  page.on("request",request=>requests.push(request.url()));
   page.on("response",response=>{
     if (response.status()===404) missing.push(response.url()+" ("+response.status()+")");
   });
   page.on("requestfailed",request=>{
     failedRequests.push(request.url()+" ("+(request.failure()?.errorText || "failed")+")");
   });
+  console.log("HEADLESS_STAGE: opening local game page");
   await page.goto("http://127.0.0.1:"+address.port+"/",{waitUntil:"domcontentloaded",timeout:15000});
+  console.log("HEADLESS_STAGE: page DOM ready");
   try {
     await page.locator("#startBtn").waitFor({state:"visible",timeout:10000});
+    console.log("HEADLESS_STAGE: start button visible");
     const started=Date.now();
-    await page.locator("#startBtn").click();
+    await page.locator("#startBtn").click({timeout:5000});
+    console.log("HEADLESS_STAGE: start button clicked");
     await page.waitForFunction(()=>{
     const canvas=document.getElementById("cleanCanvas");
     const overlay=document.getElementById("loadOverlay");
@@ -109,12 +121,14 @@ try {
     assert.ok(elapsed<=3000,"First verified model took "+elapsed+" ms; expected at most 3,000 ms");
     assert.deepEqual(errors,[],"Browser console contains errors: "+errors.join(" | "));
     assert.deepEqual(missing,[],"Browser received 404 responses: "+missing.join(" | "));
-    console.log(JSON.stringify({status:"passed",elapsedMs:elapsed,...result,consoleErrors:errors,notFound:missing,failedRequests},null,2));
+    assert.ok(!requests.some(url=>url.includes("api.polyhaven.com")), "Fast-start model unexpectedly made a live Poly Haven API request");
+    console.log(JSON.stringify({status:"passed",elapsedMs:elapsed,...result,consoleErrors:errors,consoleWarnings:warnings,notFound:missing,failedRequests,requests},null,2));
   } catch (error) {
-    console.error("HEADLESS_BROWSER_DIAGNOSTICS",JSON.stringify({errors,missing,failedRequests,pageErrors:await page.locator("body").innerText().catch(()=> "")},null,2));
+    console.error("HEADLESS_BROWSER_DIAGNOSTICS",JSON.stringify({errors,warnings,missing,failedRequests,requests,pageErrors:await page.locator("body").innerText().catch(()=> "")},null,2));
     throw error;
   }
 } finally {
   await browser.close();
   await new Promise(resolveServer=>server.close(resolveServer));
+  clearTimeout(watchdog);
 }
