@@ -57,7 +57,7 @@ jobs:
       - name: Install Playwright
         run: npm install --no-save playwright@1.66.0
       - name: Install headless Chromium
-        run: npx playwright install --with-deps --only-shell chromium
+        run: npx playwright install --only-shell chromium
       - name: Test first 3D model in headless Chromium
         run: node tests/smoke.mjs
   deploy:
