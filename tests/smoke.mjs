@@ -174,8 +174,15 @@ try {
       textureHeight:Number(canvas.dataset.modelTextureHeight||0),
       triangles:Number(canvas.dataset.modelTriangles||0),
       layers:Number(canvas.dataset.modelLayerCount||0),
+      partCount:Number(canvas.dataset.modelPartCount||0),
+      partRows:document.querySelectorAll("#partProgressList .part-progress-row").length,
       maskResolution:Number(canvas.dataset.modelMaskResolution||0),
       maskUploads:Number(canvas.dataset.maskUploadCount||0),
+      arcToolCount:document.querySelectorAll("#toolWheel .tool-node").length,
+      waterActive:document.getElementById("btnWater")?.classList.contains("active"),
+      brushActive:document.getElementById("btnBrush")?.classList.contains("active"),
+      toastIconPresent:Boolean(document.getElementById("toastIcon")),
+      partTooltipPresent:Boolean(document.getElementById("partTooltip")),
       dirtPbr:canvas.dataset.modelDirtPbr,
       dryRoughness:Number(canvas.dataset.modelDirtRoughnessDry||0),
       wetRoughness:Number(canvas.dataset.modelDirtRoughnessWet||0),
@@ -204,6 +211,13 @@ try {
   assert.ok(gameplay.textureWidth<=1024&&gameplay.textureHeight<=1024,"Diffuse texture was not limited to 1K");
   assert.ok(gameplay.triangles>0&&gameplay.triangles<=25000,"Runtime triangle count is outside the limit");
   assert.ok(gameplay.layers>0,"Gameplay dirt masks were not initialized");
+  assert.ok(gameplay.partCount>0,"Logical model details were not created");
+  assert.ok(gameplay.partRows>0,"Detail progress list was not rendered");
+  assert.equal(gameplay.arcToolCount,2,"The tool selector must contain exactly two arc icons");
+  assert.equal(gameplay.waterActive,true,"Water icon should be active initially");
+  assert.equal(gameplay.brushActive,false,"Brush icon should start inactive");
+  assert.equal(gameplay.toastIconPresent,true,"Game notification icon is missing");
+  assert.equal(gameplay.partTooltipPresent,true,"Part hover tooltip is missing");
   assert.equal(gameplay.maskResolution,512,"Dirt mask resolution is not 512x512");
   assert.ok(gameplay.maskUploads>0,"Initial dirt texture upload did not occur");
   assert.equal(gameplay.dirtPbr,"true","Dirt PBR roughness and bump maps were not attached");
@@ -222,10 +236,15 @@ try {
   console.log("HEADLESS_STAGE: testing tools, focus and camera reset");
   await page.keyboard.press("2");
   assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"brush","Key 2 did not select the brush");
+  assert.equal(await page.locator("#btnBrush").getAttribute("aria-pressed"),"true","Brush icon did not receive the active state");
   await page.keyboard.press("1");
   assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"water","Key 1 did not select water");
+  assert.equal(await page.locator("#btnWater").getAttribute("aria-pressed"),"true","Water icon did not receive the active state");
   const canvasBox=await page.locator("#cleanCanvas").boundingBox();
   await page.mouse.move(canvasBox.x+canvasBox.width/2,canvasBox.y+canvasBox.height/2);
+  await page.waitForFunction(()=>document.getElementById("partTooltip")?.classList.contains("visible"),null,{timeout:2500,polling:50});
+  const hoveredPart=await page.locator("#partTooltip").innerText();
+  assert.match(hoveredPart,/:\\s*\\d+%$/,"Hover tooltip did not show a part name and percentage");
   await page.keyboard.down("Alt");
   await page.mouse.wheel(0,120);
   await page.keyboard.up("Alt");
