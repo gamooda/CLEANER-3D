@@ -96,15 +96,19 @@ try {
   try {
     await page.locator("#startBtn").waitFor({state:"visible",timeout:10000});
     console.log("HEADLESS_STAGE: start button visible");
+    const completed=page.waitForEvent("console",{
+      predicate:message=>message.type()==="warning" && message.text().includes("100%: loading overlay hidden"),
+      timeout:3000
+    });
     const started=Date.now();
     await page.locator("#startBtn").click({timeout:5000});
     console.log("HEADLESS_STAGE: start button clicked");
-    await page.waitForFunction(()=>{
+    await completed;
+    const elapsed=Date.now()-started;
     const canvas=document.getElementById("cleanCanvas");
     const overlay=document.getElementById("loadOverlay");
     return canvas?.dataset.modelLoaded==="true" && overlay && !overlay.classList.contains("visible");
-  },null,{timeout:3000,polling:100});
-  const elapsed=Date.now()-started;
+
   const result=await page.evaluate(()=>{
     const canvas=document.getElementById("cleanCanvas");
     const gl=canvas.getContext("webgl2") || canvas.getContext("webgl");
