@@ -479,36 +479,61 @@ class DirtLayer {
     const minY=Math.max(0,Math.floor(cy-radius)),maxY=Math.min(this.size-1,Math.ceil(cy+radius));
     const radiusSq=radius*radius;
     let changed=false,dry=false,wetAdded=0,cleaned=0;
+    let dirtyMinX=this.size,dirtyMinY=this.size,dirtyMaxX=-1,dirtyMaxY=-1;
+    const changedIndices=[];
     for (let y=minY;y<=maxY;y++) for (let x=minX;x<=maxX;x++) {
       const dx=x+.5-cx,dy=y+.5-cy;
       if (dx*dx+dy*dy>radiusSq) continue;
       const index=y*this.size+x;
       if (!this.coverage[index]) continue;
       const value=this.state[index];
+      let pixelChanged=false;
       if (tool==="water"&&value===1) {
         this.state[index]=2;
-        this.writePixel(index,2);
         wetAdded++;
-        changed=true;
+        pixelChanged=true;
       } else if (tool==="brush"&&value===2) {
         this.state[index]=0;
-        this.writePixel(index,0);
         this.remaining--;
-        this.wetCount--;
         cleaned++;
+        pixelChanged=true;
+      } else if (tool==="brush"&&value===1) {
+        dry=true;
+      }
+      if (pixelChanged) {
         changed=true;
-      } else if (tool==="brush"&&value===1) dry=true;
-      if (changed&&this.state[index]===2) {
-        if (x>0&&this.state[index-1]===2) this.writePixel(index-1,2);
-        if (x<this.size-1&&this.state[index+1]===2) this.writePixel(index+1,2);
-        if (y>0&&this.state[index-this.size]===2) this.writePixel(index-this.size,2);
-        if (y<this.size-1&&this.state[index+this.size]===2) this.writePixel(index+this.size,2);
+        this.writePixel(index,this.state[index]);
+        changedIndices.push(index);
+        dirtyMinX=Math.min(dirtyMinX,x);
+        dirtyMinY=Math.min(dirtyMinY,y);
+        dirtyMaxX=Math.max(dirtyMaxX,x);
+        dirtyMaxY=Math.max(dirtyMaxY,y);
       }
     }
     if (changed) {
-      this.wetCount+=wetAdded;
-      this.markDirty(minX,minY,maxX,maxY);
-      if (cleaned) this.cleanedPixels+=cleaned;
+      this.wetCount+=wetAdded-cleaned;
+      for (const index of changedIndices) {
+        const x=index%this.size;
+        const y=Math.floor(index/this.size);
+        const neighbors=[
+          x>0?index-1:-1,
+          x<this.size-1?index+1:-1,
+          y>0?index-this.size:-1,
+          y<this.size-1?index+this.size:-1
+        ];
+        for (const neighbor of neighbors) {
+          if (neighbor<0||this.state[neighbor]!==2) continue;
+          this.writePixel(neighbor,2);
+          const nx=neighbor%this.size;
+          const ny=Math.floor(neighbor/this.size);
+          dirtyMinX=Math.min(dirtyMinX,nx);
+          dirtyMinY=Math.min(dirtyMinY,ny);
+          dirtyMaxX=Math.max(dirtyMaxX,nx);
+          dirtyMaxY=Math.max(dirtyMaxY,ny);
+        }
+      }
+      this.markDirty(dirtyMinX,dirtyMinY,dirtyMaxX,dirtyMaxY);
+      this.cleanedPixels+=cleaned;
     }
     return {changed,dry,wetAdded,cleaned};
   }
@@ -1213,6 +1238,7 @@ function animate() {
     camera.position.copy(controls.target).add(viewDirection.normalize().multiplyScalar(nextDistance));
   }
   controls.update();
+  for (const layer of layers) layer.flushTexture(now);
   for (let i=activeWaves.length-1;i>=0;i--) {
     const wave=activeWaves[i];
     const progress=Math.min(1,(now-wave.started)/wave.duration);
