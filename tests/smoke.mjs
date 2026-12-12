@@ -244,7 +244,7 @@ try {
   await page.mouse.move(canvasBox.x+canvasBox.width/2,canvasBox.y+canvasBox.height/2);
   await page.waitForFunction(()=>document.getElementById("partTooltip")?.classList.contains("visible"),null,{timeout:2500,polling:50});
   const hoveredPart=await page.locator("#partTooltip").innerText();
-  assert.match(hoveredPart,/:\\s*\\d+%$/,"Hover tooltip did not show a part name and percentage");
+  assert.match(hoveredPart,/:\s*\d+%$/,"Hover tooltip did not show a part name and percentage");
   await page.keyboard.down("Alt");
   await page.mouse.wheel(0,120);
   await page.keyboard.up("Alt");
