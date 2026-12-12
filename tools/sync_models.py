@@ -22,10 +22,6 @@ FAST_START_IDS = (
     "metal_jug",
     "bench_vice_01",
 )
-FAST_LOCAL_SOURCE_ASSETS = {
-    "jug_01": "assets/models/polyhaven/jug_01.glb",
-    "metal_jug": "assets/models/polyhaven/metal_jug.glb",
-}
 ALLOWED_CATEGORIES = (
     "food & kitchen",
     "tools & equipment",
@@ -124,17 +120,6 @@ def make_glb(document,binary_data):
 
 def build_texture_free_glb(model):
     api_id = model["apiId"]
-    if api_id in FAST_LOCAL_SOURCE_ASSETS:
-        source = ROOT / FAST_LOCAL_SOURCE_ASSETS[api_id]
-        if source.is_file() and source.read_bytes()[:4] == b"glTF":
-            output = FAST_ASSET_DIR / f"{api_id}.glb"
-            output.parent.mkdir(parents=True,exist_ok=True)
-            shutil.copyfile(source,output)
-            if output.stat().st_size > MAX_FAST_GLB_BYTES:
-                raise RuntimeError(f"Prepacked GLB is too large: {output.stat().st_size}")
-            print(f"Using existing compact GLB for {api_id}: {output.stat().st_size} bytes")
-            return f"assets/models/fast-start/{api_id}.glb"
-
     payload = request_bytes(model["asset"])
     if payload[:4] == b"glTF":
         glb_bytes = payload

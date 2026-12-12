@@ -1296,6 +1296,7 @@ async function loadCatalog() {
       include:entry.include && typeof entry.include === "object" ? entry.include : {},
       fastAsset:String(entry.fastAsset || ""),
       fastStart:Boolean(entry.fastStart),
+      fastVerified:Boolean(entry.fastVerified),
       triangles,
       category:String(entry.category || ""),
       thumbnail:entry.thumbnail || entry.thumbnail_url || ""
