@@ -547,9 +547,9 @@ function inspectDiffuseTextures(root,item) {
   return {count:maps.size,maxWidth,maxHeight};
 }
 
-async function parseDirectGlb(item,signal,onProgress) {
-  if (!item.asset) throw new Error("У модели отсутствует оригинальный 1K-файл");
-  const url=item.asset.startsWith("http://")||item.asset.startsWith("https://")?item.asset:new URL(item.asset,import.meta.url).href;
+async function parseDirectGlb(item,signal,onProgress,source=item.asset) {
+  if (!source) throw new Error("У модели отсутствует оригинальный 1K-файл");
+  const url=source.startsWith("http://")||source.startsWith("https://")?source:new URL(source,import.meta.url).href;
   const response=await fetchModelResource(url,signal,"Оригинальный GLB-файл");
   const gltf=await loader.parseAsync(await response.arrayBuffer(),"");
   onProgress(88);
@@ -559,6 +559,10 @@ async function parseDirectGlb(item,signal,onProgress) {
 
 async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
   const apiId=getPolyHavenId(item);
+  if (item.localTexturedAsset) {
+    console.warn("[CLEANER-3D] "+apiId+": loading original PBR textures from local embedded 1K GLB");
+    return parseDirectGlb(item,signal,onProgress,item.localTexturedAsset);
+  }
   if (!apiId) return parseDirectGlb(item,signal,onProgress);
   onProgress(5);
   const catalogInclude=item.include&&typeof item.include==="object"?item.include:{};
@@ -1068,6 +1072,7 @@ function storeCompletedItem(item) {
     sourceUrl:item.sourceUrl,
     apiId:item.apiId || getPolyHavenId(item),
     asset:item.asset,
+    localTexturedAsset:item.localTexturedAsset || "",
     include:item.include || {},
     triangles:item.triangles,
     category:item.category,
@@ -1211,6 +1216,7 @@ async function loadCatalog() {
       sourceUrl:entry.sourceUrl||"https://polyhaven.com/a/"+entry.apiId,
       apiId:String(entry.apiId),
       asset:String(entry.asset),
+      localTexturedAsset:String(entry.localTexturedAsset || ""),
       include,
       triangles,
       category:String(entry.category||""),
