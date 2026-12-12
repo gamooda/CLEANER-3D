@@ -565,6 +565,8 @@ function showLoading(visible,message="Загрузка модели…",progress
 
 function updateCaption(item) {
   $("objectTitle").textContent=item.title;
+  const category=String(item.category||"Коллекционный предмет").split("/")[0].trim();
+  $("categoryBadge").textContent=category||"Коллекционный предмет";
   const source=item.source||"Открытая библиотека моделей • CC0";
   const link=item.sourceUrl?' · <a href="'+item.sourceUrl+'" target="_blank" rel="noopener noreferrer">Источник</a>':"";
   $("objectSource").innerHTML=source+link;
@@ -1390,12 +1392,15 @@ function renderCollection() {
     } else {
       visual.textContent = "✦";
     }
+    const category = document.createElement("div");
+    category.className = "collection-category";
+    category.textContent = String(item.category||"Коллекционный предмет").split("/")[0].trim();
     const title = document.createElement("div");
     title.className = "collection-title";
     title.textContent = item.title;
     const meta = document.createElement("div");
     meta.className = "collection-meta";
-    meta.textContent = "Очищено на 100%";
+    meta.textContent = "✓ Очищено на 100%";
     const button = document.createElement("button");
     button.type = "button";
     button.className = "btn-outline collection-view";
@@ -1409,7 +1414,7 @@ function renderCollection() {
       closeCollection();
       switchObject(index,true);
     });
-    card.append(visual,title,meta,button);
+    card.append(visual,category,title,meta,button);
     grid.append(card);
   }
 }
