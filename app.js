@@ -264,11 +264,12 @@ class DirtLayer {
       map:this.colorTexture,
       roughnessMap:this.surfaceTexture,
       bumpMap:this.surfaceTexture,
-      roughness:.96,
+      clearcoatRoughnessMap:this.surfaceTexture,
+      roughness:1,
       metalness:.01,
       bumpScale:.12,
       clearcoat:.9,
-      clearcoatRoughness:.09,
+      clearcoatRoughness:1,
       envMapIntensity:1.35,
       transparent:true,
       alphaTest:.025,
@@ -1015,7 +1016,7 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
       showLoading(true,"Создание маски грязи…",97);
       const maskStarted=performance.now();
       createDirtLayers(currentModelRoot,currentIdx);
-      canvas.dataset.modelDirtPbr=String(layers.length>0&&layers.every(layer=>layer.material.map===layer.colorTexture&&layer.material.roughnessMap===layer.surfaceTexture&&layer.material.bumpMap===layer.surfaceTexture));
+      canvas.dataset.modelDirtPbr=String(layers.length>0&&layers.every(layer=>layer.material.map===layer.colorTexture&&layer.material.roughnessMap===layer.surfaceTexture&&layer.material.bumpMap===layer.surfaceTexture&&layer.material.clearcoatRoughnessMap===layer.surfaceTexture));
       canvas.dataset.modelDirtRoughnessDry=String(layers[0]?.dryRoughness??0);
       canvas.dataset.modelDirtRoughnessWet=String(layers[0]?.wetRoughness??0);
       console.warn("[CLEANER-3D] "+currentItem.apiId+" 98%: all dirt masks finished in "+(performance.now()-maskStarted).toFixed(1)+" ms");
