@@ -47,7 +47,6 @@ let highlightUntil = 0;
 let highlightActive = false;
 let dryToastCooldown = 0;
 let partProgressRows = new Map();
-const activePartFlashMeshes = new Set();
 let completedToastForId = "";
 let wetToastCooldown = 0;
 let stepIdx = 0;
@@ -346,7 +345,7 @@ class DirtLayer {
   ensurePart(name) {
     const key=String(name||"Корпус").trim()||"Корпус";
     if (this.partByName.has(key)) return this.partByName.get(key);
-    const part={id:this.parts.length,name:key,total:0,remaining:0,wet:0,complete:false,mesh:this.mesh};
+    const part={id:this.parts.length,name:key,total:0,remaining:0,wet:0,complete:false,mesh:this.mesh,layer:this,flashUntil:0};
     this.parts.push(part);
     this.partByName.set(key,part);
     return part;
@@ -510,6 +509,8 @@ class DirtLayer {
     let cleared=0;
     let minX=this.size,minY=this.size,maxX=-1,maxY=-1;
     const partCode=part.id+1;
+    part.complete=true;
+    part.flashUntil=performance.now()+1000;
     for (let index=0;index<this.state.length;index++) {
       if (this.componentMap[index]!==partCode||this.state[index]===0) continue;
       const state=this.state[index];
@@ -530,10 +531,31 @@ class DirtLayer {
       cleared++;
     }
     part.remaining=0;
-    part.complete=true;
-    part.flashUntil=performance.now()+1000;
     if (maxX>=minX) this.markDirty(minX,minY,maxX,maxY);
     return cleared;
+  }
+
+  updatePartFlashes(now) {
+    for (const part of this.parts) {
+      if (!part.flashUntil||now<part.flashUntil) continue;
+      part.flashUntil=0;
+      let minX=this.size,minY=this.size,maxX=-1,maxY=-1;
+      const partCode=part.id+1;
+      for (let index=0;index<this.state.length;index++) {
+        if (this.componentMap[index]!==partCode||this.state[index]!==0) continue;
+        this.writePixel(index,0);
+        const x=index%this.size,y=Math.floor(index/this.size);
+        minX=Math.min(minX,x);
+        minY=Math.min(minY,y);
+        maxX=Math.max(maxX,x);
+        maxY=Math.max(maxY,y);
+      }
+      if (maxX>=minX) this.markDirty(minX,minY,maxX,maxY);
+    }
+  }
+
+  clearPartFlashes() {
+    for (const part of this.parts) part.flashUntil=0;
   }
 
   hasDryEdge(x,y) {
@@ -550,14 +572,26 @@ class DirtLayer {
     const offset=index*4;
     const surface=this.surfaceData;
     if (!state) {
-      data[offset]=0;
-      data[offset+1]=0;
-      data[offset+2]=0;
-      data[offset+3]=0;
-      surface[offset]=0;
-      surface[offset+1]=255;
-      surface[offset+2]=0;
-      surface[offset+3]=255;
+      const part=this.parts[(this.componentMap[index]||1)-1];
+      if (part?.flashUntil>performance.now()) {
+        data[offset]=205;
+        data[offset+1]=196;
+        data[offset+2]=111;
+        data[offset+3]=188;
+        surface[offset]=176;
+        surface[offset+1]=88;
+        surface[offset+2]=142;
+        surface[offset+3]=255;
+      } else {
+        data[offset]=0;
+        data[offset+1]=0;
+        data[offset+2]=0;
+        data[offset+3]=0;
+        surface[offset]=0;
+        surface[offset+1]=255;
+        surface[offset+2]=0;
+        surface[offset+3]=255;
+      }
       return;
     }
     const x=index&511;
@@ -843,51 +877,12 @@ function updatePartTooltip(hit,x,y) {
   tooltip.setAttribute("aria-hidden","false");
 }
 
-function flashCompletedPart(part) {
-  const mesh=part?.mesh;
-  if (!mesh) return;
-  let flash=mesh.userData.partFlashState;
-  if (!flash) {
-    const original=mesh.material;
-    const list=Array.isArray(original)?original:[original];
-    const clones=list.map(material=>{
-      const clone=material.clone();
-      if (clone.emissive) {
-        clone.emissive.set(0x82a96b);
-        clone.emissiveIntensity=.72;
-      }
-      if (clone.color) clone.color.lerp(new THREE.Color(0xd6c87b),.16);
-      return clone;
-    });
-    mesh.material=Array.isArray(original)?clones:clones[0];
-    flash={original,clones,until:0};
-    mesh.userData.partFlashState=flash;
-    activePartFlashMeshes.add(mesh);
-  }
-  flash.until=performance.now()+1000;
-}
-
 function updatePartFlashes(now) {
-  for (const mesh of [...activePartFlashMeshes]) {
-    const flash=mesh.userData.partFlashState;
-    if (!flash||now<flash.until) continue;
-    mesh.material=flash.original;
-    for (const material of flash.clones) material.dispose();
-    delete mesh.userData.partFlashState;
-    activePartFlashMeshes.delete(mesh);
-  }
+  for (const layer of layers) layer.updatePartFlashes(now);
 }
 
 function clearPartFlashes() {
-  for (const mesh of [...activePartFlashMeshes]) {
-    const flash=mesh.userData.partFlashState;
-    if (flash) {
-      mesh.material=flash.original;
-      for (const material of flash.clones) material.dispose();
-      delete mesh.userData.partFlashState;
-    }
-    activePartFlashMeshes.delete(mesh);
-  }
+  for (const layer of layers) layer.clearPartFlashes();
 }
 
 function disposeModelResources(root) {
@@ -1522,7 +1517,6 @@ function interactWithHit(hit) {
     wetToastCooldown=performance.now()+1800;
   }
   if (result.completedParts?.length) {
-    for (const part of result.completedParts) flashCompletedPart(part);
     const message=result.completedParts.length===1
       ?"Деталь очищена: "+result.completedParts[0].name
       :"Очищено деталей: "+result.completedParts.length;
