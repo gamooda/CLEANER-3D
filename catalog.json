@@ -24,8 +24,7 @@
       "category": "Apparel & Personal Items/Accessories/Watches & Timepieces",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_pocket_watch.png?width=256&height=256&format=webp&v=8d14c3ae",
       "diffuseTexture": "textures/vintage_pocket_watch_diff_1k.jpg",
-      "textureResolution": "1k",
-      "localTexturedAsset": "assets/models/textured-cache/vintage_pocket_watch.glb"
+      "textureResolution": "1k"
     },
     {
       "id": "medical-box",
@@ -45,8 +44,7 @@
       "category": "Apparel & Personal Items/Mobility & Medical/Medical Kits",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/medical_box.png?width=256&height=256&format=webp&v=a65ebaa5",
       "diffuseTexture": "textures/medical_box_diff_1k.jpg",
-      "textureResolution": "1k",
-      "localTexturedAsset": "assets/models/textured-cache/medical_box.glb"
+      "textureResolution": "1k"
     },
     {
       "id": "jug-01",
@@ -66,8 +64,7 @@
       "category": "Food & Kitchen/Tableware/Jugs & Pitchers",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/jug_01.png?width=256&height=256&format=webp&v=accaeb42",
       "diffuseTexture": "textures/jug_01_diff_1k.jpg",
-      "textureResolution": "1k",
-      "localTexturedAsset": "assets/models/textured-cache/jug_01.glb"
+      "textureResolution": "1k"
     },
     {
       "id": "metal-jug",
@@ -87,8 +84,7 @@
       "category": "Food & Kitchen/Tableware/Jugs & Pitchers",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/metal_jug.png?width=256&height=256&format=webp&v=f3184bde",
       "diffuseTexture": "textures/metal_jug_diff_1k.jpg",
-      "textureResolution": "1k",
-      "localTexturedAsset": "assets/models/textured-cache/metal_jug.glb"
+      "textureResolution": "1k"
     },
     {
       "id": "bench-vice-01",
@@ -108,8 +104,7 @@
       "category": "Tools & Equipment/Workshop Equipment/Vices & Clamps",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/bench_vice_01.png?width=256&height=256&format=webp&v=2359feca",
       "diffuseTexture": "textures/bench_vice_01_diff_1k.jpg",
-      "textureResolution": "1k",
-      "localTexturedAsset": "assets/models/textured-cache/bench_vice_01.glb"
+      "textureResolution": "1k"
     },
     {
       "id": "CoffeeTable-01",
@@ -129,8 +124,7 @@
       "category": "Furniture/Tables/Coffee Tables",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/CoffeeTable_01.png?width=256&height=256&format=webp&v=efa15725",
       "diffuseTexture": "textures/CoffeeTable_01_diff_1k.jpg",
-      "textureResolution": "1k",
-      "localTexturedAsset": "assets/models/textured-cache/CoffeeTable_01.glb"
+      "textureResolution": "1k"
     },
     {
       "id": "Barrel-02",
@@ -150,8 +144,7 @@
       "category": "Containers & Storage/Barrels & Drums/Plastic Drums",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/Barrel_02.png?width=256&height=256&format=webp&v=d5a1c3f6",
       "diffuseTexture": "textures/Barrel_02_diff_1k.jpg",
-      "textureResolution": "1k",
-      "localTexturedAsset": "assets/models/textured-cache/Barrel_02.glb"
+      "textureResolution": "1k"
     },
     {
       "id": "food-lychee-01",
@@ -171,8 +164,7 @@
       "category": "Food & Kitchen/Produce/Fruit",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/food_lychee_01.png?width=256&height=256&format=webp&v=e7164887",
       "diffuseTexture": "textures/food_lychee_01_diff_1k.jpg",
-      "textureResolution": "1k",
-      "localTexturedAsset": "assets/models/textured-cache/food_lychee_01.glb"
+      "textureResolution": "1k"
     },
     {
       "id": "round-spectacles",
