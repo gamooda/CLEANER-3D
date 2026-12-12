@@ -105,10 +105,6 @@ try {
     console.log("HEADLESS_STAGE: start button clicked");
     await completed;
     const elapsed=Date.now()-started;
-    const canvas=document.getElementById("cleanCanvas");
-    const overlay=document.getElementById("loadOverlay");
-    return canvas?.dataset.modelLoaded==="true" && overlay && !overlay.classList.contains("visible");
-
   const result=await page.evaluate(()=>{
     const canvas=document.getElementById("cleanCanvas");
     const gl=canvas.getContext("webgl2") || canvas.getContext("webgl");
