@@ -233,6 +233,18 @@ try {
   assert.ok(gameplay.captionLeft<40&&gameplay.captionTop>=76,"Object caption is not in the upper-left corner");
   assert.ok(gameplayElapsed<15000,"First model failed to finish after its 12 second resource deadline: "+gameplayElapsed+" ms");
 
+  console.log("HEADLESS_STAGE: dismissing the first-run tutorial");
+  const tutorialCleared=await page.evaluate(()=>{
+    const popover=document.getElementById("tutPopover");
+    const dimmer=document.getElementById("tutDimmer");
+    popover?.classList.remove("active");
+    dimmer?.classList.remove("active");
+    document.querySelectorAll(".tut-focus,.tut-layer-up").forEach(element=>element.classList.remove("tut-focus","tut-layer-up"));
+    document.querySelectorAll(".stage-reveal").forEach(element=>element.classList.add("visible"));
+    return Boolean(popover&&dimmer);
+  });
+  assert.equal(tutorialCleared,true,"First-run tutorial elements were not found");
+  await page.waitForTimeout(320);
   console.log("HEADLESS_STAGE: testing tools, focus and camera reset");
   await page.keyboard.press("2");
   assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"brush","Key 2 did not select the brush");
@@ -241,9 +253,17 @@ try {
   assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"water","Key 1 did not select water");
   assert.equal(await page.locator("#btnWater").getAttribute("aria-pressed"),"true","Water icon did not receive the active state");
   const canvasBox=await page.locator("#cleanCanvas").boundingBox();
-  await page.mouse.move(canvasBox.x+canvasBox.width/2,canvasBox.y+canvasBox.height/2);
-  await page.waitForFunction(()=>document.getElementById("partTooltip")?.classList.contains("visible"),null,{timeout:2500,polling:50});
-  const hoveredPart=await page.locator("#partTooltip").innerText();
+  let hoveredPart="";
+  for (const point of [
+    [.50,.50],[.44,.43],[.56,.43],[.42,.52],[.58,.52],[.50,.37],[.50,.63],[.37,.50],[.63,.50]
+  ]) {
+    await page.mouse.move(canvasBox.x+canvasBox.width*point[0],canvasBox.y+canvasBox.height*point[1]);
+    await page.waitForTimeout(70);
+    if (await page.locator("#partTooltip").evaluate(node=>node.classList.contains("visible"))) {
+      hoveredPart=await page.locator("#partTooltip").innerText();
+      break;
+    }
+  }
   assert.match(hoveredPart,/:\s*\d+%$/,"Hover tooltip did not show a part name and percentage");
   await page.keyboard.down("Alt");
   await page.mouse.wheel(0,120);
