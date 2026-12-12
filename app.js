@@ -507,6 +507,7 @@ function optimizeModel(root) {
 }
 
 function clearCurrentModel() {
+  cameraFocusMotion=null;
   for (const layer of layers) layer.dispose();
   layers = [];
   const oldRoots = [...modelPivot.children];
@@ -685,6 +686,10 @@ async function parseDirectGlb(item,signal,onProgress,source=item.asset,timeoutMs
   const loading=(async()=>{
     const response=await fetchModelResource(url,controller.signal,"Локальный текстурированный GLB");
     const gltf=await loader.parseAsync(await response.arrayBuffer(),"");
+    if (controller.signal.aborted) {
+      disposeModelResources(gltf.scene);
+      throw new Error("Загрузка локальной модели отменена");
+    }
     parsedRoot=gltf.scene;
     onProgress(88);
     inspectDiffuseTextures(parsedRoot,item);
@@ -728,6 +733,10 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
   if (!gltfFile) {
     const response=await fetchModelResource(glbFile.url,signal,"Оригинальный GLB "+apiId);
     const gltf=await loader.parseAsync(await response.arrayBuffer(),"");
+    if (signal.aborted) {
+      disposeModelResources(gltf.scene);
+      throw new Error("Загрузка Poly Haven GLB отменена");
+    }
     onProgress(86);
     inspectDiffuseTextures(gltf.scene,item);
     return gltf.scene;
@@ -824,6 +833,10 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
   const started=performance.now();
   console.warn("[CLEANER-3D] "+apiId+" 86%: parsing original geometry and diffuse/PBR textures");
   const gltf=await loader.parseAsync(JSON.stringify(document),"");
+  if (signal.aborted) {
+    disposeModelResources(gltf.scene);
+    throw new Error("Загрузка текстурированной модели отменена");
+  }
   const stats=inspectDiffuseTextures(gltf.scene,item);
   console.warn("[CLEANER-3D] "+apiId+" 92%: "+stats.count+" diffuse texture maps loaded; max="+stats.maxWidth+"x"+stats.maxHeight+"; parse="+(performance.now()-started).toFixed(1)+" ms");
   onProgress(93);
