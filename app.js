@@ -100,22 +100,30 @@ roomEnvironment.dispose();
 pmrem.dispose();
 
 async function loadWorkshopEnvironment() {
+  const fallbackUrl="https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/artist_workshop_1k.hdr";
   let expired=false;
   let timeoutId=0;
   let sourceTexture=null;
   const timeout=new Promise((resolve,reject)=>{
     timeoutId=window.setTimeout(()=>{
       expired=true;
-      reject(new Error("Artist Workshop HDRI timeout"));
+      reject(new Error("Artist Workshop HDRI timed out after 10 seconds"));
     },10000);
   });
   const loading=(async()=>{
-    const response=await fetch(POLYHAVEN_API_ROOT+"/files/artist_workshop",{cache:"force-cache"});
-    if (!response.ok) throw new Error("Poly Haven HDRI API HTTP "+response.status);
-    const payload=await response.json();
-    const files=payload.data||payload;
-    const url=files.hdri?.["1k"]?.hdr?.url;
-    if (!url) throw new Error("Artist Workshop 1K HDRI is missing from the official API");
+    let url=fallbackUrl;
+    try {
+      const response=await fetch(POLYHAVEN_API_ROOT+"/files/artist_workshop",{cache:"force-cache"});
+      if (response.ok) {
+        const payload=await response.json();
+        const files=payload.data||payload;
+        url=files.hdri?.["1k"]?.hdr?.url||fallbackUrl;
+      } else {
+        console.warn("[CLEANER-3D] Artist Workshop API returned HTTP "+response.status+"; using its verified 1K URL");
+      }
+    } catch (error) {
+      console.warn("[CLEANER-3D] Artist Workshop API unavailable; using the verified official 1K HDR URL");
+    }
     sourceTexture=await new RGBELoader().setDataType(THREE.HalfFloatType).loadAsync(url);
     if (expired) {
       sourceTexture.dispose();
@@ -138,13 +146,13 @@ async function loadWorkshopEnvironment() {
     if (previousEnvironment&&previousEnvironment!==generated) previousEnvironment.dispose();
     if (previousBackground&&previousBackground!==sourceTexture) previousBackground.dispose();
     canvas.dataset.environmentLoaded="true";
-    console.warn("[CLEANER-3D] Artist Workshop HDRI ready: 1K, PMREM reflections, background blur 0.35");
+    console.warn("[CLEANER-3D] Artist Workshop HDRI ready: official 1K HDR, PMREM reflections, background blur 0.35");
     return true;
   })();
   try {
     return await Promise.race([loading,timeout]);
   } catch (error) {
-    console.warn("[CLEANER-3D] Artist Workshop HDRI unavailable; using soft studio fallback: "+error.message);
+    console.warn("[CLEANER-3D] Artist Workshop HDRI unavailable; keeping the soft studio fallback: "+error.message);
     scene.environment=environmentTexture;
     scene.background=new THREE.Color(0xeee4d5);
     scene.backgroundBlurriness=.35;
@@ -894,13 +902,18 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
     if (signal.aborted) abort();
     else signal.addEventListener("abort",abort,{once:true});
     try {
-      const response=await fetchModelResource(task.url,taskController.signal,task.kind==="image"?"PBR-текстура "+task.uri:"Геометрия "+task.uri);
+      const response=await fetchModelResource(task.url,taskController.signal,task.kind==="image"?"Diffuse-текстура "+task.uri:"Геометрия "+task.uri);
+      if (signal.aborted||taskController.signal.aborted) throw new Error("Загрузка зависимости отменена");
       let objectUrl;
       if (task.kind==="buffer") objectUrl=URL.createObjectURL(new Blob([await response.arrayBuffer()],{type:"application/octet-stream"}));
       else {
         const blob=await response.blob();
         if (!blob.size) throw new Error("Пустая PBR-текстура "+task.uri);
         objectUrl=URL.createObjectURL(blob);
+      }
+      if (signal.aborted||taskController.signal.aborted) {
+        URL.revokeObjectURL(objectUrl);
+        throw new Error("Загрузка зависимости отменена");
       }
       blobUrls.push(objectUrl);
       task.target.uri=objectUrl;
