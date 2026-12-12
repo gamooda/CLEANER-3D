@@ -65,7 +65,17 @@ jobs:
           assert "DIRT_TEXTURE_SIZE = 512" in source, "Dirt buffers must be 512x512"
           assert "TEXTURE_UPLOAD_INTERVAL = 1000/30" in source, "Dirt GPU uploads must be throttled to 30 Hz"
           assert source.count("raycaster.setFromCamera") == 1, "Raycaster must be called through one RAF scheduler"
-          assert 'backgroundBlurriness=.35' in source, "Artist Workshop background must be blurred"
+          assert "scene.backgroundBlurriness=.02;" in source, "Artist Workshop JPG panorama blur must be 0.02"
+          assert "files.tonemapped?.url" in source and "new THREE.TextureLoader().loadAsync(backgroundUrl)" in source, "Artist Workshop tonemapped JPG background is missing"
+          assert "Math.min(4096,renderer.capabilities.maxTextureSize||4096)" in source, "Workshop JPG background must be capped at 4K"
+          assert "BRUSH_WORLD_RADIUS_RATIO = .028" in source, "Brush world radius must be reduced"
+          assert "Math.pow(1.0-distance/radius,2.0)" in source, "Soft radial brush falloff is missing"
+          assert "Math.sqrt(uvArea/worldArea)" in source, "Brush radius must be projected from world space to UV space"
+          assert "function smoothstepMask" in source, "Smooth wetness and dirt-alpha transitions are missing"
+          assert "colorTexture.minFilter=THREE.LinearFilter" in source and "surfaceTexture.minFilter=THREE.LinearFilter" in source, "Mask textures must use linear filtering"
+          assert "colorTexture.generateMipmaps=false" in source and "surfaceTexture.generateMipmaps=false" in source, "Mask mipmaps must be disabled"
+          assert "NearestFilter" not in source and "alphaTest:" not in source, "Hard mask filtering or alpha cutoff remains"
+          assert "hasDryEdge" not in source, "Artificial white wet-edge rim remains"
           assert "roughness dry=1.0 wet=0.10" in source, "Wet and dry dirt roughness values changed"
           assert "clearcoatRoughnessMap:this.surfaceTexture" in source, "Clearcoat roughness must respond to wet and dry surface states"
           assert "side:THREE.FrontSide" in source, "Dirt overlays must render only on front-facing polygons"
@@ -82,6 +92,8 @@ jobs:
           assert 'class="water-main-drop"' in html and 'class="brush-body"' in html, "Animated SVG tool icons are missing"
           assert "body.is-model-loading #wheelStage" in styles, "Arc selector must hide during model loading"
           assert "@keyframes waterDrip" in styles and "@keyframes brushSweep" in styles, "Uploaded tool icon animations are missing"
+          assert "font-size:18px;" in styles and "font-size:16px !important" in styles, "Game toasts and top instructions must be large and readable"
+          assert ".floating-instruction.is-water" in styles and ".floating-instruction.is-complete" in styles, "Water and completion instruction colors are missing"
           print(f"Validated {len(models)} direct Poly Haven 1K models, {len(ids)} diffuse textures, per-detail masks, front-face-only dirt and animated arc tools")
           print(f"Validated {len(models)} direct Poly Haven 1K models, {len(ids)} diffuse textures, 12,000 base polygons, 25,000 runtime triangles, 512 dirt masks and 30 Hz texture updates")
           PY
