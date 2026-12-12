@@ -49,22 +49,41 @@
         </div>
       </div>
     </div>
-    <div class="object-caption sans" id="objectCaption"><div class="caption-topline"><span class="object-category" id="categoryBadge">Коллекционный предмет</span><span class="object-original-badge"><span></span>Оригинальная модель</span></div><div class="object-title" id="objectTitle">Викторианский чайный сервиз</div><div class="object-sub" id="objectSource">Poly Haven • CC0 1.0</div></div>
+    <div class="object-caption sans" id="objectCaption"><div class="caption-topline"><span class="object-category" id="categoryBadge">Коллекционный предмет</span><span class="object-original-badge"><span></span>Оригинальная модель</span><div class="part-progress-list" id="partProgressList" aria-label="Прогресс деталей"></div></div><div class="object-title" id="objectTitle">Викторианский чайный сервиз</div><div class="object-sub" id="objectSource">Poly Haven • CC0 1.0</div></div>
   </div>
 </main>
 <div class="wheel-container stage-reveal" id="wheelStage">
-  <div class="tool-wheel" id="toolWheel">
-    <div class="wheel-split-line"></div>
-    <button class="wheel-half wheel-left selected" id="btnWater" type="button" aria-label="Выбрать воду">
-      <span class="tool-icon-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4d7c94" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span>
-      <span class="tool-label sans">Вода</span><span class="tool-hint sans">Размочить</span><kbd class="tool-key">1</kbd>
+  <div class="tools-arc" id="toolWheel" data-active-tool="water">
+    <svg class="arc-guide" viewBox="0 0 170 44" fill="none" aria-hidden="true">
+      <path d="M 18 36 Q 85 12 152 36" stroke="rgba(255,255,255,0.48)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/>
+    </svg>
+    <button class="tool-node active selected" id="btnWater" data-id="water" type="button" aria-label="Выбрать воду" aria-pressed="true">
+      <span class="tool-label">Вода</span>
+      <div class="icon-circle">
+        <svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="water-main-drop" d="M12 2.5l4.9 4.9a6.9 6.9 0 1 1-9.8 0z"></path>
+          <circle class="water-mini-drop" cx="12" cy="18.2" r="1.2" fill="currentColor" stroke="none"></circle>
+          <line class="water-ripple" x1="8.5" y1="21.5" x2="15.5" y2="21.5" stroke-width="1.6"></line>
+        </svg>
+        <span class="key-badge">1</span>
+      </div>
     </button>
-    <button class="wheel-half wheel-right" id="btnBrush" type="button" aria-label="Выбрать чистку">
-      <span class="tool-icon-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#b86b4b" stroke-width="2"><path d="M18 3l3 3-9 9-3-3 9-9z"/><path d="M9 12l-4 4c-1.5 1.5-2 3.5-2 5 1.5 0 3.5-.5 5-2l4-4"/></svg></span>
-      <span class="tool-label sans">Чистка</span><span class="tool-hint sans">Очистить</span><kbd class="tool-key">2</kbd>
+    <button class="tool-node" id="btnBrush" data-id="clean" type="button" aria-label="Выбрать чистку" aria-pressed="false">
+      <span class="tool-label">Чистка</span>
+      <div class="icon-circle">
+        <svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <g class="brush-body">
+            <path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"></path>
+            <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"></path>
+          </g>
+          <circle class="clean-spark spark-1" cx="6" cy="18" r="1.2" fill="currentColor" stroke="none"></circle>
+          <circle class="clean-spark spark-2" cx="11" cy="20.5" r="1" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <span class="key-badge">2</span>
+      </div>
     </button>
-    <div class="wheel-hub sans"><span class="hub-pulse"></span><span class="hub-title">ИНСТРУМЕНТ</span><span class="hub-value" id="hubActiveName">Вода</span><span class="hub-hint">ALT + колесо</span></div>
   </div>
+  <span id="hubActiveName" class="sr-only" aria-live="polite">Вода</span>
 </div>
 <div class="collection-modal sans" id="collectionModal" aria-hidden="true">
   <div class="collection-backdrop" id="collectionBackdrop"></div>
@@ -89,7 +108,8 @@
   <div class="tut-body" id="tutBody">Предмет занимает почти всю сцену. Зажмите ПКМ и двигайте мышь, чтобы осмотреть его со всех сторон.</div>
   <div class="tut-footer"><button class="tut-skip" id="tutSkip" type="button">Пропустить</button><button class="btn-outline" id="tutNext" type="button">Далее</button></div>
 </div>
-<div class="soft-toast sans" id="softToast">Сухая грязь не счищается — сначала размочите её водой</div>
+<div class="soft-toast sans" id="softToast" role="status" aria-live="polite"><span class="toast-icon" id="toastIcon" aria-hidden="true"></span><span class="toast-message" id="toastMessage">Сухая грязь не счищается — сначала размочите её водой</span></div>
+<div class="part-tooltip sans" id="partTooltip" aria-hidden="true"></div>
 <div class="custom-cursor tool-water sans" id="customCursor">
   <div class="cursor-visual"><div class="cursor-halo"></div><div class="cursor-orbit"></div><div class="cursor-core" id="cursorIconSlot"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div></div>
   <div class="cursor-ratio-tag" id="cursorRatioTag"><span class="ratio-done" id="ratioDone">0%</span><span class="ratio-sep">/</span><span class="ratio-left" id="ratioLeft">100%</span></div>
