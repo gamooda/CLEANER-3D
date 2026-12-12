@@ -150,6 +150,18 @@ try {
   assert.equal(loadingHud.wheelPointerEvents,"none","Tool wheel remained interactive during loading");
   await gameplayComplete;
   const gameplayElapsed=Date.now()-gameplayStarted;
+  await page.waitForTimeout(280);
+  await page.evaluate(()=>{
+    document.getElementById("tutPopover")?.classList.remove("active");
+    document.getElementById("tutDimmer")?.classList.remove("active");
+    document.querySelectorAll(".tut-focus,.tut-layer-up").forEach(element=>element.classList.remove("tut-focus","tut-layer-up"));
+    document.querySelectorAll(".stage-reveal").forEach(element=>element.classList.add("visible"));
+  });
+  await page.waitForFunction(()=>{
+    const bar=document.getElementById("topbarStage");
+    const wheel=document.getElementById("wheelStage");
+    return getComputedStyle(bar).opacity==="1"&&getComputedStyle(wheel).opacity==="1";
+  },null,{timeout:1500,polling:50});
   const gameplay=await page.evaluate(()=>{
     const canvas=document.getElementById("cleanCanvas");
     const caption=document.getElementById("objectCaption");
@@ -208,12 +220,6 @@ try {
   assert.ok(gameplay.captionLeft<40&&gameplay.captionTop>=76,"Object caption is not in the upper-left corner");
   assert.ok(gameplayElapsed<12000,"First model exceeded the 12 second load limit: "+gameplayElapsed+" ms");
 
-  await page.evaluate(()=>{
-    document.getElementById("tutPopover")?.classList.remove("active");
-    document.getElementById("tutDimmer")?.classList.remove("active");
-    document.querySelectorAll(".tut-focus,.tut-layer-up").forEach(element=>element.classList.remove("tut-focus","tut-layer-up"));
-    document.querySelectorAll(".stage-reveal").forEach(element=>element.classList.add("visible"));
-  });
   console.log("HEADLESS_STAGE: testing tools, focus and camera reset");
   await page.keyboard.press("2");
   assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"brush","Key 2 did not select the brush");
