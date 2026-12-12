@@ -5,28 +5,6 @@
   "textureResolution": "1k",
   "models": [
     {
-      "id": "cigarette-pack",
-      "apiId": "cigarette_pack",
-      "title": "Cigarette Pack",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/cigarette_pack",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/cigarette_pack/cigarette_pack_1k.gltf",
-      "triangles": 7582,
-      "category": "Apparel & Personal Items/Accessories/Smoking Accessories",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/cigarette_pack.png?width=256&height=256&format=webp&v=b67f48d2"
-    },
-    {
-      "id": "vintage-lighter",
-      "apiId": "vintage_lighter",
-      "title": "Vintage Lighter",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/vintage_lighter",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_lighter/vintage_lighter_1k.gltf",
-      "triangles": 3366,
-      "category": "Apparel & Personal Items/Accessories/Smoking Accessories",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_lighter.png?width=256&height=256&format=webp&v=90878882"
-    },
-    {
       "id": "vintage-pocket-watch",
       "apiId": "vintage_pocket_watch",
       "title": "Vintage Pocket Watch",
@@ -104,15 +82,37 @@
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/Barrel_02.png?width=256&height=256&format=webp&v=d5a1c3f6"
     },
     {
-      "id": "ammo-box",
-      "apiId": "ammo_box",
-      "title": "Ammo Box",
+      "id": "industrial-pastic-container",
+      "apiId": "industrial_pastic_container",
+      "title": "Industrial Plastic Container",
       "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/ammo_box",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ammo_box/ammo_box_1k.gltf",
-      "triangles": 4382,
-      "category": "Containers & Storage/Boxes & Crates/Military Crates",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/ammo_box.png?width=256&height=256&format=webp&v=ea125a4f"
+      "sourceUrl": "https://polyhaven.com/a/industrial_pastic_container",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_pastic_container/industrial_pastic_container_1k.gltf",
+      "triangles": 7118,
+      "category": "Containers & Storage/Boxes & Crates/Bins",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/industrial_pastic_container.png?width=256&height=256&format=webp&v=c1aa7f7b"
+    },
+    {
+      "id": "plastic-container",
+      "apiId": "plastic_container",
+      "title": "Plastic Container",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/plastic_container",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_container/plastic_container_1k.gltf",
+      "triangles": 4070,
+      "category": "Containers & Storage/Boxes & Crates/Bins",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_container.png?width=256&height=256&format=webp&v=66283f25"
+    },
+    {
+      "id": "plastic-crate-02",
+      "apiId": "plastic_crate_02",
+      "title": "Plastic Crate 02",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/plastic_crate_02",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_crate_02/plastic_crate_02_1k.gltf",
+      "triangles": 5840,
+      "category": "Containers & Storage/Boxes & Crates/Plastic Crates",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_crate_02.png?width=256&height=256&format=webp&v=e6f7ff77"
     },
     {
       "id": "CheeseBox-01",
@@ -124,6 +124,28 @@
       "triangles": 884,
       "category": "Containers & Storage/Boxes & Crates/Wooden Crates",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/CheeseBox_01.png?width=256&height=256&format=webp&v=4d5440f9"
+    },
+    {
+      "id": "lubricant-spray",
+      "apiId": "lubricant_spray",
+      "title": "Lubricant Spray",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/lubricant_spray",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/lubricant_spray/lubricant_spray_1k.gltf",
+      "triangles": 5476,
+      "category": "Containers & Storage/Cans, Tins & Bottles/Aerosol & Spray Cans",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/lubricant_spray.png?width=256&height=256&format=webp&v=81e22d1d"
+    },
+    {
+      "id": "spray-paint-bottles",
+      "apiId": "spray_paint_bottles",
+      "title": "Spray Paint Bottles",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/spray_paint_bottles",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/spray_paint_bottles/spray_paint_bottles_1k.gltf",
+      "triangles": 5040,
+      "category": "Containers & Storage/Cans, Tins & Bottles/Aerosol & Spray Cans",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/spray_paint_bottles.png?width=256&height=256&format=webp&v=fb3d867e"
     },
     {
       "id": "all-purpose-cleaner",
@@ -148,6 +170,50 @@
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/bleach_bottle.png?width=256&height=256&format=webp&v=7ff27707"
     },
     {
+      "id": "drain-cleaner",
+      "apiId": "drain_cleaner",
+      "title": "Drain Cleaner",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/drain_cleaner",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/drain_cleaner/drain_cleaner_1k.gltf",
+      "triangles": 4338,
+      "category": "Containers & Storage/Cans, Tins & Bottles/Cleaning & Chemical Bottles",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/drain_cleaner.png?width=256&height=256&format=webp&v=324ad1f9"
+    },
+    {
+      "id": "multi-cleaner-5-litre",
+      "apiId": "multi_cleaner_5_litre",
+      "title": "Multi Cleaner 5 Litre",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/multi_cleaner_5_litre",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/multi_cleaner_5_litre/multi_cleaner_5_litre_1k.gltf",
+      "triangles": 4332,
+      "category": "Containers & Storage/Cans, Tins & Bottles/Cleaning & Chemical Bottles",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/multi_cleaner_5_litre.png?width=256&height=256&format=webp&v=7a2d0f21"
+    },
+    {
+      "id": "multi-cleaner-bottle",
+      "apiId": "multi_cleaner_bottle",
+      "title": "Multi Cleaner Bottle",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/multi_cleaner_bottle",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/multi_cleaner_bottle/multi_cleaner_bottle_1k.gltf",
+      "triangles": 6792,
+      "category": "Containers & Storage/Cans, Tins & Bottles/Cleaning & Chemical Bottles",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/multi_cleaner_bottle.png?width=256&height=256&format=webp&v=a60ba6e3"
+    },
+    {
+      "id": "oil-tin",
+      "apiId": "oil_tin",
+      "title": "Oil Tin",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/oil_tin",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/oil_tin/oil_tin_1k.gltf",
+      "triangles": 2834,
+      "category": "Containers & Storage/Cans, Tins & Bottles/Oil & Fuel Cans",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/oil_tin.png?width=256&height=256&format=webp&v=396d8aa0"
+    },
+    {
       "id": "can-rusted",
       "apiId": "can_rusted",
       "title": "Can Rusted",
@@ -168,6 +234,72 @@
       "triangles": 3560,
       "category": "Containers & Storage/Cans, Tins & Bottles/Tins",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/cleaner_tin_01.png?width=256&height=256&format=webp&v=c405f7d1"
+    },
+    {
+      "id": "propane-tank",
+      "apiId": "propane_tank",
+      "title": "Propane Tank",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/propane_tank",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/propane_tank/propane_tank_1k.gltf",
+      "triangles": 5238,
+      "category": "Containers & Storage/Tanks & Jerrycans/Gas Cylinders",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/propane_tank.png?width=256&height=256&format=webp&v=53ed8da8"
+    },
+    {
+      "id": "plastic-jerrycan",
+      "apiId": "plastic_jerrycan",
+      "title": "Plastic Jerrycan",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/plastic_jerrycan",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_jerrycan/plastic_jerrycan_1k.gltf",
+      "triangles": 7348,
+      "category": "Containers & Storage/Tanks & Jerrycans/Jerrycans",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_jerrycan.png?width=256&height=256&format=webp&v=3e997a4a"
+    },
+    {
+      "id": "katana-stand-01",
+      "apiId": "katana_stand_01",
+      "title": "Katana Stand 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/katana_stand_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/katana_stand_01/katana_stand_01_1k.gltf",
+      "triangles": 3780,
+      "category": "Decor & Art/Ornaments/Display Pieces",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/katana_stand_01.png?width=256&height=256&format=webp&v=f4a2b0a9"
+    },
+    {
+      "id": "standing-picture-frame-01",
+      "apiId": "standing_picture_frame_01",
+      "title": "Standing Picture Frame 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/standing_picture_frame_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/standing_picture_frame_01/standing_picture_frame_01_1k.gltf",
+      "triangles": 1634,
+      "category": "Decor & Art/Ornaments/Display Pieces",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/standing_picture_frame_01.png?width=256&height=256&format=webp&v=6a15215a"
+    },
+    {
+      "id": "standing-picture-frame-02",
+      "apiId": "standing_picture_frame_02",
+      "title": "Standing Picture Frame 02",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/standing_picture_frame_02",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/standing_picture_frame_02/standing_picture_frame_02_1k.gltf",
+      "triangles": 2986,
+      "category": "Decor & Art/Ornaments/Display Pieces",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/standing_picture_frame_02.png?width=256&height=256&format=webp&v=0f74e2d9"
+    },
+    {
+      "id": "chinese-screen-panels",
+      "apiId": "chinese_screen_panels",
+      "title": "Chinese Screen Panels",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/chinese_screen_panels",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/chinese_screen_panels/chinese_screen_panels_1k.gltf",
+      "triangles": 784,
+      "category": "Decor & Art/Ornaments/Room Dividers & Screens",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/chinese_screen_panels.png?width=256&height=256&format=webp&v=c3dace80"
     },
     {
       "id": "bronze-ray-statue",
@@ -225,6 +357,39 @@
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/ceramic_vase_01.png?width=256&height=256&format=webp&v=ff07fd46"
     },
     {
+      "id": "ceramic-vase-02",
+      "apiId": "ceramic_vase_02",
+      "title": "Ceramic Vase 02",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/ceramic_vase_02",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ceramic_vase_02/ceramic_vase_02_1k.gltf",
+      "triangles": 2756,
+      "category": "Decor & Art/Vases & Vessels/Ceramic Vases",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/ceramic_vase_02.png?width=256&height=256&format=webp&v=8f7af61f"
+    },
+    {
+      "id": "ceramic-vase-03",
+      "apiId": "ceramic_vase_03",
+      "title": "Ceramic Vase 03",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/ceramic_vase_03",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ceramic_vase_03/ceramic_vase_03_1k.gltf",
+      "triangles": 2784,
+      "category": "Decor & Art/Vases & Vessels/Ceramic Vases",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/ceramic_vase_03.png?width=256&height=256&format=webp&v=d977a505"
+    },
+    {
+      "id": "ceramic-vase-04",
+      "apiId": "ceramic_vase_04",
+      "title": "Ceramic Vase 04",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/ceramic_vase_04",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ceramic_vase_04/ceramic_vase_04_1k.gltf",
+      "triangles": 2224,
+      "category": "Decor & Art/Vases & Vessels/Ceramic Vases",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/ceramic_vase_04.png?width=256&height=256&format=webp&v=9243a193"
+    },
+    {
       "id": "brass-vase-02",
       "apiId": "brass_vase_02",
       "title": "Brass Vase 02",
@@ -256,6 +421,39 @@
       "triangles": 2760,
       "category": "Decor & Art/Vases & Vessels/Metal Vases",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/brass_vase_04.png?width=256&height=256&format=webp&v=900fcff4"
+    },
+    {
+      "id": "fancy-picture-frame-01",
+      "apiId": "fancy_picture_frame_01",
+      "title": "Fancy Picture Frame 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/fancy_picture_frame_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fancy_picture_frame_01/fancy_picture_frame_01_1k.gltf",
+      "triangles": 938,
+      "category": "Decor & Art/Wall Decor/Picture Frames & Art",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/fancy_picture_frame_01.png?width=256&height=256&format=webp&v=5c41a9f6"
+    },
+    {
+      "id": "hanging-picture-frame-01",
+      "apiId": "hanging_picture_frame_01",
+      "title": "Hanging Picture Frame 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/hanging_picture_frame_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/hanging_picture_frame_01/hanging_picture_frame_01_1k.gltf",
+      "triangles": 2586,
+      "category": "Decor & Art/Wall Decor/Picture Frames & Art",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/hanging_picture_frame_01.png?width=256&height=256&format=webp&v=15c36923"
+    },
+    {
+      "id": "hanging-picture-frame-02",
+      "apiId": "hanging_picture_frame_02",
+      "title": "Hanging Picture Frame 02",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/hanging_picture_frame_02",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/hanging_picture_frame_02/hanging_picture_frame_02_1k.gltf",
+      "triangles": 3678,
+      "category": "Decor & Art/Wall Decor/Picture Frames & Art",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/hanging_picture_frame_02.png?width=256&height=256&format=webp&v=85c54925"
     },
     {
       "id": "cassette-player",
@@ -346,6 +544,39 @@
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/ceramic_pot.png?width=256&height=256&format=webp&v=2b85aca4"
     },
     {
+      "id": "plastic-thermos",
+      "apiId": "plastic_thermos",
+      "title": "Plastic Thermos",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/plastic_thermos",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_thermos/plastic_thermos_1k.gltf",
+      "triangles": 5514,
+      "category": "Food & Kitchen/Drinks/Flasks & Thermoses",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_thermos.png?width=256&height=256&format=webp&v=201afde1"
+    },
+    {
+      "id": "long-life-food",
+      "apiId": "long_life_food",
+      "title": "Long Life Food",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/long_life_food",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/long_life_food/long_life_food_1k.gltf",
+      "triangles": 4712,
+      "category": "Food & Kitchen/Packaged & Pantry",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/long_life_food.png?width=256&height=256&format=webp&v=55d90ccc"
+    },
+    {
+      "id": "russian-food-cans-01",
+      "apiId": "russian_food_cans_01",
+      "title": "Russian Food Cans 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/russian_food_cans_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/russian_food_cans_01/russian_food_cans_01_1k.gltf",
+      "triangles": 1348,
+      "category": "Food & Kitchen/Packaged & Pantry",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/russian_food_cans_01.png?width=256&height=256&format=webp&v=8659bec3"
+    },
+    {
       "id": "croissant",
       "apiId": "croissant",
       "title": "Croissant",
@@ -379,6 +610,39 @@
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/food_avocado_01.png?width=256&height=256&format=webp&v=21ee1a23"
     },
     {
+      "id": "food-kiwi-01",
+      "apiId": "food_kiwi_01",
+      "title": "Food Kiwi 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/food_kiwi_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_kiwi_01/food_kiwi_01_1k.gltf",
+      "triangles": 7748,
+      "category": "Food & Kitchen/Produce/Fruit",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/food_kiwi_01.png?width=256&height=256&format=webp&v=18d650e9"
+    },
+    {
+      "id": "food-lychee-01",
+      "apiId": "food_lychee_01",
+      "title": "Food Lychee 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/food_lychee_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_lychee_01/food_lychee_01_1k.gltf",
+      "triangles": 6783,
+      "category": "Food & Kitchen/Produce/Fruit",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/food_lychee_01.png?width=256&height=256&format=webp&v=e7164887"
+    },
+    {
+      "id": "lemon",
+      "apiId": "lemon",
+      "title": "Lemon",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/lemon",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/lemon/lemon_1k.gltf",
+      "triangles": 4012,
+      "category": "Food & Kitchen/Produce/Fruit",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/lemon.png?width=256&height=256&format=webp&v=634bef52"
+    },
+    {
       "id": "food-ginger-01",
       "apiId": "food_ginger_01",
       "title": "Food Ginger 01",
@@ -388,6 +652,39 @@
       "triangles": 7205,
       "category": "Food & Kitchen/Produce/Vegetables",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/food_ginger_01.png?width=256&height=256&format=webp&v=eb66fcb1"
+    },
+    {
+      "id": "sweet-potato",
+      "apiId": "sweet_potato",
+      "title": "Sweet Potato",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/sweet_potato",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sweet_potato/sweet_potato_1k.gltf",
+      "triangles": 2042,
+      "category": "Food & Kitchen/Produce/Vegetables",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/sweet_potato.png?width=256&height=256&format=webp&v=ad5b43ae"
+    },
+    {
+      "id": "jug-01",
+      "apiId": "jug_01",
+      "title": "Jug 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/jug_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/jug_01/jug_01_1k.gltf",
+      "triangles": 5770,
+      "category": "Food & Kitchen/Tableware/Jugs & Pitchers",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/jug_01.png?width=256&height=256&format=webp&v=accaeb42"
+    },
+    {
+      "id": "metal-jug",
+      "apiId": "metal_jug",
+      "title": "Metal Jug",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/metal_jug",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jug/metal_jug_1k.gltf",
+      "triangles": 6040,
+      "category": "Food & Kitchen/Tableware/Jugs & Pitchers",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/metal_jug.png?width=256&height=256&format=webp&v=f3184bde"
     },
     {
       "id": "carved-wooden-plate",
@@ -434,6 +731,28 @@
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/chinese_armchair.png?width=256&height=256&format=webp&v=b0f500f2"
     },
     {
+      "id": "GreenChair-01",
+      "apiId": "GreenChair_01",
+      "title": "Green Chair 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/GreenChair_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/GreenChair_01/GreenChair_01_1k.gltf",
+      "triangles": 4213,
+      "category": "Furniture/Seating/Chairs",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/GreenChair_01.png?width=256&height=256&format=webp&v=1946911e"
+    },
+    {
+      "id": "mid-century-lounge-chair",
+      "apiId": "mid_century_lounge_chair",
+      "title": "Mid Century Lounge Chair",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/mid_century_lounge_chair",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf",
+      "triangles": 6148,
+      "category": "Furniture/Seating/Chairs",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/mid_century_lounge_chair.png?width=256&height=256&format=webp&v=4b58f3c4"
+    },
+    {
       "id": "chinese-sofa",
       "apiId": "chinese_sofa",
       "title": "Chinese Sofa",
@@ -456,6 +775,39 @@
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/chinese_stool.png?width=256&height=256&format=webp&v=f365db6f"
     },
     {
+      "id": "folding-wooden-stool",
+      "apiId": "folding_wooden_stool",
+      "title": "Folding Wooden Stool",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/folding_wooden_stool",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/folding_wooden_stool/folding_wooden_stool_1k.gltf",
+      "triangles": 6324,
+      "category": "Furniture/Seating/Stools & Bar Seating",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/folding_wooden_stool.png?width=256&height=256&format=webp&v=1215f1ef"
+    },
+    {
+      "id": "metal-stool-02",
+      "apiId": "metal_stool_02",
+      "title": "Metal Stool 02",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/metal_stool_02",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_stool_02/metal_stool_02_1k.gltf",
+      "triangles": 6532,
+      "category": "Furniture/Seating/Stools & Bar Seating",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/metal_stool_02.png?width=256&height=256&format=webp&v=d8ea3a95"
+    },
+    {
+      "id": "metal-stool-03",
+      "apiId": "metal_stool_03",
+      "title": "Metal Stool 03",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/metal_stool_03",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_stool_03/metal_stool_03_1k.gltf",
+      "triangles": 6576,
+      "category": "Furniture/Seating/Stools & Bar Seating",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/metal_stool_03.png?width=256&height=256&format=webp&v=05b5bae8"
+    },
+    {
       "id": "chinese-commode",
       "apiId": "chinese_commode",
       "title": "Chinese Commode",
@@ -465,6 +817,17 @@
       "triangles": 6775,
       "category": "Furniture/Storage Furniture/Cabinets & Cupboards",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/chinese_commode.png?width=256&height=256&format=webp&v=9f1b845f"
+    },
+    {
+      "id": "GothicCommode-01",
+      "apiId": "GothicCommode_01",
+      "title": "Gothic Commode 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/GothicCommode_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/GothicCommode_01/GothicCommode_01_1k.gltf",
+      "triangles": 3897,
+      "category": "Furniture/Storage Furniture/Drawers & Dressers",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/GothicCommode_01.png?width=256&height=256&format=webp&v=209ed365"
     },
     {
       "id": "chinese-tea-table",
@@ -478,6 +841,17 @@
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/chinese_tea_table.png?width=256&height=256&format=webp&v=b95c9fc9"
     },
     {
+      "id": "coffee-table-round-01",
+      "apiId": "coffee_table_round_01",
+      "title": "Coffee Table Round 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/coffee_table_round_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/coffee_table_round_01/coffee_table_round_01_1k.gltf",
+      "triangles": 4044,
+      "category": "Furniture/Tables/Coffee Tables",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/coffee_table_round_01.png?width=256&height=256&format=webp&v=637507a6"
+    },
+    {
       "id": "ClassicConsole-01",
       "apiId": "ClassicConsole_01",
       "title": "Classic Console 01",
@@ -487,6 +861,39 @@
       "triangles": 7566,
       "category": "Furniture/Tables/Console Tables",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/ClassicConsole_01.png?width=256&height=256&format=webp&v=c007d2fa"
+    },
+    {
+      "id": "metal-office-desk",
+      "apiId": "metal_office_desk",
+      "title": "Metal Office Desk",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/metal_office_desk",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_office_desk/metal_office_desk_1k.gltf",
+      "triangles": 6898,
+      "category": "Furniture/Tables/Desks",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/metal_office_desk.png?width=256&height=256&format=webp&v=fd98b58d"
+    },
+    {
+      "id": "dining-table",
+      "apiId": "dining_table",
+      "title": "Dining Table",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/dining_table",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/dining_table/dining_table_1k.gltf",
+      "triangles": 1048,
+      "category": "Furniture/Tables/Dining Tables",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/dining_table.png?width=256&height=256&format=webp&v=1e739968"
+    },
+    {
+      "id": "gallinera-table",
+      "apiId": "gallinera_table",
+      "title": "Gallinera Table",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/gallinera_table",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/gallinera_table/gallinera_table_1k.gltf",
+      "triangles": 5528,
+      "category": "Furniture/Tables/Dining Tables",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/gallinera_table.png?width=256&height=256&format=webp&v=d94d888b"
     },
     {
       "id": "ClassicNightstand-01",
@@ -599,6 +1006,17 @@
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/modern_ceiling_lamp_01.png?width=256&height=256&format=webp&v=6450c4b1"
     },
     {
+      "id": "wooden-candlestick",
+      "apiId": "wooden_candlestick",
+      "title": "Wooden Candlestick",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/wooden_candlestick",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_candlestick/wooden_candlestick_1k.gltf",
+      "triangles": 3328,
+      "category": "Lighting/Portable/Candles & Candlesticks",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_candlestick.png?width=256&height=256&format=webp&v=4939a755"
+    },
+    {
       "id": "pastic-torch-6v",
       "apiId": "pastic_torch_6v",
       "title": "Plastic Torch 6V",
@@ -709,6 +1127,39 @@
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/dustpan.png?width=256&height=256&format=webp&v=e4ccbdf7"
     },
     {
+      "id": "plunger",
+      "apiId": "plunger",
+      "title": "Plunger",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/plunger",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plunger/plunger_1k.gltf",
+      "triangles": 3278,
+      "category": "Tools & Equipment/Garden Tools/Brooms & Cleaning",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/plunger.png?width=256&height=256&format=webp&v=2804e65b"
+    },
+    {
+      "id": "picke-dirty-01",
+      "apiId": "picke_dirty_01",
+      "title": "Picke Dirty 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/picke_dirty_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/picke_dirty_01/picke_dirty_01_1k.gltf",
+      "triangles": 6196,
+      "category": "Tools & Equipment/Garden Tools/Digging Tools",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/picke_dirty_01.png?width=256&height=256&format=webp&v=fc6271c6"
+    },
+    {
+      "id": "mousetrap",
+      "apiId": "mousetrap",
+      "title": "Mousetrap",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/mousetrap",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/mousetrap/mousetrap_1k.gltf",
+      "triangles": 5136,
+      "category": "Tools & Equipment/Hand Tools",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/mousetrap.png?width=256&height=256&format=webp&v=d5d7d874"
+    },
+    {
       "id": "cross-pein-hammer",
       "apiId": "cross_pein_hammer",
       "title": "Cross Pein Hammer",
@@ -718,6 +1169,28 @@
       "triangles": 2124,
       "category": "Tools & Equipment/Hand Tools/Hammers & Mallets",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/cross_pein_hammer.png?width=256&height=256&format=webp&v=b7540c75"
+    },
+    {
+      "id": "measuring-tape-01",
+      "apiId": "measuring_tape_01",
+      "title": "Measuring Tape 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/measuring_tape_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/measuring_tape_01/measuring_tape_01_1k.gltf",
+      "triangles": 2868,
+      "category": "Tools & Equipment/Hand Tools/Measuring Tools",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/measuring_tape_01.png?width=256&height=256&format=webp&v=76982b01"
+    },
+    {
+      "id": "pliers",
+      "apiId": "pliers",
+      "title": "Pliers",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/pliers",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/pliers/pliers_1k.gltf",
+      "triangles": 4540,
+      "category": "Tools & Equipment/Hand Tools/Pliers & Grippers",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/pliers.png?width=256&height=256&format=webp&v=4824757a"
     },
     {
       "id": "crowbar-01",
@@ -742,6 +1215,28 @@
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/bolt_cutters_01.png?width=256&height=256&format=webp&v=98647a4a"
     },
     {
+      "id": "handsaw-wood",
+      "apiId": "handsaw_wood",
+      "title": "Handsaw Wood",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/handsaw_wood",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/handsaw_wood/handsaw_wood_1k.gltf",
+      "triangles": 2548,
+      "category": "Tools & Equipment/Hand Tools/Saws & Cutting",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/handsaw_wood.png?width=256&height=256&format=webp&v=44946aa5"
+    },
+    {
+      "id": "rusted-hacksaw",
+      "apiId": "rusted_hacksaw",
+      "title": "Rusted Hacksaw",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/rusted_hacksaw",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rusted_hacksaw/rusted_hacksaw_1k.gltf",
+      "triangles": 6546,
+      "category": "Tools & Equipment/Hand Tools/Saws & Cutting",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/rusted_hacksaw.png?width=256&height=256&format=webp&v=c4f6e32f"
+    },
+    {
       "id": "flathead-screwdriver",
       "apiId": "flathead_screwdriver",
       "title": "Flathead Screwdriver",
@@ -751,6 +1246,17 @@
       "triangles": 2300,
       "category": "Tools & Equipment/Hand Tools/Screwdrivers",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/flathead_screwdriver.png?width=256&height=256&format=webp&v=95bc2cc5"
+    },
+    {
+      "id": "screwdriver",
+      "apiId": "screwdriver",
+      "title": "Screwdriver",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/screwdriver",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/screwdriver/screwdriver_1k.gltf",
+      "triangles": 3412,
+      "category": "Tools & Equipment/Hand Tools/Screwdrivers",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/screwdriver.png?width=256&height=256&format=webp&v=4c0ccf24"
     },
     {
       "id": "adjustable-wrench",
@@ -784,6 +1290,28 @@
       "triangles": 2926,
       "category": "Tools & Equipment/Power Tools/Drills",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/Drill_01.png?width=256&height=256&format=webp&v=8b7af9a3"
+    },
+    {
+      "id": "propane-torch",
+      "apiId": "propane_torch",
+      "title": "Propane Torch",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/propane_torch",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/propane_torch/propane_torch_1k.gltf",
+      "triangles": 4848,
+      "category": "Tools & Equipment/Workshop Equipment/Torches & Burners",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/propane_torch.png?width=256&height=256&format=webp&v=22347169"
+    },
+    {
+      "id": "propane-torch-02",
+      "apiId": "propane_torch_02",
+      "title": "Propane Torch 02",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/propane_torch_02",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/propane_torch_02/propane_torch_02_1k.gltf",
+      "triangles": 2960,
+      "category": "Tools & Equipment/Workshop Equipment/Torches & Burners",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/propane_torch_02.png?width=256&height=256&format=webp&v=476f4b79"
     },
     {
       "id": "bench-vice-01",
