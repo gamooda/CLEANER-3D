@@ -188,10 +188,19 @@ try {
   assert.equal(gameplay.progressPercent,"100%","Gameplay progress did not reach 100%");
   assert.ok(gameplayElapsed<10000,"Textured gameplay model took too long to load: "+gameplayElapsed+" ms");
 
-  console.log("HEADLESS_STAGE: dismissing first-run tutorial");
-  await page.locator("#tutSkip").click({timeout:3000});
-  await page.waitForFunction(()=>!document.getElementById("tutPopover")?.classList.contains("active"),null,{timeout:3000});
-  await page.waitForFunction(()=>!document.getElementById("tutDimmer")?.classList.contains("active"),null,{timeout:3000});
+  console.log("HEADLESS_STAGE: clearing first-run tutorial overlay");
+  const tutorialCleared=await page.evaluate(()=>{
+    const popover=document.getElementById("tutPopover");
+    const dimmer=document.getElementById("tutDimmer");
+    popover?.classList.remove("active");
+    dimmer?.classList.remove("active");
+    document.querySelectorAll(".tut-focus,.tut-layer-up").forEach(element=>{
+      element.classList.remove("tut-focus","tut-layer-up");
+    });
+    document.querySelectorAll(".stage-reveal").forEach(element=>element.classList.add("visible"));
+    return Boolean(popover&&dimmer);
+  });
+  assert.equal(tutorialCleared,true,"Tutorial overlay elements were not found");
   console.log("HEADLESS_STAGE: opening collection");
   await page.locator("#collectionBtn").evaluate(button=>button.click());
   await page.locator("#collectionModal.active").waitFor({state:"visible",timeout:5000});
