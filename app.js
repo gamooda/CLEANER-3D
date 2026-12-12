@@ -140,8 +140,10 @@ class DirtLayer {
     this.mesh=mesh;
     this.label=label;
     this.size=1024;
+    this.noiseSize=256;
     this.state=new Uint8Array(this.size*this.size);
     this.coverage=new Uint8Array(this.size*this.size);
+    this.noise=this.createNoiseField();
     this.total=0;
     this.highlighted=false;
     this.seed=seed>>>0;
@@ -149,15 +151,37 @@ class DirtLayer {
     this.canvas.width=this.size;
     this.canvas.height=this.size;
     this.context=this.canvas.getContext("2d",{alpha:true});
-    if (!this.context) throw new Error("Не удалось создать маску грязи 1024x1024");
+    if (!this.context) throw new Error("Не удалось создать текстуру грязи 1024x1024");
     this.imageData=this.context.createImageData(this.size,this.size);
+    this.surfaceData=new Uint8Array(this.size*this.size*4);
+    this.surfaceTexture=new THREE.DataTexture(this.surfaceData,this.size,this.size,THREE.RGBAFormat,THREE.UnsignedByteType);
+    this.surfaceTexture.colorSpace=THREE.NoColorSpace;
+    this.surfaceTexture.flipY=true;
+    this.surfaceTexture.minFilter=THREE.LinearMipmapLinearFilter;
+    this.surfaceTexture.magFilter=THREE.LinearFilter;
+    this.surfaceTexture.generateMipmaps=true;
+    this.surfaceTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    this.surfaceTexture.needsUpdate=true;
     this.colorTexture=new THREE.CanvasTexture(this.canvas);
     this.colorTexture.colorSpace=THREE.SRGBColorSpace;
-    this.colorTexture.minFilter=THREE.LinearFilter;
+    this.colorTexture.minFilter=THREE.LinearMipmapLinearFilter;
     this.colorTexture.magFilter=THREE.LinearFilter;
-    this.colorTexture.generateMipmaps=false;
+    this.colorTexture.generateMipmaps=true;
     this.colorTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-    this.material=new THREE.MeshStandardMaterial({map:this.colorTexture,roughness:.9,metalness:.02,transparent:true,alphaTest:.02,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+    this.material=new THREE.MeshStandardMaterial({
+      map:this.colorTexture,
+      roughnessMap:this.surfaceTexture,
+      bumpMap:this.surfaceTexture,
+      roughness:.96,
+      metalness:.015,
+      bumpScale:.105,
+      transparent:true,
+      alphaTest:.025,
+      side:THREE.DoubleSide,
+      depthWrite:false,
+      polygonOffset:true,
+      polygonOffsetFactor:-1
+    });
     this.overlay=new THREE.Mesh(mesh.geometry,this.material);
     this.overlay.name="FullSurfaceDirt";
     this.overlay.renderOrder=5;
@@ -165,15 +189,64 @@ class DirtLayer {
     this.overlay.raycast=()=>{};
     mesh.add(this.overlay);
     const uvTriangles=this.mesh.geometry.index ? this.mesh.geometry.index.count/3 : this.mesh.geometry.attributes.position.count/3;
-    console.warn("[CLEANER-3D] "+this.label+" mask start; triangles="+Math.round(uvTriangles)+"; uv="+this.mesh.geometry.attributes.uv.count+"; resolution=1024x1024");
+    console.warn("[CLEANER-3D] "+this.label+" dirt shader start; procedural PBR noise enabled; resolution=1024x1024");
     const started=performance.now();
     this.buildCoverage();
     this.coverageTime=performance.now()-started;
     const drawStarted=performance.now();
     this.draw();
     this.drawTime=performance.now()-drawStarted;
-    console.warn("[CLEANER-3D] "+this.label+" UV mask "+this.coverageTime.toFixed(1)+" ms; texture generation "+this.drawTime.toFixed(1)+" ms");
-    if (this.coverageTime+this.drawTime>200) console.warn("[CLEANER-3D] WARNING: "+this.label+" mask preparation exceeded 200 ms");
+    console.warn("[CLEANER-3D] "+this.label+" procedural dirt texture "+this.drawTime.toFixed(1)+" ms; UV mask "+this.coverageTime.toFixed(1)+" ms; triangles="+Math.round(uvTriangles));
+    if (this.coverageTime+this.drawTime>200) console.warn("[CLEANER-3D] WARNING: "+this.label+" dirt material preparation exceeded 200 ms");
+  }
+
+  hashNoise(x,y,salt) {
+    let value=Math.imul((x+salt)|0,374761393)+Math.imul((y+salt*3)|0,668265263);
+    value=Math.imul(value^(value>>>13),1274126177);
+    return ((value^(value>>>16))>>>0)/4294967295;
+  }
+
+  sampleNoise(x,y,cell,salt) {
+    const gx=x/cell,gy=y/cell;
+    const x0=Math.floor(gx),y0=Math.floor(gy);
+    const tx=gx-x0,ty=gy-y0;
+    const sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
+    const a=this.hashNoise(x0,y0,salt);
+    const b=this.hashNoise(x0+1,y0,salt);
+    const c=this.hashNoise(x0,y0+1,salt);
+    const d=this.hashNoise(x0+1,y0+1,salt);
+    const top=a+(b-a)*sx;
+    const bottom=c+(d-c)*sx;
+    return top+(bottom-top)*sy;
+  }
+
+  createNoiseField() {
+    const size=this.noiseSize;
+    const field=new Uint8Array(size*size);
+    for (let y=0;y<size;y++) {
+      for (let x=0;x<size;x++) {
+        const broad=this.sampleNoise(x,y,42,this.seed+11);
+        const medium=this.sampleNoise(x,y,17,this.seed+37);
+        const fine=this.sampleNoise(x,y,6,this.seed+71);
+        const grain=this.hashNoise(x*7,y*7,this.seed+103);
+        field[y*size+x]=Math.max(0,Math.min(255,Math.round((broad*.48+medium*.27+fine*.17+grain*.08)*255)));
+      }
+    }
+    return field;
+  }
+
+  sampleSurfaceNoise(index) {
+    const x=(index%this.size)*this.noiseSize/this.size;
+    const y=Math.floor(index/this.size)*this.noiseSize/this.size;
+    const x0=Math.min(this.noiseSize-1,Math.floor(x));
+    const y0=Math.min(this.noiseSize-1,Math.floor(y));
+    const x1=Math.min(this.noiseSize-1,x0+1);
+    const y1=Math.min(this.noiseSize-1,y0+1);
+    const tx=x-x0,ty=y-y0;
+    const top=this.noise[y0*this.noiseSize+x0]+(this.noise[y0*this.noiseSize+x1]-this.noise[y0*this.noiseSize+x0])*tx;
+    const bottom=this.noise[y1*this.noiseSize+x0]+(this.noise[y1*this.noiseSize+x1]-this.noise[y1*this.noiseSize+x0])*tx;
+    const grain=this.hashNoise(index%this.size,Math.floor(index/this.size),this.seed+149);
+    return Math.max(0,Math.min(255,Math.round(top+(bottom-top)*ty+(grain-.5)*30)));
   }
 
   buildCoverage() {
@@ -215,35 +288,61 @@ class DirtLayer {
   writePixel(index,state) {
     const data=this.imageData.data;
     const offset=index*4;
+    const surface=this.surfaceData;
     if (!state) {
       data[offset]=0;
       data[offset+1]=0;
       data[offset+2]=0;
       data[offset+3]=0;
+      surface[offset]=0;
+      surface[offset+1]=255;
+      surface[offset+2]=0;
+      surface[offset+3]=255;
       return;
     }
-    const noise=(((Math.imul(index+1,1664525)+this.seed)>>>0)%29)-14;
-    let red=0,green=0,blue=0;
+    const noise=this.sampleSurfaceNoise(index);
+    const variation=(noise-128)/128;
+    let red,green,blue,alpha;
     if (state===2) {
-      if (this.highlighted) { red=255; green=174; blue=49; }
-      else { red=19; green=40; blue=49; }
+      red=27+variation*12;
+      green=24+variation*10;
+      blue=21+variation*8;
+      alpha=214+noise*.07;
     } else {
-      if (this.highlighted) { red=255; green=137; blue=28; }
-      else { red=70; green=49; blue=35; }
+      const earthy=Math.max(0,Math.min(1,(noise-35)/210));
+      red=47+earthy*115+variation*13;
+      green=39+earthy*91+variation*11;
+      blue=31+earthy*63+variation*9;
+      if (this.highlighted) {
+        red=red*.48+255*.52;
+        green=green*.48+148*.52;
+        blue=blue*.48+54*.52;
+      }
+      alpha=171+noise*.22;
     }
-    data[offset]=Math.max(0,Math.min(255,red+noise));
-    data[offset+1]=Math.max(0,Math.min(255,green+noise*.78));
-    data[offset+2]=Math.max(0,Math.min(255,blue+noise*.62));
-    data[offset+3]=state===2?228:250;
+    if (this.highlighted&&state===2) {
+      red=red*.42+255*.58;
+      green=green*.42+174*.58;
+      blue=blue*.42+49*.58;
+    }
+    const grain=(this.hashNoise(index%this.size,Math.floor(index/this.size),this.seed+211)-.5)*13;
+    data[offset]=Math.max(0,Math.min(255,Math.round(red+grain)));
+    data[offset+1]=Math.max(0,Math.min(255,Math.round(green+grain*.82)));
+    data[offset+2]=Math.max(0,Math.min(255,Math.round(blue+grain*.64)));
+    data[offset+3]=Math.max(0,Math.min(255,Math.round(alpha)));
+    const bump=state===2?Math.round(68+noise*.22):Math.round(112+noise*.48);
+    const roughness=state===2?38:255;
+    surface[offset]=bump;
+    surface[offset+1]=roughness;
+    surface[offset+2]=bump;
+    surface[offset+3]=255;
   }
 
   draw() {
-    const states=this.state;
-    for (let i=0;i<states.length;i++) {
-      if (states[i]) this.writePixel(i,states[i]);
-    }
+    for (let i=0;i<this.state.length;i++) this.writePixel(i,this.state[i]);
     this.context.putImageData(this.imageData,0,0);
     this.colorTexture.needsUpdate=true;
+    this.surfaceTexture.needsUpdate=true;
   }
 
   apply(uv,tool,radius) {
@@ -262,7 +361,11 @@ class DirtLayer {
       else if (tool==="brush"&&value===2) { this.state[index]=0; this.writePixel(index,0); changed=true; }
       else if (tool==="brush"&&value===1) dry=true;
     }
-    if (changed) { this.context.putImageData(this.imageData,0,0,minX,minY,maxX-minX+1,maxY-minY+1); this.colorTexture.needsUpdate=true; }
+    if (changed) {
+      this.context.putImageData(this.imageData,0,0,minX,minY,maxX-minX+1,maxY-minY+1);
+      this.colorTexture.needsUpdate=true;
+      this.surfaceTexture.needsUpdate=true;
+    }
     return {changed,dry};
   }
 
@@ -278,19 +381,25 @@ class DirtLayer {
   dispose() {
     this.mesh.remove(this.overlay);
     this.colorTexture.dispose();
+    this.surfaceTexture.dispose();
     this.material.dispose();
     this.state.fill(0);
     this.coverage.fill(0);
+    this.noise.fill(0);
     this.imageData.data.fill(0);
+    this.surfaceData.fill(0);
     this.canvas.width=0;
     this.canvas.height=0;
     this.state=null;
     this.coverage=null;
+    this.noise=null;
     this.imageData=null;
+    this.surfaceData=null;
     this.context=null;
     this.canvas=null;
   }
 }
+
 
 function createDirtLayers(root,itemIndex) {
   layers=[];
