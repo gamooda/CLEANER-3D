@@ -669,3 +669,61 @@ button:focus-visible{
   .object-caption{bottom:193px}
   .tool-wheel{width:174px;height:174px}
 }
+
+
+body.is-model-loading .topbar,
+body.is-model-loading .object-caption,
+body.is-model-loading #wheelStage,
+body.is-model-loading .floating-instruction,
+body.is-model-loading .soft-toast{
+  opacity:0 !important;
+  pointer-events:none !important;
+  transition:opacity .34s ease,transform .34s ease,filter .34s ease;
+}
+body.is-model-loading .topbar{transform:translateY(-9px);filter:blur(2px)}
+body.is-model-loading .object-caption{transform:translateY(-7px);filter:blur(2px)}
+body.is-model-loading #wheelStage{transform:translateY(20px) scale(.97);filter:blur(2px)}
+body.is-model-loading .floating-instruction{transform:translateX(-50%) translateY(-8px);filter:blur(2px)}
+body.is-model-loading .load-overlay.visible{
+  background:rgba(239,230,215,.22);
+  backdrop-filter:blur(13px) saturate(.8);
+}
+body.is-model-loading .load-box{
+  border-color:rgba(194,165,128,.82);
+  background:linear-gradient(145deg,rgba(255,253,248,.97),rgba(241,228,207,.96));
+  box-shadow:0 24px 66px rgba(54,39,26,.2),inset 0 1px 0 #fff;
+}
+.object-caption{
+  left:24px;
+  right:auto;
+  top:88px;
+  bottom:auto;
+  transform:none;
+  width:min(310px,calc(100vw - 48px));
+  min-width:0;
+  white-space:normal;
+  text-align:left;
+  padding:12px 15px 11px;
+  border-radius:14px;
+  background:linear-gradient(145deg,rgba(255,253,248,.96),rgba(244,235,222,.91));
+  box-shadow:0 9px 26px rgba(62,43,27,.11),inset 0 1px 0 #fff;
+}
+.caption-topline{justify-content:flex-start;flex-wrap:wrap}
+.object-title{line-height:1.25}
+.object-sub{white-space:normal}
+.load-overlay{background:rgba(239,230,215,.26);backdrop-filter:blur(12px) saturate(.82)}
+.load-overlay.visible{opacity:1;pointer-events:auto}
+.canvas-frame{background:radial-gradient(ellipse at 50% 43%,rgba(255,253,247,.06),rgba(90,72,51,.055) 100%)}
+.tool-wheel,.wheel-hub{will-change:transform,opacity}
+@media(max-width:760px){
+  .object-caption{
+    left:12px;
+    top:83px;
+    width:min(240px,calc(100vw - 24px));
+    padding:8px 11px;
+    text-align:left;
+  }
+  .caption-topline{justify-content:flex-start}
+  .object-title{font-size:13px}
+  .object-sub{font-size:9px}
+}
