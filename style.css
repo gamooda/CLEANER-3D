@@ -1029,8 +1029,8 @@ body.is-model-loading .empty-state{
 .soft-toast.is-info .toast-icon{background:rgba(79,151,190,.16);color:#397fa4}
 .soft-toast.is-warning{border-color:#c28e62;background:linear-gradient(145deg,#fffaf3,#f4e0cf);color:#704229;box-shadow:0 13px 32px rgba(99,62,32,.22),0 0 20px rgba(196,130,70,.2),inset 0 1px 0 #fff;animation:toastWarning .42s ease}
 .soft-toast.is-warning .toast-icon{background:rgba(197,126,64,.18);color:#a65e31}
-.soft-toast.is-success,.soft-toast.is-complete{border-color:#91ae82;background:linear-gradient(145deg,#fffdf1,#e4f0db);color:#3d6448;box-shadow:0 14px 36px rgba(65,98,56,.22),0 0 22px rgba(174,164,87,.24),inset 0 1px 0 #fff}
-.soft-toast.is-success .toast-icon,.soft-toast.is-complete .toast-icon{background:rgba(159,176,97,.2);color:#6c8d4f}
+.soft-toast.is-success,.soft-toast.is-complete,.soft-toast.is-part{border-color:#91ae82;background:linear-gradient(145deg,#fffdf1,#e4f0db);color:#3d6448;box-shadow:0 14px 36px rgba(65,98,56,.22),0 0 22px rgba(174,164,87,.24),inset 0 1px 0 #fff}
+.soft-toast.is-success .toast-icon,.soft-toast.is-complete .toast-icon,.soft-toast.is-part .toast-icon{background:rgba(159,176,97,.2);color:#6c8d4f}
 @keyframes toastWarning{0%,100%{transform:translateX(-50%) translateY(0)}25%{transform:translateX(calc(-50% - 3px)) translateY(0)}75%{transform:translateX(calc(-50% + 3px)) translateY(0)}}
 @media(max-width:760px){
   .wheel-container{bottom:10px;height:132px;width:230px}
