@@ -5,6 +5,7 @@
   "maxTriangles": 25000,
   "textureResolution": "1k",
   "requiresDiffuseTexture": true,
+  "startupSource": "Poly Haven CDN 1K glTF and diffuse maps",
   "models": [
     {
       "id": "vintage-pocket-watch",
@@ -104,66 +105,6 @@
       "category": "Tools & Equipment/Workshop Equipment/Vices & Clamps",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/bench_vice_01.png?width=256&height=256&format=webp&v=2359feca",
       "diffuseTexture": "textures/bench_vice_01_diff_1k.jpg",
-      "textureResolution": "1k"
-    },
-    {
-      "id": "CoffeeTable-01",
-      "apiId": "CoffeeTable_01",
-      "title": "Coffee Table 01",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/CoffeeTable_01",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/CoffeeTable_01/CoffeeTable_01_1k.gltf",
-      "include": {
-        "textures/CoffeeTable_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CoffeeTable_01/CoffeeTable_01_nor_gl_1k.jpg",
-        "textures/CoffeeTable_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CoffeeTable_01/CoffeeTable_01_diff_1k.jpg",
-        "textures/CoffeeTable_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CoffeeTable_01/CoffeeTable_01_arm_1k.jpg",
-        "CoffeeTable_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/CoffeeTable_01/CoffeeTable_01.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 10404,
-      "category": "Furniture/Tables/Coffee Tables",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/CoffeeTable_01.png?width=256&height=256&format=webp&v=efa15725",
-      "diffuseTexture": "textures/CoffeeTable_01_diff_1k.jpg",
-      "textureResolution": "1k"
-    },
-    {
-      "id": "Barrel-02",
-      "apiId": "Barrel_02",
-      "title": "Barrel 02",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/Barrel_02",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_02/Barrel_02_1k.gltf",
-      "include": {
-        "textures/Barrel_02_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_arm_1k.jpg",
-        "Barrel_02.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/Barrel_02/Barrel_02.bin",
-        "textures/Barrel_02_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_diff_1k.jpg",
-        "textures/Barrel_02_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_nor_gl_1k.jpg"
-      },
-      "fileFormat": "gltf",
-      "triangles": 2688,
-      "category": "Containers & Storage/Barrels & Drums/Plastic Drums",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/Barrel_02.png?width=256&height=256&format=webp&v=d5a1c3f6",
-      "diffuseTexture": "textures/Barrel_02_diff_1k.jpg",
-      "textureResolution": "1k"
-    },
-    {
-      "id": "food-lychee-01",
-      "apiId": "food_lychee_01",
-      "title": "Food Lychee 01",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/food_lychee_01",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_lychee_01/food_lychee_01_1k.gltf",
-      "include": {
-        "food_lychee_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_lychee_01/food_lychee_01.bin",
-        "textures/food_lychee_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_lychee_01/food_lychee_01_nor_gl_1k.jpg",
-        "textures/food_lychee_01_rough_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_lychee_01/food_lychee_01_rough_1k.jpg",
-        "textures/food_lychee_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_lychee_01/food_lychee_01_diff_1k.jpg"
-      },
-      "fileFormat": "gltf",
-      "triangles": 6783,
-      "category": "Food & Kitchen/Produce/Fruit",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/food_lychee_01.png?width=256&height=256&format=webp&v=e7164887",
-      "diffuseTexture": "textures/food_lychee_01_diff_1k.jpg",
       "textureResolution": "1k"
     },
     {
@@ -347,6 +288,26 @@
       "textureResolution": "1k"
     },
     {
+      "id": "Barrel-02",
+      "apiId": "Barrel_02",
+      "title": "Barrel 02",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/Barrel_02",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/Barrel_02/Barrel_02_1k.gltf",
+      "include": {
+        "textures/Barrel_02_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_arm_1k.jpg",
+        "Barrel_02.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/Barrel_02/Barrel_02.bin",
+        "textures/Barrel_02_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_diff_1k.jpg",
+        "textures/Barrel_02_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/Barrel_02/Barrel_02_nor_gl_1k.jpg"
+      },
+      "fileFormat": "gltf",
+      "triangles": 2688,
+      "category": "Containers & Storage/Barrels & Drums/Plastic Drums",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/Barrel_02.png?width=256&height=256&format=webp&v=d5a1c3f6",
+      "diffuseTexture": "textures/Barrel_02_diff_1k.jpg",
+      "textureResolution": "1k"
+    },
+    {
       "id": "industrial-pastic-container",
       "apiId": "industrial_pastic_container",
       "title": "Industrial Plastic Container",
@@ -364,26 +325,6 @@
       "category": "Containers & Storage/Boxes & Crates/Bins",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/industrial_pastic_container.png?width=256&height=256&format=webp&v=c1aa7f7b",
       "diffuseTexture": "textures/industrial_pastic_container_diff_1k.jpg",
-      "textureResolution": "1k"
-    },
-    {
-      "id": "plastic-container",
-      "apiId": "plastic_container",
-      "title": "Plastic Container",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/plastic_container",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_container/plastic_container_1k.gltf",
-      "include": {
-        "textures/plastic_container_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_container/plastic_container_nor_gl_1k.jpg",
-        "textures/plastic_container_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_container/plastic_container_diff_1k.jpg",
-        "textures/plastic_container_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_container/plastic_container_arm_1k.jpg",
-        "plastic_container.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/plastic_container/plastic_container.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 4070,
-      "category": "Containers & Storage/Boxes & Crates/Bins",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_container.png?width=256&height=256&format=webp&v=66283f25",
-      "diffuseTexture": "textures/plastic_container_diff_1k.jpg",
       "textureResolution": "1k"
     },
     {
@@ -704,6 +645,26 @@
       "category": "Decor & Art/Sculptures & Figurines/Animal Figures",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/carved_wooden_elephant.png?width=256&height=256&format=webp&v=d834d064",
       "diffuseTexture": "textures/carved_wooden_elephant_diff_1k.jpg",
+      "textureResolution": "1k"
+    },
+    {
+      "id": "concrete-cat-statue",
+      "apiId": "concrete_cat_statue",
+      "title": "Concrete Cat Statue",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/concrete_cat_statue",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/concrete_cat_statue/concrete_cat_statue_1k.gltf",
+      "include": {
+        "concrete_cat_statue.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/concrete_cat_statue/concrete_cat_statue.bin",
+        "textures/concrete_cat_statue_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_cat_statue/concrete_cat_statue_arm_1k.jpg",
+        "textures/concrete_cat_statue_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_cat_statue/concrete_cat_statue_nor_gl_1k.jpg",
+        "textures/concrete_cat_statue_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_cat_statue/concrete_cat_statue_diff_1k.jpg"
+      },
+      "fileFormat": "gltf",
+      "triangles": 11950,
+      "category": "Decor & Art/Sculptures & Figurines/Animal Figures",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/concrete_cat_statue.png?width=256&height=256&format=webp&v=234d3056",
+      "diffuseTexture": "textures/concrete_cat_statue_diff_1k.jpg",
       "textureResolution": "1k"
     },
     {
@@ -1299,6 +1260,26 @@
       "textureResolution": "1k"
     },
     {
+      "id": "food-lychee-01",
+      "apiId": "food_lychee_01",
+      "title": "Food Lychee 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/food_lychee_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_lychee_01/food_lychee_01_1k.gltf",
+      "include": {
+        "food_lychee_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_lychee_01/food_lychee_01.bin",
+        "textures/food_lychee_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_lychee_01/food_lychee_01_nor_gl_1k.jpg",
+        "textures/food_lychee_01_rough_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_lychee_01/food_lychee_01_rough_1k.jpg",
+        "textures/food_lychee_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_lychee_01/food_lychee_01_diff_1k.jpg"
+      },
+      "fileFormat": "gltf",
+      "triangles": 6783,
+      "category": "Food & Kitchen/Produce/Fruit",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/food_lychee_01.png?width=256&height=256&format=webp&v=e7164887",
+      "diffuseTexture": "textures/food_lychee_01_diff_1k.jpg",
+      "textureResolution": "1k"
+    },
+    {
       "id": "food-pomegranate-01",
       "apiId": "food_pomegranate_01",
       "title": "Food Pomegranate 01",
@@ -1565,6 +1546,26 @@
       "textureResolution": "1k"
     },
     {
+      "id": "CoffeeTable-01",
+      "apiId": "CoffeeTable_01",
+      "title": "Coffee Table 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/CoffeeTable_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/CoffeeTable_01/CoffeeTable_01_1k.gltf",
+      "include": {
+        "textures/CoffeeTable_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CoffeeTable_01/CoffeeTable_01_nor_gl_1k.jpg",
+        "textures/CoffeeTable_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CoffeeTable_01/CoffeeTable_01_diff_1k.jpg",
+        "textures/CoffeeTable_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CoffeeTable_01/CoffeeTable_01_arm_1k.jpg",
+        "CoffeeTable_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/CoffeeTable_01/CoffeeTable_01.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 10404,
+      "category": "Furniture/Tables/Coffee Tables",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/CoffeeTable_01.png?width=256&height=256&format=webp&v=efa15725",
+      "diffuseTexture": "textures/CoffeeTable_01_diff_1k.jpg",
+      "textureResolution": "1k"
+    },
+    {
       "id": "coffee-table-round-01",
       "apiId": "coffee_table_round_01",
       "title": "Coffee Table Round 01",
@@ -1622,26 +1623,6 @@
       "category": "Furniture/Tables/Dining Tables",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/dining_table.png?width=256&height=256&format=webp&v=1e739968",
       "diffuseTexture": "textures/dining_table_diff_1k.jpg",
-      "textureResolution": "1k"
-    },
-    {
-      "id": "gallinera-table",
-      "apiId": "gallinera_table",
-      "title": "Gallinera Table",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/gallinera_table",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/gallinera_table/gallinera_table_1k.gltf",
-      "include": {
-        "textures/gallinera_table_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gallinera_table/gallinera_table_diff_1k.jpg",
-        "textures/gallinera_table_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gallinera_table/gallinera_table_nor_gl_1k.jpg",
-        "textures/gallinera_table_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gallinera_table/gallinera_table_arm_1k.jpg",
-        "gallinera_table.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/gallinera_table/gallinera_table.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 5528,
-      "category": "Furniture/Tables/Dining Tables",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/gallinera_table.png?width=256&height=256&format=webp&v=d94d888b",
-      "diffuseTexture": "textures/gallinera_table_diff_1k.jpg",
       "textureResolution": "1k"
     },
     {
@@ -1996,6 +1977,30 @@
       "category": "Lighting/Portable/Flashlights & Torches",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_flashlight.png?width=256&height=256&format=webp&v=4e9a8dd7",
       "diffuseTexture": "textures/vintage_flashlight_diff_1k.jpg",
+      "textureResolution": "1k"
+    },
+    {
+      "id": "vintage-oil-lamp",
+      "apiId": "vintage_oil_lamp",
+      "title": "Vintage Oil Lamp",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/vintage_oil_lamp",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_oil_lamp/vintage_oil_lamp_1k.gltf",
+      "include": {
+        "textures/vintage_oil_lamp_glass_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_oil_lamp/vintage_oil_lamp_glass_diff_1k.jpg",
+        "textures/vintage_oil_lamp_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_oil_lamp/vintage_oil_lamp_nor_gl_1k.jpg",
+        "textures/vintage_oil_lamp_flame_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_oil_lamp/vintage_oil_lamp_flame_diff_1k.jpg",
+        "textures/vintage_oil_lamp_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_oil_lamp/vintage_oil_lamp_diff_1k.jpg",
+        "vintage_oil_lamp.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/vintage_oil_lamp/vintage_oil_lamp.bin",
+        "textures/vintage_oil_lamp_glass_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_oil_lamp/vintage_oil_lamp_glass_nor_gl_1k.jpg",
+        "textures/vintage_oil_lamp_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_oil_lamp/vintage_oil_lamp_arm_1k.jpg",
+        "textures/vintage_oil_lamp_glass_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_oil_lamp/vintage_oil_lamp_glass_arm_1k.jpg"
+      },
+      "fileFormat": "gltf",
+      "triangles": 7208,
+      "category": "Lighting/Portable/Oil Lamps",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_oil_lamp.png?width=256&height=256&format=webp&v=8bc88754",
+      "diffuseTexture": "textures/vintage_oil_lamp_glass_diff_1k.jpg",
       "textureResolution": "1k"
     },
     {
