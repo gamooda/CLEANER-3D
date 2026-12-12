@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
 
 const $ = id => document.getElementById(id);
 const canvas = $("cleanCanvas");
@@ -15,7 +16,9 @@ const iconBrushSVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none
 const MAX_TRIANGLES = 25000;
 const MAX_BASE_POLYGONS = 12000;
 const MAX_TEXTURE_SIZE = 1024;
-const MODEL_LOAD_TIMEOUT_MS = 5000;
+const DIRT_TEXTURE_SIZE = 512;
+const TEXTURE_UPLOAD_INTERVAL = 1000/30;
+const MODEL_LOAD_TIMEOUT_MS = 12000;
 const POLYHAVEN_API_ROOT = "https://api.polyhaven.com";
 const COMPLETED_STORAGE_KEY = "cleaner3d.completed.v2";
 const fallbackItems = [];
@@ -35,6 +38,8 @@ let middlePointer = null;
 let lastPointerClient = null;
 let cameraFocusMotion = null;
 let toolFeedbackTimer = 0;
+let pendingRaycast = null;
+let raycastScheduled = false;
 let lastReportedPercent = 0;
 let toastTimer = 0;
 let ratioTimer = 0;
@@ -84,11 +89,76 @@ scene.add(frontSoftbox);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 const roomEnvironment = new RoomEnvironment(renderer);
-const environmentTexture = pmrem.fromScene(roomEnvironment,.04).texture;
+let environmentTexture = pmrem.fromScene(roomEnvironment,.04).texture;
+let environmentSourceTexture = null;
 scene.environment = environmentTexture;
 scene.environmentIntensity = 1.18;
+scene.background = new THREE.Color(0xeee4d5);
+scene.backgroundBlurriness = .35;
+scene.backgroundIntensity = .68;
 roomEnvironment.dispose();
 pmrem.dispose();
+
+async function loadWorkshopEnvironment() {
+  let expired=false;
+  let timeoutId=0;
+  let sourceTexture=null;
+  const timeout=new Promise((resolve,reject)=>{
+    timeoutId=window.setTimeout(()=>{
+      expired=true;
+      reject(new Error("Artist Workshop HDRI timeout"));
+    },10000);
+  });
+  const loading=(async()=>{
+    const response=await fetch(POLYHAVEN_API_ROOT+"/files/artist_workshop",{cache:"force-cache"});
+    if (!response.ok) throw new Error("Poly Haven HDRI API HTTP "+response.status);
+    const payload=await response.json();
+    const files=payload.data||payload;
+    const url=files.hdri?.["1k"]?.hdr?.url;
+    if (!url) throw new Error("Artist Workshop 1K HDRI is missing from the official API");
+    sourceTexture=await new RGBELoader().setDataType(THREE.HalfFloatType).loadAsync(url);
+    if (expired) {
+      sourceTexture.dispose();
+      return false;
+    }
+    sourceTexture.mapping=THREE.EquirectangularReflectionMapping;
+    const generator=new THREE.PMREMGenerator(renderer);
+    generator.compileEquirectangularShader();
+    const generated=generator.fromEquirectangular(sourceTexture).texture;
+    generator.dispose();
+    const previousEnvironment=environmentTexture;
+    const previousBackground=environmentSourceTexture;
+    environmentTexture=generated;
+    environmentSourceTexture=sourceTexture;
+    scene.environment=generated;
+    scene.environmentIntensity=1.18;
+    scene.background=sourceTexture;
+    scene.backgroundBlurriness=.35;
+    scene.backgroundIntensity=.68;
+    if (previousEnvironment&&previousEnvironment!==generated) previousEnvironment.dispose();
+    if (previousBackground&&previousBackground!==sourceTexture) previousBackground.dispose();
+    canvas.dataset.environmentLoaded="true";
+    console.warn("[CLEANER-3D] Artist Workshop HDRI ready: 1K, PMREM reflections, background blur 0.35");
+    return true;
+  })();
+  try {
+    return await Promise.race([loading,timeout]);
+  } catch (error) {
+    console.warn("[CLEANER-3D] Artist Workshop HDRI unavailable; using soft studio fallback: "+error.message);
+    scene.environment=environmentTexture;
+    scene.background=new THREE.Color(0xeee4d5);
+    scene.backgroundBlurriness=.35;
+    scene.backgroundIntensity=.68;
+    canvas.dataset.environmentLoaded="fallback";
+    if (sourceTexture&&expired) sourceTexture.dispose();
+    return false;
+  } finally {
+    window.clearTimeout(timeoutId);
+    loading.catch(()=>{});
+  }
+}
+
+loadWorkshopEnvironment();
 
 modelPivot = new THREE.Group();
 scene.add(modelPivot);
@@ -143,13 +213,17 @@ class DirtLayer {
   constructor(mesh,seed,label="model mesh") {
     this.mesh=mesh;
     this.label=label;
-    this.size=1024;
+    this.size=DIRT_TEXTURE_SIZE;
     this.noiseSize=256;
     this.state=new Uint8Array(this.size*this.size);
     this.coverage=new Uint8Array(this.size*this.size);
     this.seed=seed>>>0;
     this.dryRoughness=1;
-    this.wetRoughness=.15;
+    this.wetRoughness=.1;
+    this.remaining=0;
+    this.wetCount=0;
+    this.lastTextureUpload=0;
+    this.dirtyRect=null;
     this.noise=this.createNoiseField();
     this.total=0;
     this.highlighted=false;
@@ -157,7 +231,7 @@ class DirtLayer {
     this.canvas.width=this.size;
     this.canvas.height=this.size;
     this.context=this.canvas.getContext("2d",{alpha:true});
-    if (!this.context) throw new Error("Не удалось создать текстуру грязи 1024x1024");
+    if (!this.context) throw new Error("Не удалось создать текстуру грязи 512x512");
     this.imageData=this.context.createImageData(this.size,this.size);
     this.surfaceData=new Uint8Array(this.size*this.size*4);
     this.surfaceTexture=new THREE.DataTexture(this.surfaceData,this.size,this.size,THREE.RGBAFormat,THREE.UnsignedByteType);
@@ -174,13 +248,16 @@ class DirtLayer {
     this.colorTexture.magFilter=THREE.LinearFilter;
     this.colorTexture.generateMipmaps=true;
     this.colorTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-    this.material=new THREE.MeshStandardMaterial({
+    this.material=new THREE.MeshPhysicalMaterial({
       map:this.colorTexture,
       roughnessMap:this.surfaceTexture,
       bumpMap:this.surfaceTexture,
       roughness:.96,
-      metalness:.015,
-      bumpScale:.105,
+      metalness:.01,
+      bumpScale:.12,
+      clearcoat:.9,
+      clearcoatRoughness:.09,
+      envMapIntensity:1.35,
       transparent:true,
       alphaTest:.025,
       side:THREE.DoubleSide,
@@ -195,15 +272,15 @@ class DirtLayer {
     this.overlay.raycast=()=>{};
     mesh.add(this.overlay);
     const uvTriangles=this.mesh.geometry.index ? this.mesh.geometry.index.count/3 : this.mesh.geometry.attributes.position.count/3;
-    console.warn("[CLEANER-3D] "+this.label+" dirt shader start; procedural PBR noise enabled; resolution=1024x1024");
+    console.warn("[CLEANER-3D] "+this.label+" procedural dirt PBR start; resolution=512x512; roughness dry=1.0 wet=0.10");
     const started=performance.now();
     this.buildCoverage();
     this.coverageTime=performance.now()-started;
     const drawStarted=performance.now();
-    this.draw();
+    this.draw(true);
     this.drawTime=performance.now()-drawStarted;
     console.warn("[CLEANER-3D] "+this.label+" procedural dirt texture "+this.drawTime.toFixed(1)+" ms; UV mask "+this.coverageTime.toFixed(1)+" ms; triangles="+Math.round(uvTriangles));
-    if (this.coverageTime+this.drawTime>200) console.warn("[CLEANER-3D] WARNING: "+this.label+" dirt material preparation exceeded 200 ms");
+    if (this.coverageTime+this.drawTime>200) console.warn("[CLEANER-3D] WARNING: "+this.label+" dirt preparation exceeded 200 ms");
   }
 
   hashNoise(x,y,salt) {
@@ -217,12 +294,12 @@ class DirtLayer {
     const x0=Math.floor(gx),y0=Math.floor(gy);
     const tx=gx-x0,ty=gy-y0;
     const sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty);
-    const a=this.hashNoise(x0,y0,salt);
-    const b=this.hashNoise(x0+1,y0,salt);
-    const c=this.hashNoise(x0,y0+1,salt);
-    const d=this.hashNoise(x0+1,y0+1,salt);
-    const top=a+(b-a)*sx;
-    const bottom=c+(d-c)*sx;
+    const aa=this.hashNoise(x0,y0,salt);
+    const ab=this.hashNoise(x0+1,y0,salt);
+    const ba=this.hashNoise(x0,y0+1,salt);
+    const bb=this.hashNoise(x0+1,y0+1,salt);
+    const top=aa+(ab-aa)*sx;
+    const bottom=ba+(bb-ba)*sx;
     return top+(bottom-top)*sy;
   }
 
@@ -289,6 +366,17 @@ class DirtLayer {
     }
     for (let i=0;i<this.coverage.length;i++) if (this.coverage[i]) { this.state[i]=1; this.total++; }
     if (!this.total) { this.coverage.fill(1); this.state.fill(1); this.total=this.state.length; }
+    this.remaining=this.total;
+    this.wetCount=0;
+    this.cleanedPixels=0;
+  }
+
+  hasDryEdge(x,y) {
+    const size=this.size;
+    return (x>0&&this.state[y*size+x-1]===1)||
+      (x<size-1&&this.state[y*size+x+1]===1)||
+      (y>0&&this.state[(y-1)*size+x]===1)||
+      (y<size-1&&this.state[(y+1)*size+x]===1);
   }
 
   writePixel(index,state) {
@@ -308,12 +396,22 @@ class DirtLayer {
     }
     const noise=this.sampleSurfaceNoise(index);
     const variation=(noise-128)/128;
+    const x=index%this.size;
+    const y=Math.floor(index/this.size);
+    const foam=state===2&&this.hasDryEdge(x,y);
     let red,green,blue,alpha;
     if (state===2) {
-      red=27+variation*12;
-      green=24+variation*10;
-      blue=21+variation*8;
-      alpha=214+noise*.07;
+      if (foam) {
+        red=188+variation*18;
+        green=174+variation*16;
+        blue=153+variation*13;
+        alpha=246;
+      } else {
+        red=118+variation*20;
+        green=101+variation*17;
+        blue=84+variation*14;
+        alpha=237;
+      }
     } else {
       const earthy=Math.max(0,Math.min(1,(noise-35)/210));
       red=47+earthy*115+variation*13;
@@ -331,26 +429,48 @@ class DirtLayer {
       green=green*.42+174*.58;
       blue=blue*.42+49*.58;
     }
-    const grain=(this.hashNoise(index%this.size,Math.floor(index/this.size),this.seed+211)-.5)*13;
+    const grain=(this.hashNoise(x,y,this.seed+211)-.5)*13;
     data[offset]=Math.max(0,Math.min(255,Math.round(red+grain)));
     data[offset+1]=Math.max(0,Math.min(255,Math.round(green+grain*.82)));
     data[offset+2]=Math.max(0,Math.min(255,Math.round(blue+grain*.64)));
     data[offset+3]=Math.max(0,Math.min(255,Math.round(alpha)));
-    const bump=state===2?Math.round(68+noise*.22):Math.round(112+noise*.48);
-    const roughness=Math.round((state===2?this.wetRoughness:this.dryRoughness)*255);
+    const bump=foam?180:(state===2?Math.round(78+noise*.18):Math.round(112+noise*.48));
+    const roughness=foam?.32:(state===2?this.wetRoughness:this.dryRoughness);
     surface[offset]=bump;
-    surface[offset+1]=roughness;
+    surface[offset+1]=Math.round(roughness*255);
     surface[offset+2]=bump;
     surface[offset+3]=255;
   }
 
-  draw() {
-    this.imageData.data.fill(0);
-    this.surfaceData.fill(255);
-    for (let i=0;i<this.state.length;i++) if (this.state[i]) this.writePixel(i,this.state[i]);
-    this.context.putImageData(this.imageData,0,0);
+  markDirty(minX,minY,maxX,maxY) {
+    if (!this.dirtyRect) this.dirtyRect={minX,minY,maxX,maxY};
+    else {
+      this.dirtyRect.minX=Math.min(this.dirtyRect.minX,minX);
+      this.dirtyRect.minY=Math.min(this.dirtyRect.minY,minY);
+      this.dirtyRect.maxX=Math.max(this.dirtyRect.maxX,maxX);
+      this.dirtyRect.maxY=Math.max(this.dirtyRect.maxY,maxY);
+    }
+  }
+
+  flushTexture(now=performance.now(),force=false) {
+    if (!this.dirtyRect) return false;
+    if (!force&&now-this.lastTextureUpload<TEXTURE_UPLOAD_INTERVAL) return false;
+    const rect=this.dirtyRect;
+    const width=rect.maxX-rect.minX+1;
+    const height=rect.maxY-rect.minY+1;
+    this.context.putImageData(this.imageData,0,0,rect.minX,rect.minY,width,height);
     this.colorTexture.needsUpdate=true;
     this.surfaceTexture.needsUpdate=true;
+    this.lastTextureUpload=now;
+    this.dirtyRect=null;
+    canvas.dataset.maskUploadCount=String(Number(canvas.dataset.maskUploadCount||0)+1);
+    return true;
+  }
+
+  draw(force=false) {
+    for (let i=0;i<this.state.length;i++) this.writePixel(i,this.state[i]);
+    this.markDirty(0,0,this.size-1,this.size-1);
+    if (force) this.flushTexture(performance.now(),true);
   }
 
   apply(uv,tool,radius) {
@@ -358,32 +478,46 @@ class DirtLayer {
     const minX=Math.max(0,Math.floor(cx-radius)),maxX=Math.min(this.size-1,Math.ceil(cx+radius));
     const minY=Math.max(0,Math.floor(cy-radius)),maxY=Math.min(this.size-1,Math.ceil(cy+radius));
     const radiusSq=radius*radius;
-    let changed=false,dry=false;
+    let changed=false,dry=false,wetAdded=0,cleaned=0;
     for (let y=minY;y<=maxY;y++) for (let x=minX;x<=maxX;x++) {
       const dx=x+.5-cx,dy=y+.5-cy;
       if (dx*dx+dy*dy>radiusSq) continue;
       const index=y*this.size+x;
       if (!this.coverage[index]) continue;
       const value=this.state[index];
-      if (tool==="water"&&value===1) { this.state[index]=2; this.writePixel(index,2); changed=true; }
-      else if (tool==="brush"&&value===2) { this.state[index]=0; this.writePixel(index,0); changed=true; }
-      else if (tool==="brush"&&value===1) dry=true;
+      if (tool==="water"&&value===1) {
+        this.state[index]=2;
+        this.writePixel(index,2);
+        wetAdded++;
+        changed=true;
+      } else if (tool==="brush"&&value===2) {
+        this.state[index]=0;
+        this.writePixel(index,0);
+        this.remaining--;
+        this.wetCount--;
+        cleaned++;
+        changed=true;
+      } else if (tool==="brush"&&value===1) dry=true;
+      if (changed&&this.state[index]===2) {
+        if (x>0&&this.state[index-1]===2) this.writePixel(index-1,2);
+        if (x<this.size-1&&this.state[index+1]===2) this.writePixel(index+1,2);
+        if (y>0&&this.state[index-this.size]===2) this.writePixel(index-this.size,2);
+        if (y<this.size-1&&this.state[index+this.size]===2) this.writePixel(index+this.size,2);
+      }
     }
     if (changed) {
-      this.context.putImageData(this.imageData,0,0,minX,minY,maxX-minX+1,maxY-minY+1);
-      this.colorTexture.needsUpdate=true;
-      this.surfaceTexture.needsUpdate=true;
+      this.wetCount+=wetAdded;
+      this.markDirty(minX,minY,maxX,maxY);
+      if (cleaned) this.cleanedPixels+=cleaned;
     }
-    return {changed,dry};
+    return {changed,dry,wetAdded,cleaned};
   }
 
   counts() {
-    let remaining=0,wet=0;
-    for (let i=0;i<this.state.length;i++) if (this.state[i]) { remaining++; if (this.state[i]===2) wet++; }
-    return {total:this.total,remaining,wet};
+    return {total:this.total,remaining:this.remaining,wet:this.wetCount};
   }
 
-  setHighlight(value) { this.highlighted=value; this.draw(); }
+  setHighlight(value) { this.highlighted=value; this.draw(false); }
   setPulse(opacity) { this.material.opacity=opacity; }
 
   dispose() {
@@ -403,11 +537,11 @@ class DirtLayer {
     this.noise=null;
     this.imageData=null;
     this.surfaceData=null;
+    this.dirtyRect=null;
     this.context=null;
     this.canvas=null;
   }
 }
-
 
 function createDirtLayers(root,itemIndex) {
   layers=[];
@@ -561,6 +695,7 @@ function fitModel(root,item) {
 function showLoading(visible,message="Загрузка модели…",progress=null) {
   $("loadLabel").textContent = message;
   $("loadOverlay").classList.toggle("visible",visible);
+  document.body.classList.toggle("is-model-loading",visible);
   const fill = $("loadProgressFill");
   const percent = $("loadPercent");
   if (fill) fill.style.width = progress === null ? "28%" : Math.max(0,Math.min(100,progress)) + "%";
@@ -668,59 +803,10 @@ function inspectDiffuseTextures(root,item) {
   return {count:maps.size,maxWidth,maxHeight};
 }
 
-async function parseDirectGlb(item,signal,onProgress,source=item.asset,timeoutMs=1200) {
-  if (!source) throw new Error("У модели отсутствует оригинальный 1K-файл");
-  const url=source.startsWith("http://")||source.startsWith("https://")?source:new URL(source,import.meta.url).href;
-  const controller=new AbortController();
-  const abortFromParent=()=>controller.abort();
-  if (signal.aborted) controller.abort();
-  else signal.addEventListener("abort",abortFromParent,{once:true});
-  let timeoutId=0;
-  let parsedRoot=null;
-  const timeout=new Promise((resolve,reject)=>{
-    timeoutId=window.setTimeout(()=>{
-      controller.abort();
-      reject(new Error("Локальный GLB не ответил за "+timeoutMs+" мс"));
-    },timeoutMs);
-  });
-  const loading=(async()=>{
-    const response=await fetchModelResource(url,controller.signal,"Локальный текстурированный GLB");
-    const gltf=await loader.parseAsync(await response.arrayBuffer(),"");
-    if (controller.signal.aborted) {
-      disposeModelResources(gltf.scene);
-      throw new Error("Загрузка локальной модели отменена");
-    }
-    parsedRoot=gltf.scene;
-    onProgress(88);
-    inspectDiffuseTextures(parsedRoot,item);
-    return parsedRoot;
-  })();
-  try {
-    return await Promise.race([loading,timeout]);
-  } catch (error) {
-    if (parsedRoot) disposeModelResources(parsedRoot);
-    throw error;
-  } finally {
-    window.clearTimeout(timeoutId);
-    controller.abort();
-    signal.removeEventListener("abort",abortFromParent);
-  }
-}
-
 async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
   const apiId=getPolyHavenId(item);
-  if (item.localTexturedAsset) {
-    try {
-      console.warn("[CLEANER-3D] "+apiId+": verifying local original-texture GLB cache");
-      const localRoot=await parseDirectGlb(item,signal,onProgress,item.localTexturedAsset,1200);
-      console.warn("[CLEANER-3D] "+apiId+": local original PBR GLB loaded");
-      return localRoot;
-    } catch (error) {
-      if (signal.aborted) throw error;
-      console.warn("[CLEANER-3D] "+apiId+": local GLB unavailable; switching directly to current Poly Haven API: "+error.message);
-    }
-  }
-  if (!apiId) return parseDirectGlb(item,signal,onProgress);
+  if (!apiId) throw new Error("У модели отсутствует корректный ID Poly Haven");
+  console.warn("[CLEANER-3D] "+apiId+": loading original model from the official Poly Haven API");
   onProgress(5);
   onProgress(8);
   const apiResponse=await fetchModelResource(POLYHAVEN_API_ROOT+"/files/"+encodeURIComponent(apiId),signal,"Poly Haven API");
@@ -762,12 +848,16 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
   for (let index=0;index<images.length;index++) {
     const image=images[index];
     if (!image?.uri||/^(data:|blob:)/i.test(image.uri)) continue;
+    if (!diffuseImages.has(index)) {
+      removeTextureReferencesForImage(document,index);
+      continue;
+    }
     const path=normalizeAssetPath(image.uri);
     let found=entries.find(([key])=>normalizeAssetPath(key)===path);
     if (!found) found=entries.find(([key])=>path.endsWith("/"+normalizeAssetPath(key))||normalizeAssetPath(key).endsWith("/"+path));
     const url=found?(typeof found[1]==="string"?found[1]:found[1]?.url):"";
-    if (!url&&!/^https?:\/\//i.test(image.uri)) throw new Error("Не найдена PBR-текстура "+image.uri+" для "+apiId);
-    tasks.push({kind:"image",target:image,uri:image.uri,url:url||image.uri,index,required:diffuseImages.has(index)});
+    if (!url&&!/^https?:\/\//i.test(image.uri)) throw new Error("Не найдена обязательная diffuse-текстура "+image.uri+" для "+apiId);
+    tasks.push({kind:"image",target:image,uri:image.uri,url:url||image.uri,index,required:true});
   }
   if (![...diffuseImages].some(index=>images[index]?.uri||Number.isInteger(images[index]?.bufferView))) {
     throw new Error("Diffuse/albedo image не найдена в glTF модели "+apiId);
@@ -796,40 +886,9 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
   };
   const requiredTasks=tasks.filter(task=>task.required);
   await Promise.all(requiredTasks.map(loadTask));
-  onProgress(72);
-  const optionalTasks=tasks.filter(task=>!task.required);
-  const optionalPromises=optionalTasks.map(async task=>{
-    try {
-      await loadTask(task);
-      return true;
-    } catch (error) {
-      removeTextureReferencesForImage(document,task.index);
-      console.warn("[CLEANER-3D] "+apiId+": optional PBR map unavailable; diffuse map preserved: "+task.uri+" ("+error.message+")");
-      return false;
-    }
-  });
-  let optionalComplete=true;
-  let optionalTimer=0;
-  if (optionalPromises.length) {
-    const optionalDeadline=new Promise(resolve=>{
-      optionalTimer=window.setTimeout(()=>resolve(false),1800);
-    });
-    optionalComplete=await Promise.race([
-      Promise.all(optionalPromises).then(()=>true),
-      optionalDeadline
-    ]);
-    window.clearTimeout(optionalTimer);
-  }
-  if (!optionalComplete) {
-    const pending=optionalTasks.filter(task=>!task.target.uri || !task.target.uri.startsWith("blob:"));
-    for (const task of pending) {
-      task.controller?.abort();
-      removeTextureReferencesForImage(document,task.index);
-    }
-    await Promise.allSettled(optionalPromises);
-    console.warn("[CLEANER-3D] "+apiId+": remaining non-diffuse PBR maps omitted after 1.8 s; original diffuse map was loaded");
-  }
   onProgress(86);
+  console.warn("[CLEANER-3D] "+apiId+": original diffuse maps and geometry ready; auxiliary PBR maps are excluded from the startup path");
+
   const started=performance.now();
   console.warn("[CLEANER-3D] "+apiId+" 86%: parsing original geometry and diffuse/PBR textures");
   const gltf=await loader.parseAsync(JSON.stringify(document),"");
@@ -852,14 +911,14 @@ async function loadPolyHavenModel(item,onProgress) {
     timeoutId=window.setTimeout(()=>{
       timedOut=true;
       controller.abort();
-      reject(new Error("Модель не ответила за 5 секунд: "+item.title));
+      reject(new Error("Модель не ответила за 12 секунд: "+item.title));
     },MODEL_LOAD_TIMEOUT_MS);
   });
   const loading=parsePolyHavenFiles(item,controller.signal,onProgress,blobUrls);
   try {
     return await Promise.race([loading,timeout]);
   } catch (error) {
-    if (timedOut) throw new Error("Превышен лимит загрузки 5 секунд: "+item.title);
+    if (timedOut) throw new Error("Превышен лимит загрузки 12 секунд: "+item.title);
     throw error;
   } finally {
     window.clearTimeout(timeoutId);
@@ -935,7 +994,7 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
     canvas.dataset.modelLoaded="true";
     showLoading(true,"Готово",100);
     console.warn("[CLEANER-3D] "+currentItem.apiId+" 99%: geometry, scene and UV masks ready; total "+(performance.now()-loadStarted).toFixed(1)+" ms");
-    $("loadOverlay").classList.remove("visible");
+    showLoading(false);
     console.warn("[CLEANER-3D] "+currentItem.apiId+" 100%: loading overlay hidden; total "+(performance.now()-loadStarted).toFixed(1)+" ms");
     return true;
   } catch (error) {
@@ -1360,7 +1419,6 @@ function storeCompletedItem(item) {
     sourceUrl:item.sourceUrl,
     apiId:item.apiId || getPolyHavenId(item),
     asset:item.asset,
-    localTexturedAsset:item.localTexturedAsset || "",
     include:item.include || {},
     triangles:item.triangles,
     category:item.category,
@@ -1507,7 +1565,6 @@ async function loadCatalog() {
       sourceUrl:entry.sourceUrl||"https://polyhaven.com/a/"+entry.apiId,
       apiId:String(entry.apiId),
       asset:String(entry.asset),
-      localTexturedAsset:String(entry.localTexturedAsset || ""),
       include,
       triangles,
       category:String(entry.category||""),
@@ -1539,6 +1596,7 @@ startBtn.addEventListener("click",async() => {
     return;
   }
   if (!available.length) {
+    showLoading(false);
     revealAll();
     showEmptyWorkshop();
     return;
