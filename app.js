@@ -146,6 +146,7 @@ async function loadWorkshopEnvironment() {
     if (previousEnvironment&&previousEnvironment!==generated) previousEnvironment.dispose();
     if (previousBackground&&previousBackground!==sourceTexture) previousBackground.dispose();
     canvas.dataset.environmentLoaded="true";
+    canvas.dataset.environmentBackgroundBlur="0.35";
     console.warn("[CLEANER-3D] Artist Workshop HDRI ready: official 1K HDR, PMREM reflections, background blur 0.35");
     return true;
   })();
@@ -158,6 +159,7 @@ async function loadWorkshopEnvironment() {
     scene.backgroundBlurriness=.35;
     scene.backgroundIntensity=.68;
     canvas.dataset.environmentLoaded="fallback";
+    canvas.dataset.environmentBackgroundBlur="0.35";
     if (sourceTexture&&expired) sourceTexture.dispose();
     return false;
   } finally {
