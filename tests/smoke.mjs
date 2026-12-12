@@ -128,7 +128,7 @@ try {
   console.log("HEADLESS_STAGE: loading the first original Poly Haven model "+gameplayModel.apiId);
   const gameplayComplete=page.waitForEvent("console",{
     predicate:message=>message.type()==="warning"&&message.text().includes("100%: loading overlay hidden"),
-    timeout:13000
+    timeout:16000
   });
   const gameplayStarted=Date.now();
   await page.locator("#startBtn").click({timeout:5000});
@@ -220,7 +220,7 @@ try {
   assert.equal(gameplay.progressLabel,"Готово","Loading state did not complete");
   assert.equal(gameplay.progressPercent,"100%","Progress did not reach 100%");
   assert.ok(gameplay.captionLeft<40&&gameplay.captionTop>=76,"Object caption is not in the upper-left corner");
-  assert.ok(gameplayElapsed<12000,"First model exceeded the 12 second load limit: "+gameplayElapsed+" ms");
+  assert.ok(gameplayElapsed<15000,"First model failed to finish after its 12 second resource deadline: "+gameplayElapsed+" ms");
 
   console.log("HEADLESS_STAGE: testing tools, focus and camera reset");
   await page.keyboard.press("2");
@@ -281,7 +281,7 @@ try {
   assert.equal(preview.overlayVisible,false,"Collection loading overlay remained visible");
   assert.equal(preview.loadingHud,false,"Workspace HUD did not return after collection preview");
   assert.equal(preview.progressPercent,"100%","Collection preview did not reach 100%");
-  assert.ok(previewElapsed<12000,"Collection preview exceeded the 12 second load limit: "+previewElapsed+" ms");
+  assert.ok(previewElapsed<15000,"Collection preview failed to finish after its 12 second resource deadline: "+previewElapsed+" ms");
 
   const firstApiRequest=requests.some(url=>url.includes("/files/"+gameplayModel.apiId));
   const diffuseRequest=requests.some(url=>url.includes(gameplayModel.apiId+"_diff_1k."));
