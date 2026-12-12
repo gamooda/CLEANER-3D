@@ -8,7 +8,7 @@ CATALOG_PATH = ROOT / "catalog.json"
 API_ROOT = "https://api.polyhaven.com"
 USER_AGENT = "CLEANER-3D/3.0 (+https://github.com/gamooda/CLEANER-3D)"
 MAX_TRIANGLES = 8000
-MAX_MODELS = 72
+MAX_MODELS = 120
 ALLOWED_CATEGORIES = (
     "food & kitchen",
     "tools & equipment",
@@ -24,7 +24,9 @@ ALLOWED_CATEGORIES = (
 BLOCKED_TERMS = (
     "tree", "plant", "flower", "grass", "boulder", "rock",
     "weapon", "rifle", "pistol", "firearm", "terrain",
-    "vehicle", "car ", "truck",
+    "vehicle", "car ", "truck", "cigarette", "smoking",
+    "ammo", "ammunition", "military crate", "rifle", "pistol",
+    "firearm", "weapon",
 )
 
 def request_json(url):
