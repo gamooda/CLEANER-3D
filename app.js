@@ -147,10 +147,12 @@ class DirtLayer {
     this.noiseSize=256;
     this.state=new Uint8Array(this.size*this.size);
     this.coverage=new Uint8Array(this.size*this.size);
+    this.seed=seed>>>0;
+    this.dryRoughness=1;
+    this.wetRoughness=.15;
     this.noise=this.createNoiseField();
     this.total=0;
     this.highlighted=false;
-    this.seed=seed>>>0;
     this.canvas=document.createElement("canvas");
     this.canvas.width=this.size;
     this.canvas.height=this.size;
@@ -335,7 +337,7 @@ class DirtLayer {
     data[offset+2]=Math.max(0,Math.min(255,Math.round(blue+grain*.64)));
     data[offset+3]=Math.max(0,Math.min(255,Math.round(alpha)));
     const bump=state===2?Math.round(68+noise*.22):Math.round(112+noise*.48);
-    const roughness=state===2?38:255;
+    const roughness=Math.round((state===2?this.wetRoughness:this.dryRoughness)*255);
     surface[offset]=bump;
     surface[offset+1]=roughness;
     surface[offset+2]=bump;
@@ -343,7 +345,9 @@ class DirtLayer {
   }
 
   draw() {
-    for (let i=0;i<this.state.length;i++) this.writePixel(i,this.state[i]);
+    this.imageData.data.fill(0);
+    this.surfaceData.fill(255);
+    for (let i=0;i<this.state.length;i++) if (this.state[i]) this.writePixel(i,this.state[i]);
     this.context.putImageData(this.imageData,0,0);
     this.colorTexture.needsUpdate=true;
     this.surfaceTexture.needsUpdate=true;
@@ -871,6 +875,9 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
     canvas.dataset.modelRendered="false";
     canvas.dataset.modelTextureLoaded="false";
     canvas.dataset.modelTextureCount="0";
+    canvas.dataset.modelDirtPbr="false";
+    canvas.dataset.modelDirtRoughnessDry="0";
+    canvas.dataset.modelDirtRoughnessWet="0";
     loadedRoot = await loadPolyHavenModel(currentItem,progress => {
       if (token !== loadingToken) return;
       showLoading(true,"Загрузка геометрии модели…",Math.min(90,progress));
