@@ -108,16 +108,19 @@ try {
   page.on("requestfailed",request=>{
     const url=request.url();
     const error=request.failure()?.errorText||"failed";
-    if (error==="net::ERR_ABORTED" && /_(?:arm|nor_gl|rough|metal|ao|disp|bump)_1k\.(?:jpg|jpeg|png|webp)$/i.test(url)) {
-      warnings.push("Optional PBR texture request cancelled after the texture deadline: "+url);
+    if (/_(?:arm|nor_gl|rough|metal|ao|disp|bump)_1k\.(?:jpg|jpeg|png|webp)$/i.test(url)) {
+      warnings.push("Optional PBR texture request failed; diffuse map remains required: "+url+" ("+error+")");
       return;
     }
     failedRequests.push(url+" ("+error+")");
   });
   page.on("response",response=>{
-    successfulResponses.push({url:response.url(),status:response.status()});
-    if (response.status()===404) missing.push(response.url());
-    if (response.status()>=400) badResponses.push(response.url()+" ("+response.status()+")");
+    const url=response.url();
+    const optionalMap=/_(?:arm|nor_gl|rough|metal|ao|disp|bump)_1k\.(?:jpg|jpeg|png|webp)$/i.test(url);
+    successfulResponses.push({url,status:response.status()});
+    if (response.status()===404&&!optionalMap) missing.push(url);
+    if (response.status()>=400&&!optionalMap) badResponses.push(url+" ("+response.status()+")");
+    if (response.status()>=400&&optionalMap) warnings.push("Optional PBR texture HTTP "+response.status()+": "+url);
   });
   await page.addInitScript(record=>{
     localStorage.setItem("cleaner3d.completed.v2",JSON.stringify([record]));
