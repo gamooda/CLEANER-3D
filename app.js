@@ -814,6 +814,8 @@ startBtn.addEventListener("click",async()=>{
   if (!items.length) return;
   startBtn.disabled=true;
   startScreen.classList.add("hidden");
+  $("tableStage").classList.add("visible");
+  $("objectStage").classList.add("visible");
   resizeRenderer();
   await switchObject(0);
   stepIdx=0;
