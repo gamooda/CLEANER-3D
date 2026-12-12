@@ -1,21 +1,30 @@
+import base64
 import json
+import mimetypes
 import re
+import struct
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "catalog.json"
+TEXTURED_CACHE_DIR = ROOT / "assets" / "models" / "textured-cache"
 API_ROOT = "https://api.polyhaven.com"
-USER_AGENT = "CLEANER-3D/3.4 (+https://github.com/gamooda/CLEANER-3D)"
+USER_AGENT = "CLEANER-3D/3.5 (+https://github.com/gamooda/CLEANER-3D)"
 MAX_BASE_POLYGONS = 12000
 MAX_MODELS = 120
+MAX_TEXTURED_GLB_BYTES = 24 * 1024 * 1024
 STARTER_IDS = (
     "vintage_pocket_watch",
     "medical_box",
     "jug_01",
     "metal_jug",
     "bench_vice_01",
+    "CoffeeTable_01",
+    "Barrel_02",
+    "food_lychee_01",
 )
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".ktx2"}
 ALLOWED_CATEGORIES = (
@@ -38,6 +47,18 @@ BLOCKED_TERMS = (
 )
 
 
+def request_bytes(url, timeout=60):
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/octet-stream, model/gltf+json, model/gltf-binary, image/*",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
 def request_json(url):
     request = urllib.request.Request(
         url,
@@ -57,6 +78,43 @@ def verify_download_url(url):
             raise RuntimeError(f"Unexpected HTTP status {response.status}: {url}")
         if not response.read(1):
             raise RuntimeError(f"Empty file: {url}")
+
+
+def normalize_asset_path(value):
+    path = urllib.parse.unquote(str(value or "")).replace("\\", "/")
+    parts = []
+    for part in path.split("/"):
+        if not part or part == ".":
+            continue
+        if part == "..":
+            if parts:
+                parts.pop()
+        else:
+            parts.append(part)
+    return "/".join(parts)
+
+
+def resolve_include_url(uri, include):
+    normalized = normalize_asset_path(uri)
+    for path, value in include.items():
+        if normalize_asset_path(path) == normalized:
+            return value.get("url", "") if isinstance(value, dict) else str(value)
+    for path, value in include.items():
+        candidate = normalize_asset_path(path)
+        if normalized.endswith("/" + candidate) or candidate.endswith("/" + normalized):
+            return value.get("url", "") if isinstance(value, dict) else str(value)
+    if str(uri).startswith(("http://", "https://")):
+        return str(uri)
+    raise RuntimeError(f"Poly Haven include URL missing for dependency: {uri}")
+
+
+def load_resource(uri, include):
+    if str(uri).startswith("data:"):
+        header, payload = str(uri).split(",", 1)
+        if ";base64" in header:
+            return base64.b64decode(payload)
+        return urllib.parse.unquote_to_bytes(payload)
+    return request_bytes(resolve_include_url(uri, include))
 
 
 def is_diffuse_path(path):
@@ -106,6 +164,71 @@ def select_diverse(candidates, limit):
     return selected
 
 
+def build_textured_glb(model):
+    payload = request_bytes(model["asset"])
+    document = json.loads(payload.decode("utf-8"))
+    include = model["include"]
+    source_buffers = document.get("buffers") or []
+    merged = bytearray()
+    offsets = []
+    for buffer in source_buffers:
+        uri = buffer.get("uri")
+        if not uri:
+            raise RuntimeError("Original glTF has a buffer without an external URI")
+        while len(merged) % 4:
+            merged.append(0)
+        offsets.append(len(merged))
+        merged.extend(load_resource(uri, include))
+    for view in document.get("bufferViews", []):
+        source_index = int(view.get("buffer", 0))
+        if source_index >= len(offsets):
+            raise RuntimeError("glTF bufferView points to a missing geometry buffer")
+        view["byteOffset"] = int(view.get("byteOffset", 0)) + offsets[source_index]
+        view["buffer"] = 0
+    images = document.get("images") or []
+    buffer_views = document.setdefault("bufferViews", [])
+    for image in images:
+        if "bufferView" in image:
+            continue
+        uri = image.get("uri")
+        if not uri:
+            raise RuntimeError("Original PBR image has neither URI nor bufferView")
+        image_data = load_resource(uri, include)
+        while len(merged) % 4:
+            merged.append(0)
+        image_offset = len(merged)
+        merged.extend(image_data)
+        image["bufferView"] = len(buffer_views)
+        image["mimeType"] = image.get("mimeType") or mimetypes.guess_type(
+            urllib.parse.urlparse(str(uri)).path
+        )[0] or "image/jpeg"
+        image.pop("uri", None)
+        buffer_views.append({
+            "buffer": 0,
+            "byteOffset": image_offset,
+            "byteLength": len(image_data),
+        })
+    if merged:
+        document["buffers"] = [{"byteLength": len(merged)}]
+    else:
+        document.pop("buffers", None)
+    json_chunk = json.dumps(document, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    json_chunk += b" " * ((4 - len(json_chunk) % 4) % 4)
+    binary_chunk = bytes(merged)
+    binary_chunk += b"\\x00" * ((4 - len(binary_chunk) % 4) % 4)
+    chunks = [struct.pack("<II", len(json_chunk), 0x4E4F534A), json_chunk]
+    if binary_chunk:
+        chunks.extend([struct.pack("<II", len(binary_chunk), 0x004E4942), binary_chunk])
+    total_length = 12 + sum(len(chunk) for chunk in chunks)
+    glb = struct.pack("<4sII", b"glTF", 2, total_length) + b"".join(chunks)
+    if len(glb) > MAX_TEXTURED_GLB_BYTES:
+        raise RuntimeError(f"Textured GLB exceeds {MAX_TEXTURED_GLB_BYTES} bytes")
+    output = TEXTURED_CACHE_DIR / f"{model['apiId']}.glb"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(glb)
+    return f"assets/models/textured-cache/{model['apiId']}.glb", len(glb)
+
+
 def build_model(item):
     asset_id, metadata = item
     try:
@@ -147,6 +270,23 @@ def build_model(item):
     except Exception as error:
         print(f"Skipped {asset_id}: {error}")
         return None
+
+
+def build_textured_cache(models):
+    cached = 0
+    selected = [model for model in models if model["apiId"] in STARTER_IDS]
+    with ThreadPoolExecutor(max_workers=4) as executor:
+        futures = {executor.submit(build_textured_glb, model): model for model in selected}
+        for future in as_completed(futures):
+            model = futures[future]
+            try:
+                asset, size = future.result()
+                model["localTexturedAsset"] = asset
+                cached += 1
+                print(f"Packed original textured GLB: {model['apiId']} ({size} bytes)")
+            except Exception as error:
+                print(f"Textured GLB cache unavailable for {model['apiId']}: {error}")
+    return cached
 
 
 def main():
@@ -191,6 +331,9 @@ def main():
         raise RuntimeError(f"Only {len(models)} models with verified original diffuse maps are available")
     if not all(model.get("diffuseTexture") for model in models):
         raise RuntimeError("Catalog contains a model without an original diffuse/albedo texture")
+    cache_count = build_textured_cache(models)
+    if cache_count < 5:
+        raise RuntimeError(f"Only {cache_count} original textured GLB caches were built")
     catalog = {
         "source": "Poly Haven API /assets?t=models and /files/{id}",
         "license": "CC0-1.0",
@@ -205,8 +348,8 @@ def main():
         encoding="utf-8",
     )
     print(
-        f"Catalog updated: {len(models)} models with verified 1K diffuse/albedo "
-        f"maps and all available PBR textures"
+        f"Catalog updated: {len(models)} models with verified original 1K diffuse/albedo maps; "
+        f"{cache_count} local GLB caches embed their original PBR textures"
     )
 
 
