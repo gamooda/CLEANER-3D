@@ -46,6 +46,10 @@ let ratioTimer = 0;
 let highlightUntil = 0;
 let highlightActive = false;
 let dryToastCooldown = 0;
+let partProgressRows = new Map();
+const activePartFlashMeshes = new Set();
+let completedToastForId = "";
+let wetToastCooldown = 0;
 let stepIdx = 0;
 let loadingToken = 0;
 const unavailableItems = new Set();
@@ -222,10 +226,17 @@ function pointInTriangle(px,py,ax,ay,bx,by,cx,cy) {
 }
 
 class DirtLayer {
-  constructor(mesh,seed,label="model mesh") {
+  constructor(mesh,seed,label="model mesh",meshIndex=1,segmentSingleMesh=false) {
     this.mesh=mesh;
     this.label=label;
+    this.meshIndex=meshIndex;
+    this.segmentSingleMesh=segmentSingleMesh;
+    this.parts=[];
+    this.partByName=new Map();
     this.size=DIRT_TEXTURE_SIZE;
+    this.componentMap=new Uint16Array(this.size*this.size);
+    const faceCount=mesh.geometry.index?mesh.geometry.index.count/3:mesh.geometry.attributes.position.count/3;
+    this.facePartIds=new Uint16Array(Math.ceil(faceCount));
     this.noiseSize=256;
     this.state=new Uint8Array(this.size*this.size);
     this.coverage=new Uint8Array(this.size*this.size);
@@ -332,14 +343,100 @@ class DirtLayer {
   }
 
 
+  ensurePart(name) {
+    const key=String(name||"Корпус").trim()||"Корпус";
+    if (this.partByName.has(key)) return this.partByName.get(key);
+    const part={id:this.parts.length,name:key,total:0,remaining:0,wet:0,complete:false,mesh:this.mesh};
+    this.parts.push(part);
+    this.partByName.set(key,part);
+    return part;
+  }
+
+  readablePartName(name,index,kind="mesh") {
+    const raw=String(name||"").replace(/[_.-]+/g," ").replace(/\s+/g," ").trim();
+    const lower=raw.toLowerCase();
+    const aliases=[
+      [/door|panel|flap|drawer|lid/,"Дверца"],
+      [/handle|grip|lever/,"Ручка"],
+      [/cap|cover|top/,"Верхняя крышка"],
+      [/base|bottom|foot|stand/,"Основание"],
+      [/body|case|housing|shell/,"Корпус"],
+      [/knob|button/,"Регулятор"],
+      [/wheel|roller/,"Колесо"],
+      [/glass|window/,"Стекло"],
+      [/front/,"Передняя часть"],
+      [/back|rear/,"Задняя часть"],
+      [/left/,"Левая сторона"],
+      [/right/,"Правая сторона"],
+      [/metal/,"Металлическая деталь"],
+      [/wood/,"Деревянная деталь"]
+    ];
+    for (const [pattern,label] of aliases) if (pattern.test(lower)) return label;
+    if (!raw||/^mesh\s*\d*$/i.test(raw)||/^object\s*\d*$/i.test(raw)||/^node\s*\d*$/i.test(raw)) return "Деталь "+index;
+    return raw.length>28?raw.slice(0,25)+"…":raw.charAt(0).toLocaleUpperCase("ru")+raw.slice(1);
+  }
+
+  classifyTriangle(normal,center,boxCenter) {
+    if (Math.abs(normal.y)>=.64) return normal.y>0?"Верхняя часть":"Основание";
+    if (Math.abs(normal.x)>=.64) return normal.x>0?"Правая сторона":"Левая сторона";
+    if (Math.abs(normal.z)>=.42) return normal.z>0?"Передняя часть":"Задняя часть";
+    if (center.y>boxCenter.y) return "Верхняя часть";
+    if (center.y<boxCenter.y) return "Основание";
+    return "Корпус";
+  }
+
   buildCoverage() {
-    const uv=this.mesh.geometry.attributes.uv;
-    const index=this.mesh.geometry.index;
-    const vertexCount=index ? index.count : uv.count;
-    const getVertex=i=>index ? index.getX(i) : i;
+    const geometry=this.mesh.geometry;
+    const uv=geometry.attributes.uv;
+    const position=geometry.attributes.position;
+    const index=geometry.index;
+    const vertexCount=index?index.count:uv.count;
+    const getVertex=i=>index?index.getX(i):i;
     const size=this.size;
-    for (let i=0;i+2<vertexCount;i+=3) {
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    const boxCenter=geometry.boundingBox.getCenter(new THREE.Vector3());
+    const aPos=new THREE.Vector3();
+    const bPos=new THREE.Vector3();
+    const cPos=new THREE.Vector3();
+    const edgeA=new THREE.Vector3();
+    const edgeB=new THREE.Vector3();
+    const faceNormal=new THREE.Vector3();
+    const center=new THREE.Vector3();
+    const outward=new THREE.Vector3();
+    const groups=geometry.groups||[];
+    const groupMode=groups.length>1;
+    const materialList=Array.isArray(this.mesh.material)?this.mesh.material:[this.mesh.material];
+    const baseName=this.readablePartName(this.mesh.name,this.meshIndex,"mesh");
+    const groupParts=groupMode?groups.map((group,groupIndex)=>{
+      const material=materialList[group.materialIndex];
+      const materialName=material?.name&&material.name!=="Material"?this.readablePartName(material.name,groupIndex+1,"group"):"";
+      return this.ensurePart(materialName||("Часть "+(groupIndex+1)));
+    }):[];
+    for (let i=0,triangleIndex=0;i+2<vertexCount;i+=3,triangleIndex++) {
       const ia=getVertex(i),ib=getVertex(i+1),ic=getVertex(i+2);
+      if (ia>=position.count||ib>=position.count||ic>=position.count) continue;
+      aPos.fromBufferAttribute(position,ia);
+      bPos.fromBufferAttribute(position,ib);
+      cPos.fromBufferAttribute(position,ic);
+      edgeA.subVectors(bPos,aPos);
+      edgeB.subVectors(cPos,aPos);
+      faceNormal.crossVectors(edgeA,edgeB);
+      if (faceNormal.lengthSq()<1e-12) continue;
+      faceNormal.normalize();
+      center.copy(aPos).add(bPos).add(cPos).multiplyScalar(1/3);
+      outward.copy(center).sub(boxCenter);
+      if (outward.lengthSq()>1e-10&&faceNormal.dot(outward.normalize())<-.15) continue;
+      let part;
+      if (groupMode) {
+        const group=groups.find(entry=>i>=entry.start&&i<entry.start+entry.count);
+        const groupIndex=group?groups.indexOf(group):0;
+        part=groupParts[Math.max(0,groupIndex)]||this.ensurePart("Часть "+(groupIndex+1));
+      } else if (this.segmentSingleMesh) {
+        part=this.ensurePart(this.classifyTriangle(faceNormal,center,boxCenter));
+      } else {
+        part=this.ensurePart(baseName);
+      }
+      this.facePartIds[triangleIndex]=part.id+1;
       const ax=uv.getX(ia)*size,ay=(1-uv.getY(ia))*size;
       const bx=uv.getX(ib)*size,by=(1-uv.getY(ib))*size;
       const cx=uv.getX(ic)*size,cy=(1-uv.getY(ic))*size;
@@ -356,19 +453,91 @@ class DirtLayer {
         if (hitCount<2) continue;
         const left=Math.max(0,Math.ceil(Math.min(hitA,hitB)-.5));
         const right=Math.min(size-1,Math.floor(Math.max(hitA,hitB)-.5));
-        if (right>=left) { this.coverage.fill(1,y*size+left,y*size+right+1); found=true; }
+        if (right>=left) {
+          const row=y*size;
+          for (let x=left;x<=right;x++) {
+            const pixel=row+x;
+            if (!this.coverage[pixel]) {
+              this.coverage[pixel]=1;
+              this.componentMap[pixel]=part.id+1;
+            }
+          }
+          found=true;
+        }
       }
       if (!found) {
         const mx=Math.max(0,Math.min(size-1,Math.floor((ax+bx+cx)/3)));
         const my=Math.max(0,Math.min(size-1,Math.floor((ay+by+cy)/3)));
-        this.coverage[my*size+mx]=1;
+        const pixel=my*size+mx;
+        if (!this.coverage[pixel]) {
+          this.coverage[pixel]=1;
+          this.componentMap[pixel]=part.id+1;
+        }
       }
     }
-    for (let i=0;i<this.coverage.length;i++) if (this.coverage[i]) { this.state[i]=1; this.total++; }
-    if (!this.total) { this.coverage.fill(1); this.state.fill(1); this.total=this.state.length; }
+    if (!this.parts.length) this.ensurePart(baseName);
+    for (let pixel=0;pixel<this.coverage.length;pixel++) {
+      if (!this.coverage[pixel]) continue;
+      if (!this.componentMap[pixel]) this.componentMap[pixel]=1;
+      const part=this.parts[this.componentMap[pixel]-1]||this.parts[0];
+      this.state[pixel]=1;
+      this.total++;
+      part.total++;
+      part.remaining++;
+    }
+    if (!this.total) {
+      const part=this.parts[0]||this.ensurePart(baseName);
+      this.coverage.fill(1);
+      this.componentMap.fill(part.id+1);
+      this.state.fill(1);
+      this.total=this.state.length;
+      part.total=this.total;
+      part.remaining=this.total;
+    }
     this.remaining=this.total;
     this.wetCount=0;
     this.cleanedPixels=0;
+  }
+
+  getPartForFace(faceIndex) {
+    const partId=this.facePartIds[faceIndex]||0;
+    return partId?this.parts[partId-1]||null:null;
+  }
+
+  getPartProgress(part) {
+    if (!part||!part.total) return 100;
+    return Math.min(100,Math.round((part.total-part.remaining)/part.total*100));
+  }
+
+  completePart(part) {
+    if (!part||part.complete) return 0;
+    let cleared=0;
+    let minX=this.size,minY=this.size,maxX=-1,maxY=-1;
+    const partCode=part.id+1;
+    for (let index=0;index<this.state.length;index++) {
+      if (this.componentMap[index]!==partCode||this.state[index]===0) continue;
+      const state=this.state[index];
+      this.state[index]=0;
+      this.remaining--;
+      part.remaining--;
+      if (state===2) {
+        this.wetCount--;
+        part.wet--;
+      }
+      this.writePixel(index,0);
+      const x=index%this.size;
+      const y=Math.floor(index/this.size);
+      minX=Math.min(minX,x);
+      minY=Math.min(minY,y);
+      maxX=Math.max(maxX,x);
+      maxY=Math.max(maxY,y);
+      cleared++;
+    }
+    part.remaining=0;
+    part.complete=true;
+    part.flashUntil=performance.now()+1000;
+    if (maxX>=minX) this.markDirty(minX,minY,maxX,maxY);
+    return cleared;
   }
 
   hasDryEdge(x,y) {
@@ -489,14 +658,20 @@ class DirtLayer {
       if (!this.coverage[index]) continue;
       const value=this.state[index];
       let pixelChanged=false;
+      const part=this.parts[(this.componentMap[index]||1)-1]||this.parts[0];
       if (tool==="water"&&value===1) {
         this.state[index]=2;
         wetAdded++;
+        if (part) part.wet++;
         pixelChanged=true;
       } else if (tool==="brush"&&value===2) {
         this.state[index]=0;
         this.remaining--;
         cleaned++;
+        if (part) {
+          part.remaining--;
+          part.wet=Math.max(0,part.wet-1);
+        }
         pixelChanged=true;
       } else if (tool==="brush"&&value===1) {
         dry=true;
@@ -516,27 +691,31 @@ class DirtLayer {
       for (const index of changedIndices) {
         const x=index%this.size;
         const y=Math.floor(index/this.size);
-        const neighbors=[
-          x>0?index-1:-1,
-          x<this.size-1?index+1:-1,
-          y>0?index-this.size:-1,
-          y<this.size-1?index+this.size:-1
-        ];
+        const neighbors=[x>0?index-1:-1,x<this.size-1?index+1:-1,y>0?index-this.size:-1,y<this.size-1?index+this.size:-1];
         for (const neighbor of neighbors) {
           if (neighbor<0||this.state[neighbor]!==2) continue;
           this.writePixel(neighbor,2);
-          const nx=neighbor%this.size;
-          const ny=Math.floor(neighbor/this.size);
+          const nx=neighbor%this.size,ny=Math.floor(neighbor/this.size);
           dirtyMinX=Math.min(dirtyMinX,nx);
           dirtyMinY=Math.min(dirtyMinY,ny);
           dirtyMaxX=Math.max(dirtyMaxX,nx);
           dirtyMaxY=Math.max(dirtyMaxY,ny);
         }
       }
+      const autoCompleted=[];
+      for (const part of this.parts) {
+        if (part.complete||!part.total) continue;
+        if (part.remaining/part.total<=.02) {
+          this.completePart(part);
+          part.flashUntil=performance.now()+1000;
+          autoCompleted.push(part);
+        }
+      }
       this.markDirty(dirtyMinX,dirtyMinY,dirtyMaxX,dirtyMaxY);
       this.cleanedPixels+=cleaned;
+      return {changed,dry,wetAdded,cleaned,completedParts:autoCompleted};
     }
-    return {changed,dry,wetAdded,cleaned};
+    return {changed:false,dry,wetAdded:0,cleaned:0,completedParts:[]};
   }
 
   counts() {
@@ -553,6 +732,8 @@ class DirtLayer {
     this.material.dispose();
     this.state.fill(0);
     this.coverage.fill(0);
+    this.componentMap.fill(0);
+    this.facePartIds.fill(0);
     this.noise.fill(0);
     this.imageData.data.fill(0);
     this.surfaceData.fill(0);
@@ -560,6 +741,9 @@ class DirtLayer {
     this.canvas.height=0;
     this.state=null;
     this.coverage=null;
+    this.componentMap=null;
+    this.facePartIds=null;
+    this.parts.length=0;
     this.noise=null;
     this.imageData=null;
     this.surfaceData=null;
@@ -571,30 +755,138 @@ class DirtLayer {
 
 function createDirtLayers(root,itemIndex) {
   layers=[];
+  partProgressRows.clear();
   const sourceMeshes=[];
   root.traverse(node=>{
-    if (node.isMesh && node.geometry && node.geometry.attributes.uv) sourceMeshes.push(node);
+    if (node.isMesh&&node.geometry&&node.geometry.attributes.uv) sourceMeshes.push(node);
   });
+  const singleMesh=sourceMeshes.length===1;
   let meshIndex=0;
   const started=performance.now();
-  console.warn("[CLEANER-3D] "+(currentItem?.apiId || "model")+" found "+sourceMeshes.length+" source meshes for UV masks");
+  console.warn("[CLEANER-3D] "+(currentItem?.apiId||"model")+" found "+sourceMeshes.length+" source meshes for component masks");
   for (const node of sourceMeshes) {
     node.castShadow=false;
     node.receiveShadow=false;
     node.userData.cleanMaterial=node.material;
     const layerIndex=++meshIndex;
-    const label=(currentItem?.apiId || currentItem?.id || "model")+" mesh "+layerIndex;
-    console.warn("[CLEANER-3D] "+label+" preparing UV mask");
-    const layer=new DirtLayer(node,(itemIndex+1)*991+(layerIndex*317),label);
+    const readable=node.name?String(node.name).replace(/[_.-]+/g," ").trim():"";
+    const label=readable&& !/^mesh\s*\d*$/i.test(readable)?readable:"Деталь "+layerIndex;
+    const layer=new DirtLayer(node,(itemIndex+1)*991+(layerIndex*317),(currentItem?.apiId||"model")+" · "+label,layerIndex,singleMesh);
     node.userData.dirtLayer=layer;
     layers.push(layer);
   }
   const elapsed=performance.now()-started;
-  console.warn("[CLEANER-3D] "+(currentItem?.apiId || "model")+" total UV mask creation: "+elapsed.toFixed(1)+" ms for "+layers.length+" source meshes");
-  if (elapsed>200) console.warn("[CLEANER-3D] WARNING: total UV mask creation exceeded 200 ms");
-  canvas.dataset.modelMaskResolution=String(layers[0]?.size || 0);
-  if (!layers.length) triggerToast("У модели не найдена UV-развёртка для слоя загрязнений");
+  console.warn("[CLEANER-3D] "+(currentItem?.apiId||"model")+" component UV masks created in "+elapsed.toFixed(1)+" ms; meshes="+layers.length+"; details="+layers.reduce((sum,layer)=>sum+layer.parts.length,0));
+  canvas.dataset.modelMaskResolution=String(layers[0]?.size||0);
+  canvas.dataset.modelPartCount=String(layers.reduce((sum,layer)=>sum+layer.parts.length,0));
+  if (!layers.length) triggerToast("У модели не найдена UV-развёртка для слоя загрязнений","warning");
+  renderPartProgress(true);
   return {elapsed,meshCount:layers.length};
+}
+
+function renderPartProgress(rebuild=false) {
+  const container=$("partProgressList");
+  if (!container||currentIsPreview) {
+    if (container&&currentIsPreview) container.replaceChildren();
+    return;
+  }
+  if (rebuild) {
+    container.replaceChildren();
+    partProgressRows.clear();
+    for (const layer of layers) {
+      for (const part of layer.parts) {
+        if (!part.total) continue;
+        const row=document.createElement("div");
+        row.className="part-progress-row";
+        row.dataset.partKey=layer.mesh.uuid+"-"+part.id;
+        const name=document.createElement("span");
+        name.className="part-row-name";
+        name.textContent=part.name;
+        const value=document.createElement("span");
+        value.className="part-row-value";
+        const track=document.createElement("span");
+        track.className="part-row-track";
+        const fill=document.createElement("span");
+        fill.className="part-row-fill";
+        track.append(fill);
+        row.append(name,value,track);
+        container.append(row);
+        partProgressRows.set(row.dataset.partKey,{row,name,value,fill,part,layer});
+      }
+    }
+  }
+  for (const entry of partProgressRows.values()) {
+    const pct=entry.layer.getPartProgress(entry.part);
+    entry.row.classList.toggle("is-complete",entry.part.complete||pct===100);
+    entry.value.textContent=entry.part.complete||pct===100?"✓ 100%":pct+"%";
+    entry.fill.style.width=pct+"%";
+    entry.name.textContent=entry.part.name;
+  }
+}
+
+function updatePartTooltip(hit,x,y) {
+  const tooltip=$("partTooltip");
+  if (!tooltip) return;
+  const layer=hit?.object?.userData?.dirtLayer;
+  const part=layer?.getPartForFace(hit.faceIndex);
+  if (!part) {
+    tooltip.classList.remove("visible");
+    tooltip.setAttribute("aria-hidden","true");
+    return;
+  }
+  const pct=layer.getPartProgress(part);
+  tooltip.textContent=part.name+": "+(part.complete?100:pct)+"%";
+  tooltip.style.left=Math.min(window.innerWidth-205,Math.max(8,x))+"px";
+  tooltip.style.top=Math.min(window.innerHeight-52,Math.max(8,y))+"px";
+  tooltip.classList.add("visible");
+  tooltip.setAttribute("aria-hidden","false");
+}
+
+function flashCompletedPart(part) {
+  const mesh=part?.mesh;
+  if (!mesh) return;
+  let flash=mesh.userData.partFlashState;
+  if (!flash) {
+    const original=mesh.material;
+    const list=Array.isArray(original)?original:[original];
+    const clones=list.map(material=>{
+      const clone=material.clone();
+      if (clone.emissive) {
+        clone.emissive.set(0x82a96b);
+        clone.emissiveIntensity=.72;
+      }
+      if (clone.color) clone.color.lerp(new THREE.Color(0xd6c87b),.16);
+      return clone;
+    });
+    mesh.material=Array.isArray(original)?clones:clones[0];
+    flash={original,clones,until:0};
+    mesh.userData.partFlashState=flash;
+    activePartFlashMeshes.add(mesh);
+  }
+  flash.until=performance.now()+1000;
+}
+
+function updatePartFlashes(now) {
+  for (const mesh of [...activePartFlashMeshes]) {
+    const flash=mesh.userData.partFlashState;
+    if (!flash||now<flash.until) continue;
+    mesh.material=flash.original;
+    for (const material of flash.clones) material.dispose();
+    delete mesh.userData.partFlashState;
+    activePartFlashMeshes.delete(mesh);
+  }
+}
+
+function clearPartFlashes() {
+  for (const mesh of [...activePartFlashMeshes]) {
+    const flash=mesh.userData.partFlashState;
+    if (flash) {
+      mesh.material=flash.original;
+      for (const material of flash.clones) material.dispose();
+      delete mesh.userData.partFlashState;
+    }
+    activePartFlashMeshes.delete(mesh);
+  }
 }
 
 function disposeModelResources(root) {
