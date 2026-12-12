@@ -280,7 +280,8 @@ try {
   },null,2));
   throw error;
 } finally {
-  await browser.close();
-  await new Promise(resolveServer=>server.close(resolveServer));
   clearTimeout(watchdog);
+  await browser.close();
+  server.closeAllConnections();
+  await new Promise(resolveServer=>server.close(resolveServer));
 }
