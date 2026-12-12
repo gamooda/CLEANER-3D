@@ -94,6 +94,8 @@ jobs:
           assert "@keyframes waterDrip" in styles and "@keyframes brushSweep" in styles, "Uploaded tool icon animations are missing"
           assert "font-size:18px;" in styles and "font-size:16px !important" in styles, "Game toasts and top instructions must be large and readable"
           assert ".floating-instruction.is-water" in styles and ".floating-instruction.is-complete" in styles, "Water and completion instruction colors are missing"
+          assert 'id="instructionIcon"' in html and 'id="liveInstructionText"' in html, "Top instruction status icon or message is missing"
+          assert ".instruction-icon svg" in styles, "Top instruction needs a visible SVG status icon"
           print(f"Validated {len(models)} direct Poly Haven 1K models, {len(ids)} diffuse textures, per-detail masks, front-face-only dirt and animated arc tools")
           print(f"Validated {len(models)} direct Poly Haven 1K models, {len(ids)} diffuse textures, 12,000 base polygons, 25,000 runtime triangles, 512 dirt masks and 30 Hz texture updates")
           PY
