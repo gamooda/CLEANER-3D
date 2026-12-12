@@ -111,6 +111,7 @@ try {
     return {
       title:document.getElementById("objectTitle")?.textContent || "",
       loaded:canvas.dataset.modelLoaded,
+      rendered:canvas.dataset.modelRendered,
       triangles:Number(canvas.dataset.modelTriangles || 0),
       layers:Number(canvas.dataset.modelLayerCount || 0),
       width:canvas.width,
@@ -121,6 +122,7 @@ try {
   });
     assert.equal(result.title,"Vintage Pocket Watch","Unexpected first model was selected");
     assert.equal(result.loaded,"true","3D model did not reach the canvas");
+    assert.equal(result.rendered,"true","WebGL render was not completed");
     assert.equal(result.overlayVisible,false,"Loading overlay remained visible");
     assert.ok(result.webgl,"WebGL context was not initialized");
     assert.ok(result.width>0 && result.height>0,"Canvas has no drawable size");
