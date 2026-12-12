@@ -907,6 +907,9 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
       showLoading(true,"Создание маски грязи…",97);
       const maskStarted=performance.now();
       createDirtLayers(currentModelRoot,currentIdx);
+      canvas.dataset.modelDirtPbr=String(layers.length>0&&layers.every(layer=>layer.material.map===layer.colorTexture&&layer.material.roughnessMap===layer.surfaceTexture&&layer.material.bumpMap===layer.surfaceTexture));
+      canvas.dataset.modelDirtRoughnessDry=String(layers[0]?.dryRoughness??0);
+      canvas.dataset.modelDirtRoughnessWet=String(layers[0]?.wetRoughness??0);
       console.warn("[CLEANER-3D] "+currentItem.apiId+" 98%: all dirt masks finished in "+(performance.now()-maskStarted).toFixed(1)+" ms");
     }
     refreshStats(false);
@@ -964,6 +967,7 @@ function animateCameraFocus(point,zoom=true) {
   const startCamera=camera.position.clone();
   const delta=point.clone().sub(startTarget);
   const currentDistance=camera.position.distanceTo(controls.target);
+  canvas.dataset.cameraFocusCount=String(Number(canvas.dataset.cameraFocusCount||0)+1);
   cameraFocusMotion={
     start:performance.now(),
     duration:620,
@@ -977,6 +981,7 @@ function animateCameraFocus(point,zoom=true) {
 
 function resetCamera() {
   if (!currentModelRoot) return;
+  canvas.dataset.cameraResetCount=String(Number(canvas.dataset.cameraResetCount||0)+1);
   animateCameraFocus(new THREE.Vector3(0,0,0),false);
   targetDistance=baseDistance;
   triggerToast("Общий план модели");
