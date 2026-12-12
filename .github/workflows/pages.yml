@@ -44,8 +44,8 @@ jobs:
               assert isinstance(model.get("include"), dict), f"Missing dependency map: {model.get('id')}"
               for path, url in model["include"].items():
                   assert path and url.startswith("https://"), f"Invalid dependency URL: {model['apiId']} {path}"
-          fast = [model for model in catalog["models"] if model.get("fastStart")]
-          assert len(fast) >= 3, "At least three fast-start models are required"
+          fast = [model for model in catalog["models"] if model.get("fastStart") and model.get("fastVerified")]
+          assert len(fast) >= 3, "At least three URL-verified fast-start models are required"
           print(f"Validated {len(catalog['models'])} API models, {len(fast)} fast-start models and all dependency URLs")
           PY
   deploy:

@@ -45,6 +45,34 @@ def request_json(url):
     with urllib.request.urlopen(request,timeout=45) as response:
         return json.loads(response.read().decode("utf-8"))
 
+def verify_download_url(url):
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent":USER_AGENT,"Range":"bytes=0-0"},
+    )
+    with urllib.request.urlopen(request,timeout=20) as response:
+        if response.status not in (200,206):
+            raise RuntimeError(f"Unexpected HTTP status {response.status} for {url}")
+        response.read(1)
+
+def verify_fast_start(models):
+    verified = 0
+    for model in models:
+        if not model.get("fastStart"):
+            continue
+        try:
+            verify_download_url(model["asset"])
+            for url in model["include"].values():
+                verify_download_url(url)
+            model["fastVerified"] = True
+            verified += 1
+            print(f"Verified fast-start model: {model['apiId']}")
+        except Exception as error:
+            model["fastStart"] = False
+            model["fastVerified"] = False
+            print(f"Fast-start model failed URL verification: {model['apiId']}: {error}")
+    return verified
+
 def is_relevant(asset_id,metadata):
     if int(metadata.get("type",0)) != 2:
         return False
@@ -135,7 +163,8 @@ def main():
                 models.append(model)
     priority = {asset_id:index for index,asset_id in enumerate(FAST_START_IDS)}
     models.sort(key=lambda model:(0,priority[model["apiId"]]) if model["fastStart"] else (1,model["category"].lower(),model["title"].lower()))
-    fast_count = sum(1 for model in models if model["fastStart"])
+    fast_count = verify_fast_start(models)
+    models.sort(key=lambda model:(0,priority[model["apiId"]]) if model["fastStart"] else (1,model["category"].lower(),model["title"].lower()))
     if len(models) < 7:
         raise RuntimeError(f"Only {len(models)} compatible models found; catalog was not replaced")
     if fast_count < 3:
@@ -148,7 +177,7 @@ def main():
         "models":models,
     }
     CATALOG_PATH.write_text(json.dumps(catalog,ensure_ascii=False,indent=2) + "\n",encoding="utf-8")
-    print(f"Catalog updated: {len(models)} models; {fast_count} fast-start models; exact dependency URLs saved")
+    print(f"Catalog updated: {len(models)} models; {fast_count} URL-verified fast-start models; exact dependency URLs saved")
 
 if __name__ == "__main__":
     main()
