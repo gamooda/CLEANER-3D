@@ -560,6 +560,24 @@ class DirtLayer {
     return Math.min(100,Math.round((part.total-part.remaining)/part.total*100));
   }
 
+  getBrushRadiusForHit(hit) {
+    const geometry=this.mesh.geometry;
+    const position=geometry.attributes.position;
+    const uv=geometry.attributes.uv;
+    if (!position||!uv||!hit?.face) return THREE.MathUtils.clamp(this.worldBrushRadius/this.worldReferenceSize*this.size*.5,3.5,28);
+    const face=hit.face;
+    const a=new THREE.Vector3().fromBufferAttribute(position,face.a).applyMatrix4(this.mesh.matrixWorld);
+    const b=new THREE.Vector3().fromBufferAttribute(position,face.b).applyMatrix4(this.mesh.matrixWorld);
+    const c=new THREE.Vector3().fromBufferAttribute(position,face.c).applyMatrix4(this.mesh.matrixWorld);
+    const worldArea=b.clone().sub(a).cross(c.clone().sub(a)).length()*.5;
+    const ax=uv.getX(face.a),ay=uv.getY(face.a);
+    const bx=uv.getX(face.b),by=uv.getY(face.b);
+    const cx=uv.getX(face.c),cy=uv.getY(face.c);
+    const uvArea=Math.abs((bx-ax)*(cy-ay)-(by-ay)*(cx-ax))*.5;
+    if (worldArea<1e-10||uvArea<1e-12) return THREE.MathUtils.clamp(this.worldBrushRadius/this.worldReferenceSize*this.size*.5,3.5,28);
+    return THREE.MathUtils.clamp(this.worldBrushRadius*Math.sqrt(uvArea/worldArea)*this.size,3.5,28);
+  }
+
   completePart(part) {
     if (!part||part.complete) return 0;
     let cleared=0;
@@ -717,36 +735,55 @@ class DirtLayer {
     const radiusSq=radius*radius;
     let changed=false,dry=false,wetAdded=0,cleaned=0;
     let dirtyMinX=this.size,dirtyMinY=this.size,dirtyMaxX=-1,dirtyMaxY=-1;
-    const changedIndices=[];
     for (let y=minY;y<=maxY;y++) for (let x=minX;x<=maxX;x++) {
       const dx=x+.5-cx,dy=y+.5-cy;
-      if (dx*dx+dy*dy>radiusSq) continue;
+      const distanceSq=dx*dx+dy*dy;
+      if (distanceSq>=radiusSq) continue;
+      const distance=Math.sqrt(distanceSq);
+      const falloff=Math.pow(1.0-distance/radius,2.0);
+      if (falloff<=0) continue;
       const index=y*this.size+x;
       if (!this.coverage[index]) continue;
       const value=this.state[index];
-      let pixelChanged=false;
       const part=this.parts[(this.componentMap[index]||1)-1]||this.parts[0];
-      if (tool==="water"&&value===1) {
-        this.state[index]=2;
-        wetAdded++;
-        if (part) part.wet++;
-        pixelChanged=true;
-      } else if (tool==="brush"&&value===2) {
-        this.state[index]=0;
-        this.remaining--;
-        cleaned++;
-        if (part) {
-          part.remaining--;
-          part.wet=Math.max(0,part.wet-1);
+      let pixelChanged=false;
+      if (tool==="water"&&value>0) {
+        const nextWetness=Math.max(this.wetness[index],Math.round(falloff*255));
+        if (nextWetness!==this.wetness[index]) {
+          this.wetness[index]=nextWetness;
+          pixelChanged=true;
         }
-        pixelChanged=true;
+        if (value===1&&nextWetness>=26) {
+          this.state[index]=2;
+          wetAdded++;
+          if (part) part.wet++;
+          pixelChanged=true;
+        }
+      } else if (tool==="brush"&&value===2) {
+        const previousStrength=this.dirtStrength[index];
+        const nextStrength=Math.max(0,previousStrength-Math.max(1,Math.round(falloff*255)));
+        if (nextStrength!==previousStrength) {
+          this.dirtStrength[index]=nextStrength;
+          pixelChanged=true;
+        }
+        if (nextStrength<=26) {
+          this.state[index]=0;
+          this.dirtStrength[index]=0;
+          this.wetness[index]=0;
+          this.remaining--;
+          cleaned++;
+          if (part) {
+            part.remaining--;
+            part.wet=Math.max(0,part.wet-1);
+          }
+          pixelChanged=true;
+        }
       } else if (tool==="brush"&&value===1) {
         dry=true;
       }
       if (pixelChanged) {
         changed=true;
         this.writePixel(index,this.state[index]);
-        changedIndices.push(index);
         dirtyMinX=Math.min(dirtyMinX,x);
         dirtyMinY=Math.min(dirtyMinY,y);
         dirtyMaxX=Math.max(dirtyMaxX,x);
@@ -755,20 +792,6 @@ class DirtLayer {
     }
     if (changed) {
       this.wetCount+=wetAdded-cleaned;
-      for (const index of changedIndices) {
-        const x=index%this.size;
-        const y=Math.floor(index/this.size);
-        const neighbors=[x>0?index-1:-1,x<this.size-1?index+1:-1,y>0?index-this.size:-1,y<this.size-1?index+this.size:-1];
-        for (const neighbor of neighbors) {
-          if (neighbor<0||this.state[neighbor]!==2) continue;
-          this.writePixel(neighbor,2);
-          const nx=neighbor%this.size,ny=Math.floor(neighbor/this.size);
-          dirtyMinX=Math.min(dirtyMinX,nx);
-          dirtyMinY=Math.min(dirtyMinY,ny);
-          dirtyMaxX=Math.max(dirtyMaxX,nx);
-          dirtyMaxY=Math.max(dirtyMaxY,ny);
-        }
-      }
       const autoCompleted=[];
       for (const part of this.parts) {
         if (part.complete||!part.total) continue;
@@ -823,6 +846,10 @@ class DirtLayer {
 function createDirtLayers(root,itemIndex) {
   layers=[];
   partProgressRows.clear();
+  root.updateWorldMatrix(true,true);
+  const rootWorldBounds=new THREE.Box3().setFromObject(root);
+  const rootWorldSize=rootWorldBounds.getSize(new THREE.Vector3());
+  const objectWorldSize=Math.max(rootWorldSize.x,rootWorldSize.y,rootWorldSize.z,.001);
   const sourceMeshes=[];
   root.traverse(node=>{
     if (node.isMesh&&node.geometry&&node.geometry.attributes.uv) sourceMeshes.push(node);
@@ -838,7 +865,7 @@ function createDirtLayers(root,itemIndex) {
     const layerIndex=++meshIndex;
     const readable=node.name?String(node.name).replace(/[_.-]+/g," ").trim():"";
     const label=readable&& !/^mesh\s*\d*$/i.test(readable)?readable:"Деталь "+layerIndex;
-    const layer=new DirtLayer(node,(itemIndex+1)*991+(layerIndex*317),(currentItem?.apiId||"model")+" · "+label,layerIndex,singleMesh);
+    const layer=new DirtLayer(node,(itemIndex+1)*991+(layerIndex*317),(currentItem?.apiId||"model")+" · "+label,layerIndex,singleMesh,objectWorldSize);
     if (layer.total>0) {
       node.userData.dirtLayer=layer;
       layers.push(layer);
@@ -1464,9 +1491,12 @@ function requestSurfaceRaycast(clientX,clientY,mode,callback) {
   });
 }
 
-function getBrushRadius() {
-  const distance=camera.position.distanceTo(controls.target);
-  return THREE.MathUtils.clamp(41.6*(distance/Math.max(baseDistance,1)),16.8,86.4);
+function getBrushRadius(hit,layer) {
+  const radius=layer.getBrushRadiusForHit(hit);
+  canvas.dataset.lastBrushRadiusPixels=radius.toFixed(2);
+  canvas.dataset.lastBrushRadiusWorld=layer.worldBrushRadius.toFixed(5);
+  canvas.dataset.brushWorldRatio=String(BRUSH_WORLD_RADIUS_RATIO);
+  return radius;
 }
 
 function getCleaningStats() {
@@ -1544,7 +1574,7 @@ function triggerToast(message,type="info") {
 function interactWithHit(hit) {
   if (currentIsPreview||!hit||!hit.uv||!hit.object.userData.dirtLayer) return;
   const layer=hit.object.userData.dirtLayer;
-  const result=layer.apply(hit.uv,currentTool,getBrushRadius());
+  const result=layer.apply(hit.uv,currentTool,getBrushRadius(hit,layer));
   if (result.dry&&currentTool==="brush"&&performance.now()>dryToastCooldown) {
     triggerToast("Сначала размочите сухую грязь водой","warning");
     dryToastCooldown=performance.now()+1200;
