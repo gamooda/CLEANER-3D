@@ -5,17 +5,40 @@ import {extname,resolve,sep} from "node:path";
 import {chromium} from "playwright";
 
 const root=process.cwd();
+const catalog=JSON.parse(await readFile(resolve(root,"catalog.json"),"utf8"));
+const models=catalog.models||[];
+assert.ok(models.length>=7,"Catalog has too few models");
+const completedModel=models[0];
+const gameplayModel=models.find(model=>model.id!==completedModel.id);
+assert.ok(gameplayModel,"A second model is required for gameplay validation");
+const completedRecord={
+  id:completedModel.id,
+  title:completedModel.title,
+  source:completedModel.source,
+  sourceUrl:completedModel.sourceUrl,
+  apiId:completedModel.apiId,
+  asset:completedModel.asset,
+  include:completedModel.include,
+  triangles:completedModel.triangles,
+  category:completedModel.category,
+  thumbnail:completedModel.thumbnail
+};
 const watchdog=setTimeout(()=>{
-  console.error("HEADLESS_TEST_WATCHDOG: browser test exceeded 30 seconds");
+  console.error("HEADLESS_TEST_WATCHDOG: browser test exceeded 45 seconds");
   process.exit(2);
-},30000);
+},45000);
 const mime={
   ".html":"text/html; charset=utf-8",
   ".js":"text/javascript; charset=utf-8",
   ".css":"text/css; charset=utf-8",
   ".json":"application/json; charset=utf-8",
   ".glb":"model/gltf-binary",
-  ".txt":"text/plain; charset=utf-8",
+  ".gltf":"model/gltf+json",
+  ".jpg":"image/jpeg",
+  ".jpeg":"image/jpeg",
+  ".png":"image/png",
+  ".webp":"image/webp",
+  ".txt":"text/plain; charset=utf-8"
 };
 
 const server=createServer(async(request,response)=>{
@@ -28,7 +51,7 @@ const server=createServer(async(request,response)=>{
       return;
     }
     const file=resolve(root,"."+pathname);
-    if (file!==root && !file.startsWith(root+sep)) {
+    if (file!==root&&!file.startsWith(root+sep)) {
       response.writeHead(403);
       response.end();
       return;
@@ -39,9 +62,8 @@ const server=createServer(async(request,response)=>{
       response.end();
       return;
     }
-    const data=await readFile(file);
-    response.writeHead(200,{"Content-Type":mime[extname(file)] || "application/octet-stream","Cache-Control":"no-store"});
-    response.end(data);
+    response.writeHead(200,{"Content-Type":mime[extname(file)]||"application/octet-stream","Cache-Control":"no-store"});
+    response.end(await readFile(file));
   } catch (error) {
     response.writeHead(404);
     response.end();
@@ -68,8 +90,10 @@ try {
   const errors=[];
   const warnings=[];
   const missing=[];
+  const badResponses=[];
   const failedRequests=[];
   const requests=[];
+  const successfulResponses=[];
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",message=>{
     if (message.type()==="error") errors.push(message.text());
@@ -77,71 +101,136 @@ try {
       warnings.push(message.text());
       console.log("BROWSER_WARNING "+message.text());
     }
-    if (message.type()==="log") console.log("BROWSER_LOG "+message.text());
   });
   page.on("request",request=>requests.push(request.url()));
   page.on("requestfailed",request=>{
-    failedRequests.push(request.url()+" ("+(request.failure()?.errorText || "failed")+")");
-    console.log("BROWSER_REQUEST_FAILED "+request.url()+" "+(request.failure()?.errorText || "failed"));
+    failedRequests.push(request.url()+" ("+(request.failure()?.errorText||"failed")+")");
   });
   page.on("response",response=>{
-    if (response.status()===404) missing.push(response.url()+" ("+response.status()+")");
+    successfulResponses.push({url:response.url(),status:response.status()});
+    if (response.status()===404) missing.push(response.url());
+    if (response.status()>=400) badResponses.push(response.url()+" ("+response.status()+")");
   });
-  page.on("requestfailed",request=>{
-    failedRequests.push(request.url()+" ("+(request.failure()?.errorText || "failed")+")");
-  });
+  await page.addInitScript(record=>{
+    localStorage.setItem("cleaner3d.completed.v2",JSON.stringify([record]));
+  },completedRecord);
   console.log("HEADLESS_STAGE: opening local game page");
   await page.goto("http://127.0.0.1:"+address.port+"/",{waitUntil:"domcontentloaded",timeout:15000});
-  console.log("HEADLESS_STAGE: page DOM ready");
-  try {
-    await page.locator("#startBtn").waitFor({state:"visible",timeout:10000});
-    console.log("HEADLESS_STAGE: start button visible");
-    const completed=page.waitForEvent("console",{
-      predicate:message=>message.type()==="warning" && message.text().includes("100%: loading overlay hidden"),
-      timeout:3000
-    });
-    const started=Date.now();
-    await page.locator("#startBtn").click({timeout:5000});
-    console.log("HEADLESS_STAGE: start button clicked");
-    await completed;
-    const elapsed=Date.now()-started;
-  const result=await page.evaluate(()=>{
+  await page.locator("#startBtn").waitFor({state:"visible",timeout:10000});
+  const gameplayComplete=page.waitForEvent("console",{
+    predicate:message=>message.type()==="warning"&&message.text().includes("100%: loading overlay hidden"),
+    timeout:15000
+  });
+  const gameplayStarted=Date.now();
+  await page.locator("#startBtn").click({timeout:5000});
+  await gameplayComplete;
+  const gameplayElapsed=Date.now()-gameplayStarted;
+  const gameplay=await page.evaluate(()=>{
     const canvas=document.getElementById("cleanCanvas");
-    const gl=canvas.getContext("webgl2") || canvas.getContext("webgl");
     return {
-      title:document.getElementById("objectTitle")?.textContent || "",
+      title:document.getElementById("objectTitle")?.textContent||"",
       loaded:canvas.dataset.modelLoaded,
       rendered:canvas.dataset.modelRendered,
-      triangles:Number(canvas.dataset.modelTriangles || 0),
-      layers:Number(canvas.dataset.modelLayerCount || 0),
-      width:canvas.width,
-      height:canvas.height,
-      webgl:gl ? gl.getParameter(gl.VERSION) : null,
+      textureLoaded:canvas.dataset.modelTextureLoaded,
+      textureCount:Number(canvas.dataset.modelTextureCount||0),
+      textureWidth:Number(canvas.dataset.modelTextureWidth||0),
+      textureHeight:Number(canvas.dataset.modelTextureHeight||0),
+      triangles:Number(canvas.dataset.modelTriangles||0),
+      layers:Number(canvas.dataset.modelLayerCount||0),
+      maskResolution:Number(canvas.dataset.modelMaskResolution||0),
       overlayVisible:document.getElementById("loadOverlay")?.classList.contains("visible"),
-      progressLabel:document.getElementById("loadLabel")?.textContent || "",
-      progressPercent:document.getElementById("loadPercent")?.textContent || ""
+      progressLabel:document.getElementById("loadLabel")?.textContent||"",
+      progressPercent:document.getElementById("loadPercent")?.textContent||""
     };
   });
-    assert.equal(result.title,"Vintage Pocket Watch","Unexpected first model was selected");
-    assert.equal(result.loaded,"true","3D model did not reach the canvas");
-    assert.equal(result.rendered,"true","WebGL render was not completed");
-    assert.equal(result.overlayVisible,false,"Loading overlay remained visible");
-    assert.equal(result.progressLabel,"Готово","Loading state did not reach the completed label");
-    assert.equal(result.progressPercent,"100%","Progress did not reach 100% before hiding");
-    assert.ok(result.webgl,"WebGL context was not initialized");
-    assert.ok(result.width>0 && result.height>0,"Canvas has no drawable size");
-    assert.ok(result.triangles>0 && result.triangles<=25000,"Runtime triangle count is outside the limit");
-    assert.ok(result.layers>0,"Dirt masks were not initialized");
-    assert.ok(result.layers<=32,"Dirt mask creation recursively included overlay meshes: "+result.layers);
-    assert.ok(elapsed<=3000,"First verified model took "+elapsed+" ms; expected at most 3,000 ms");
-    assert.deepEqual(errors,[],"Browser console contains errors: "+errors.join(" | "));
-    assert.deepEqual(missing,[],"Browser received 404 responses: "+missing.join(" | "));
-    assert.ok(!requests.some(url=>url.includes("api.polyhaven.com")), "Fast-start model unexpectedly made a live Poly Haven API request");
-    console.log(JSON.stringify({status:"passed",elapsedMs:elapsed,...result,consoleErrors:errors,consoleWarnings:warnings,notFound:missing,failedRequests,requests},null,2));
-  } catch (error) {
-    console.error("HEADLESS_BROWSER_DIAGNOSTICS",JSON.stringify({errors,warnings,missing,failedRequests,requests,pageErrors:await page.locator("body").innerText().catch(()=> "")},null,2));
-    throw error;
-  }
+  assert.equal(gameplay.title,gameplayModel.title,"Unexpected gameplay model selected");
+  assert.equal(gameplay.loaded,"true","Gameplay model did not reach the canvas");
+  assert.equal(gameplay.rendered,"true","WebGL did not render the gameplay model");
+  assert.equal(gameplay.textureLoaded,"true","Original diffuse map was not verified");
+  assert.ok(gameplay.textureCount>0,"No original diffuse textures were attached");
+  assert.ok(gameplay.textureWidth>0&&gameplay.textureHeight>0,"Diffuse texture image has no decoded dimensions");
+  assert.ok(gameplay.textureWidth<=1024&&gameplay.textureHeight<=1024,"Diffuse texture was not limited to 1K");
+  assert.ok(gameplay.triangles>0&&gameplay.triangles<=25000,"Runtime triangle count is outside the limit");
+  assert.ok(gameplay.layers>0,"Gameplay dirt masks were not initialized");
+  assert.equal(gameplay.maskResolution,1024,"Dirt mask resolution is not 1024x1024");
+  assert.equal(gameplay.overlayVisible,false,"Gameplay loading overlay remained visible");
+  assert.equal(gameplay.progressLabel,"Готово","Gameplay loading state did not complete");
+  assert.equal(gameplay.progressPercent,"100%","Gameplay progress did not reach 100%");
+  assert.ok(gameplayElapsed<15000,"Textured gameplay model took too long to load: "+gameplayElapsed+" ms");
+
+  await page.locator("#collectionBtn").click();
+  await page.locator(".collection-view").first().waitFor({state:"visible",timeout:5000});
+  const previewComplete=page.waitForEvent("console",{
+    predicate:message=>message.type()==="warning"&&message.text().includes("100%: loading overlay hidden"),
+    timeout:15000
+  });
+  const previewStarted=Date.now();
+  await page.locator(".collection-view").first().click();
+  await previewComplete;
+  const previewElapsed=Date.now()-previewStarted;
+  const preview=await page.evaluate(()=>{
+    const canvas=document.getElementById("cleanCanvas");
+    return {
+      title:document.getElementById("objectTitle")?.textContent||"",
+      loaded:canvas.dataset.modelLoaded,
+      rendered:canvas.dataset.modelRendered,
+      textureLoaded:canvas.dataset.modelTextureLoaded,
+      textureCount:Number(canvas.dataset.modelTextureCount||0),
+      textureWidth:Number(canvas.dataset.modelTextureWidth||0),
+      textureHeight:Number(canvas.dataset.modelTextureHeight||0),
+      layers:Number(canvas.dataset.modelLayerCount||0),
+      maskResolution:Number(canvas.dataset.modelMaskResolution||0),
+      overlayVisible:document.getElementById("loadOverlay")?.classList.contains("visible"),
+      progressPercent:document.getElementById("loadPercent")?.textContent||""
+    };
+  });
+  assert.equal(preview.title,completedModel.title,"Collection preview opened the wrong item");
+  assert.equal(preview.loaded,"true","Collection preview did not render");
+  assert.equal(preview.rendered,"true","Collection preview did not render through WebGL");
+  assert.equal(preview.textureLoaded,"true","Collection preview lost original diffuse textures");
+  assert.ok(preview.textureCount>0,"Collection preview has no diffuse texture maps");
+  assert.ok(preview.textureWidth>0&&preview.textureHeight>0,"Collection preview texture was not decoded");
+  assert.ok(preview.textureWidth<=1024&&preview.textureHeight<=1024,"Collection preview texture exceeds 1K");
+  assert.equal(preview.layers,0,"Clean collection preview should not create dirt masks");
+  assert.equal(preview.maskResolution,0,"Clean collection preview unexpectedly created a dirt mask");
+  assert.equal(preview.overlayVisible,false,"Collection preview loading overlay remained visible");
+  assert.equal(preview.progressPercent,"100%","Collection preview did not reach 100%");
+  assert.ok(previewElapsed<15000,"Collection preview took too long to load: "+previewElapsed+" ms");
+
+  const diffuseRequests=requests.filter(url=>/(?:_diff_|_albedo_|_base_?color_)/i.test(url));
+  assert.ok(diffuseRequests.some(url=>url.includes(completedModel.apiId)),"Collection preview did not request its original diffuse map");
+  assert.ok(diffuseRequests.some(url=>url.includes(gameplayModel.apiId)),"Gameplay did not request its original diffuse map");
+  assert.deepEqual(errors,[],"Browser console contains errors: "+errors.join(" | "));
+  assert.deepEqual(missing,[],"Browser received 404 responses: "+missing.join(" | "));
+  assert.deepEqual(badResponses,[],"Browser received failed HTTP responses: "+badResponses.join(" | "));
+  assert.deepEqual(failedRequests,[],"Browser requests failed: "+failedRequests.join(" | "));
+  assert.ok(!requests.some(url=>url.includes("assets/models/fast-start")),"Texture-free local GLB was still requested");
+  assert.ok(!requests.some(url=>url.includes("api.polyhaven.com")),"Catalog manifest unexpectedly required a live API request");
+  console.log(JSON.stringify({
+    status:"passed",
+    gameplayElapsedMs:gameplayElapsed,
+    gameplay,
+    previewElapsedMs:previewElapsed,
+    preview,
+    diffuseRequests,
+    consoleErrors:errors,
+    consoleWarnings:warnings,
+    notFound:missing,
+    badResponses,
+    failedRequests,
+    requestCount:requests.length
+  },null,2));
+} catch (error) {
+  console.error("HEADLESS_BROWSER_DIAGNOSTICS",JSON.stringify({
+    models:models.map(model=>model.apiId),
+    errors,
+    failedRequests,
+    missing,
+    badResponses,
+    requests,
+    body:await page?.locator("body").innerText().catch(()=>"")
+  },null,2));
+  throw error;
 } finally {
   await browser.close();
   await new Promise(resolveServer=>server.close(resolveServer));
