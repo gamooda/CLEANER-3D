@@ -1743,7 +1743,7 @@ $("nextObjectBtn").addEventListener("click",loadNextObject);
 
 const steps = [
   {revealIds:["objectStage"],layerUpId:"objectStage",focusId:"canvasFrame",badge:"Шаг 1 из 3",heading:"Осмотр предмета",body:"Предмет занимает большую часть экрана. Зажмите ПКМ и двигайте мышь, чтобы осмотреть его со всех сторон. Колёсико плавно приближает и отдаляет поверхность.",pos:{top:"150px",left:"calc(50% + 225px)"}},
-  {revealIds:["wheelStage"],layerUpId:"wheelStage",focusId:"toolWheel",badge:"Шаг 2 из 3",heading:"Вода и чистка",body:"Сначала размочите сухую корку водой, затем уберите её щёткой. Радиус кисти уменьшается при приближении камеры.",pos:{bottom:"238px",left:"calc(50% - 165px)"}},
+  {revealIds:["wheelStage"],layerUpId:"wheelStage",focusId:"toolWheel",badge:"Шаг 2 из 3",heading:"Вода и чистка",body:"Сначала размочите сухую корку водой, затем уберите её щёткой. Выбирайте инструменты в дуговом селекторе или клавишами 1 и 2.",pos:{bottom:"238px",left:"calc(50% - 165px)"}},
   {revealIds:["topbarStage"],layerUpId:"topbarStage",focusId:"collectionBtn",badge:"Шаг 3 из 3",heading:"Следующие предметы и коллекция",body:"После очистки на 100% предмет сохраняется в вашей коллекции. Кнопка «Следующий предмет» выдаёт только ещё не очищенные модели.",pos:{top:"86px",right:"40px"}}
 ];
 
