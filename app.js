@@ -812,6 +812,7 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
   try {
     const loadStarted=performance.now();
     canvas.dataset.modelLoaded="false";
+    canvas.dataset.modelRendered="false";
     loadedRoot = await loadPolyHavenModel(currentItem,progress => {
       if (token !== loadingToken) return;
       showLoading(true,"Загрузка геометрии модели…",Math.min(90,progress));
@@ -832,8 +833,10 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
     currentModelRoot=loadedRoot;
     loadedRoot=null;
     modelPivot.updateMatrixWorld(true);
+    const firstRenderStarted=performance.now();
     renderer.render(scene,camera);
-    console.warn("[CLEANER-3D] "+currentItem.apiId+" 96%: model attached and first render completed in "+(performance.now()-attachStarted).toFixed(1)+" ms");
+    canvas.dataset.modelRendered="true";
+    console.warn("[CLEANER-3D] "+currentItem.apiId+" 96%: base model rendered in "+(performance.now()-firstRenderStarted).toFixed(1)+" ms; attached after "+(performance.now()-attachStarted).toFixed(1)+" ms");
     if (!currentIsPreview) {
       showLoading(true,"Создание маски грязи…",97);
       const maskStarted=performance.now();
@@ -841,14 +844,12 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
       console.warn("[CLEANER-3D] "+currentItem.apiId+" 98%: all dirt masks finished in "+(performance.now()-maskStarted).toFixed(1)+" ms");
     }
     refreshStats(false);
-    renderer.render(scene,camera);
-    await new Promise(resolve=>requestAnimationFrame(resolve));
-    console.warn("[CLEANER-3D] "+currentItem.apiId+" 99%: canvas frame presented; total "+(performance.now()-loadStarted).toFixed(1)+" ms");
     canvas.dataset.modelTriangles=String(actualTriangles);
     canvas.dataset.modelLayerCount=String(layers.length);
     canvas.dataset.modelLoaded="true";
     showLoading(true,"Готово",100);
-    await new Promise(resolve=>requestAnimationFrame(resolve));
+    console.warn("[CLEANER-3D] "+currentItem.apiId+" 99%: geometry, scene and UV masks ready; total "+(performance.now()-loadStarted).toFixed(1)+" ms");
+    await new Promise(resolve=>setTimeout(resolve,80));
     showLoading(false);
     console.warn("[CLEANER-3D] "+currentItem.apiId+" 100%: loading overlay hidden; total "+(performance.now()-loadStarted).toFixed(1)+" ms");
     return true;
