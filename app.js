@@ -282,7 +282,7 @@ class DirtLayer {
   setHighlight(value) {
     this.highlighted=value;
     this.draw();
-    this.material.opacity=value?.88:1;
+    this.material.opacity = value ? 0.88 : 1;
   }
 
   dispose() {
