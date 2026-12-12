@@ -252,6 +252,10 @@ try {
   await page.keyboard.press("1");
   assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"water","Key 1 did not select water");
   assert.equal(await page.locator("#btnWater").getAttribute("aria-pressed"),"true","Water icon did not receive the active state");
+  await page.locator("#btnBrush").click();
+  assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"brush","Clicking the brush arc node did not select it");
+  await page.locator("#btnWater").click();
+  assert.equal(await page.locator("#toolWheel").getAttribute("data-active-tool"),"water","Clicking the water arc node did not select it");
   const canvasBox=await page.locator("#cleanCanvas").boundingBox();
   let hoveredPart="";
   for (const point of [
