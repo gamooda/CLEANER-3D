@@ -12,7 +12,8 @@ const gameplayModel=models.find(model=>model.apiId==="CoffeeTable_01");
 const completedModel=models.find(model=>model.apiId==="Barrel_02");
 assert.ok(gameplayModel?.localTexturedAsset,"Coffee Table 01 must have a local GLB with original textures");
 assert.ok(completedModel?.localTexturedAsset,"Barrel 02 must have a local GLB with original textures");
-const completedRecords=models.filter(model=>model.id!==gameplayModel.id&&model.id!==completedModel.id).map(model=>({
+const gameplayIndex=models.findIndex(model=>model.id===gameplayModel.id);
+const completedRecords=models.filter((model,index)=>index<gameplayIndex||model.id===completedModel.id).map(model=>({
   id:model.id,
   title:model.title,
   source:model.source,
@@ -189,7 +190,8 @@ try {
 
   console.log("HEADLESS_STAGE: dismissing first-run tutorial");
   await page.locator("#tutSkip").click({timeout:3000});
-  await page.locator("#tutPopover").waitFor({state:"hidden",timeout:3000});
+  await page.waitForFunction(()=>!document.getElementById("tutPopover")?.classList.contains("active"),null,{timeout:3000});
+  await page.waitForFunction(()=>!document.getElementById("tutDimmer")?.classList.contains("active"),null,{timeout:3000});
   console.log("HEADLESS_STAGE: opening collection");
   await page.locator("#collectionBtn").click({timeout:5000});
   await page.locator(".collection-view").first().waitFor({state:"visible",timeout:10000});
