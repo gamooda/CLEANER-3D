@@ -1536,29 +1536,30 @@ function refreshStats(notify=true) {
     }
   }
   const hint=$("liveInstruction");
+  const hintText=$("liveInstructionText");
   const hintIcon=$("instructionIcon");
   const waterIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l4.9 4.9a6.9 6.9 0 1 1-9.8 0z"/><path d="M9 15.5c.5 1.2 1.5 1.8 3 1.8"/></svg>';
   const brushIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m18 3 3 3-9 9-3-3 9-9z"/><path d="M9 12 5 16c-1.5 1.5-2 3.5-2 5 1.5 0 3.5-.5 5-2l4-4"/></svg>';
   const completeIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
   hint.classList.remove("is-water","is-dry","is-complete");
   if (currentIsPreview) {
-    hint.textContent="Очищенный экспонат из коллекции • чистый вид";
+    hintText.textContent="Очищенный экспонат из коллекции • чистый вид";
     hint.classList.add("is-complete");
     if (hintIcon) hintIcon.innerHTML=completeIcon;
   } else if (stats.total&&stats.pct===100) {
-    hint.textContent="Предмет полностью очищен • 100%";
+    hintText.textContent="Предмет полностью очищен • 100%";
     hint.classList.add("is-complete");
     if (hintIcon) hintIcon.innerHTML=completeIcon;
   } else if (stats.wet>0&&currentTool==="water") {
-    hint.textContent="Грязь размокла — выберите «Чистку»";
+    hintText.textContent="Грязь размокла — выберите «Чистку»";
     hint.classList.add("is-water");
     if (hintIcon) hintIcon.innerHTML=waterIcon;
   } else if (currentTool==="water") {
-    hint.textContent="ЛКМ — размачивать корку • ПКМ — вращать • колесо — зум";
+    hintText.textContent="ЛКМ — размачивать корку • ПКМ — вращать • колесо — зум";
     hint.classList.add("is-water");
     if (hintIcon) hintIcon.innerHTML=waterIcon;
   } else {
-    hint.textContent="ЛКМ — счищать размокшую грязь • ПКМ — вращать";
+    hintText.textContent="ЛКМ — счищать размокшую грязь • ПКМ — вращать";
     if (hintIcon) hintIcon.innerHTML=brushIcon;
   }
   return stats;
