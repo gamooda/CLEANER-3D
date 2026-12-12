@@ -8,21 +8,39 @@ const root=process.cwd();
 const catalog=JSON.parse(await readFile(resolve(root,"catalog.json"),"utf8"));
 const models=catalog.models||[];
 assert.ok(models.length>=7,"Catalog has too few models");
-const completedModel=models[0];
-const gameplayModel=models.find(model=>model.id!==completedModel.id);
-assert.ok(gameplayModel,"A second model is required for gameplay validation");
-const completedRecord={
-  id:completedModel.id,
-  title:completedModel.title,
-  source:completedModel.source,
-  sourceUrl:completedModel.sourceUrl,
-  apiId:completedModel.apiId,
-  asset:completedModel.asset,
-  include:completedModel.include,
-  triangles:completedModel.triangles,
-  category:completedModel.category,
-  thumbnail:completedModel.thumbnail
-};
+const gameplayModel=models.find(model=>model.apiId==="CoffeeTable_01");
+const completedModel=models.find(model=>model.apiId==="Barrel_02");
+assert.ok(gameplayModel?.localTexturedAsset,"Coffee Table 01 must have a local GLB with original textures");
+assert.ok(completedModel?.localTexturedAsset,"Barrel 02 must have a local GLB with original textures");
+const completedRecords=models.filter(model=>model.id!==gameplayModel.id&&model.id!==completedModel.id).map(model=>({
+  id:model.id,
+  title:model.title,
+  source:model.source,
+  sourceUrl:model.sourceUrl,
+  apiId:model.apiId,
+  asset:model.asset,
+  localTexturedAsset:model.localTexturedAsset||"",
+  include:model.include,
+  triangles:model.triangles,
+  category:model.category,
+  thumbnail:model.thumbnail
+}));
+async function validateTexturedGlb(assetPath) {
+  const bytes=await readFile(resolve(root,assetPath));
+  assert.equal(bytes.toString("ascii",0,4),"glTF","Local original-texture cache is not a GLB");
+  const jsonLength=bytes.readUInt32LE(12);
+  const document=JSON.parse(bytes.subarray(20,20+jsonLength).toString("utf8").trim());
+  assert.ok((document.images||[]).length>0,"Textured GLB has no embedded images");
+  assert.ok((document.textures||[]).length>0,"Textured GLB has no glTF textures");
+  assert.ok((document.materials||[]).some(material=>material.pbrMetallicRoughness?.baseColorTexture),"Textured GLB has no original baseColorTexture");
+  assert.ok(document.images.some(image=>Number.isInteger(image.bufferView)&&String(image.mimeType||"").startsWith("image/")),"Diffuse images are not embedded into the GLB");
+  assert.ok(!(document.images||[]).some(image=>image.uri),"Textured GLB still has external image dependencies");
+  return {asset:assetPath,images:document.images.length,textures:document.textures.length};
+}
+const embeddedTextureChecks=await Promise.all([
+  validateTexturedGlb(gameplayModel.localTexturedAsset),
+  validateTexturedGlb(completedModel.localTexturedAsset)
+]);
 const watchdog=setTimeout(()=>{
   console.error("HEADLESS_TEST_WATCHDOG: browser test exceeded 45 seconds");
   process.exit(2);
@@ -122,9 +140,9 @@ try {
     if (response.status()>=400&&!optionalMap) badResponses.push(url+" ("+response.status()+")");
     if (response.status()>=400&&optionalMap) warnings.push("Optional PBR texture HTTP "+response.status()+": "+url);
   });
-  await page.addInitScript(record=>{
-    localStorage.setItem("cleaner3d.completed.v2",JSON.stringify([record]));
-  },completedRecord);
+  await page.addInitScript(records=>{
+    localStorage.setItem("cleaner3d.completed.v2",JSON.stringify(records));
+  },completedRecords);
   console.log("HEADLESS_STAGE: opening local game page");
   await page.goto("http://127.0.0.1:"+address.port+"/",{waitUntil:"domcontentloaded",timeout:15000});
   await page.locator("#startBtn").waitFor({state:"visible",timeout:10000});
@@ -167,7 +185,7 @@ try {
   assert.equal(gameplay.overlayVisible,false,"Gameplay loading overlay remained visible");
   assert.equal(gameplay.progressLabel,"Готово","Gameplay loading state did not complete");
   assert.equal(gameplay.progressPercent,"100%","Gameplay progress did not reach 100%");
-  assert.ok(gameplayElapsed<15000,"Textured gameplay model took too long to load: "+gameplayElapsed+" ms");
+  assert.ok(gameplayElapsed<10000,"Textured gameplay model took too long to load: "+gameplayElapsed+" ms");
 
   await page.locator("#collectionBtn").click();
   await page.locator(".collection-view").first().waitFor({state:"visible",timeout:5000});
@@ -176,7 +194,8 @@ try {
     timeout:15000
   });
   const previewStarted=Date.now();
-  await page.locator(".collection-view").first().click();
+  const barrelCard=page.locator(".collection-card").filter({hasText:completedModel.title});
+  await barrelCard.locator(".collection-view").click();
   await previewComplete;
   const previewElapsed=Date.now()-previewStarted;
   const preview=await page.evaluate(()=>{
@@ -206,16 +225,16 @@ try {
   assert.equal(preview.maskResolution,0,"Clean collection preview unexpectedly created a dirt mask");
   assert.equal(preview.overlayVisible,false,"Collection preview loading overlay remained visible");
   assert.equal(preview.progressPercent,"100%","Collection preview did not reach 100%");
-  assert.ok(previewElapsed<15000,"Collection preview took too long to load: "+previewElapsed+" ms");
+  assert.ok(previewElapsed<10000,"Collection preview took too long to load: "+previewElapsed+" ms");
 
-  const diffuseRequests=requests.filter(url=>/(?:_diff_|_albedo_|_base_?color_)/i.test(url));
-  assert.ok(diffuseRequests.some(url=>url.includes(completedModel.apiId)),"Collection preview did not request its original diffuse map");
-  assert.ok(diffuseRequests.some(url=>url.includes(gameplayModel.apiId)),"Gameplay did not request its original diffuse map");
+  const texturedCacheRequests=requests.filter(url=>url.includes("/assets/models/textured-cache/"));
+  assert.ok(texturedCacheRequests.some(url=>url.endsWith(gameplayModel.localTexturedAsset)),"Gameplay did not load the original textured Coffee Table GLB");
+  assert.ok(texturedCacheRequests.some(url=>url.endsWith(completedModel.localTexturedAsset)),"Collection did not load the original textured Barrel GLB");
   assert.deepEqual(errors,[],"Browser console contains errors: "+errors.join(" | "));
   assert.deepEqual(missing,[],"Browser received 404 responses: "+missing.join(" | "));
   assert.deepEqual(badResponses,[],"Browser received failed HTTP responses: "+badResponses.join(" | "));
   assert.deepEqual(failedRequests,[],"Browser requests failed: "+failedRequests.join(" | "));
-  assert.ok(!requests.some(url=>url.includes("assets/models/fast-start")),"Texture-free local GLB was still requested");
+  assert.ok(!requests.some(url=>url.includes("assets/models/fast-start")),"Obsolete texture-free GLB was still requested");
   assert.ok(!requests.some(url=>url.includes("api.polyhaven.com")),"Catalog manifest unexpectedly required a live API request");
   console.log(JSON.stringify({
     status:"passed",
@@ -223,7 +242,8 @@ try {
     gameplay,
     previewElapsedMs:previewElapsed,
     preview,
-    diffuseRequests,
+    embeddedTextureChecks,
+    texturedCacheRequests,
     consoleErrors:errors,
     consoleWarnings:warnings,
     notFound:missing,
