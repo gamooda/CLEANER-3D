@@ -731,14 +731,16 @@ function fitModel(root,item) {
 }
 
 function showLoading(visible,message="Загрузка модели…",progress=null) {
-  $("loadLabel").textContent = message;
+  if (visible) {
+    $("loadLabel").textContent = message;
+    const fill = $("loadProgressFill");
+    const percent = $("loadPercent");
+    if (fill) fill.style.width = progress === null ? "28%" : Math.max(0,Math.min(100,progress)) + "%";
+    if (percent) percent.textContent = progress === null ? "" : Math.round(progress) + "%";
+    $("loadOverlay").classList.toggle("has-progress",progress !== null);
+  }
   $("loadOverlay").classList.toggle("visible",visible);
   document.body.classList.toggle("is-model-loading",visible);
-  const fill = $("loadProgressFill");
-  const percent = $("loadPercent");
-  if (fill) fill.style.width = progress === null ? "28%" : Math.max(0,Math.min(100,progress)) + "%";
-  if (percent) percent.textContent = progress === null ? "" : Math.round(progress) + "%";
-  $("loadOverlay").classList.toggle("has-progress",progress !== null);
 }
 
 function updateCaption(item) {
