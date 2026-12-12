@@ -73,7 +73,7 @@ jobs:
           assert "part.remaining/part.total<=.02" in source, "Details must auto-complete at 98 percent"
           assert "function getPartForFace(faceIndex)" in source, "Hover detail lookup is missing"
           assert "function renderPartProgress(rebuild=false)" in source, "Part progress list is missing"
-          assert "function flashCompletedPart(part)" in source, "Completed part highlight is missing"
+          assert "part.flashUntil=performance.now()+1000" in source and "part?.flashUntil>performance.now()" in source, "Localized completed part highlight is missing"
           assert "triggerToast(message,type=" in source, "Typed game notifications are missing"
           html = Path("index.html").read_text(encoding="utf-8")
           styles = Path("style.css").read_text(encoding="utf-8")
