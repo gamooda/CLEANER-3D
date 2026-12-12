@@ -31,6 +31,10 @@ let currentIsPreview = false;
 let painting = false;
 let paintPointerId = null;
 let rightPointer = null;
+let middlePointer = null;
+let lastPointerClient = null;
+let cameraFocusMotion = null;
+let toolFeedbackTimer = 0;
 let lastReportedPercent = 0;
 let toastTimer = 0;
 let ratioTimer = 0;
@@ -92,13 +96,13 @@ scene.add(modelPivot);
 const controls = new OrbitControls(camera,renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = .075;
-controls.enablePan = false;
+controls.enablePan = true;
 controls.enableZoom = false;
 controls.minPolarAngle = .08;
 controls.maxPolarAngle = Math.PI - .08;
 controls.rotateSpeed = .72;
-controls.mouseButtons.LEFT = THREE.MOUSE.PAN;
-controls.mouseButtons.MIDDLE = THREE.MOUSE.DOLLY;
+controls.mouseButtons.LEFT = null;
+controls.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
 controls.mouseButtons.RIGHT = THREE.MOUSE.ROTATE;
 controls.target.set(0,0,0);
 controls.update();
@@ -540,6 +544,7 @@ function fitModel(root,item) {
   )*1.06;
   baseDistance = THREE.MathUtils.clamp(fitDistance,1.8,5.2);
   targetDistance = baseDistance;
+  cameraFocusMotion=null;
   camera.position.set(baseDistance*.46,baseDistance*.34,baseDistance*.82);
   camera.position.setLength(baseDistance);
   controls.target.set(0,0,0);
@@ -928,6 +933,55 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
   }
 }
 
+function focusCameraAtPointer(clientX,clientY,zoom=true) {
+  if (!currentModelRoot) return false;
+  const rect=canvas.getBoundingClientRect();
+  if (!rect.width||!rect.height) return false;
+  pointerNdc.x=((clientX-rect.left)/rect.width)*2-1;
+  pointerNdc.y=-((clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(pointerNdc,camera);
+  const targets=[];
+  currentModelRoot.traverse(node=>{
+    if (node.isMesh&&node.name!=="FullSurfaceDirt"&&node.visible) targets.push(node);
+  });
+  const hits=raycaster.intersectObjects(targets,false);
+  if (!hits.length) return false;
+  animateCameraFocus(hits[0].point,zoom);
+  return true;
+}
+
+function animateCameraFocus(point,zoom=true) {
+  const startTarget=controls.target.clone();
+  const startCamera=camera.position.clone();
+  const delta=point.clone().sub(startTarget);
+  const currentDistance=camera.position.distanceTo(controls.target);
+  cameraFocusMotion={
+    start:performance.now(),
+    duration:620,
+    fromTarget:startTarget,
+    toTarget:point.clone(),
+    fromCamera:startCamera,
+    toCamera:startCamera.clone().add(delta)
+  };
+  if (zoom) targetDistance=THREE.MathUtils.clamp(currentDistance*.56,controls.minDistance,controls.maxDistance);
+}
+
+function resetCamera() {
+  if (!currentModelRoot) return;
+  animateCameraFocus(new THREE.Vector3(0,0,0),false);
+  targetDistance=baseDistance;
+  triggerToast("Общий план модели");
+}
+
+function toolFeedback() {
+  const wheel=$("toolWheel");
+  wheel.classList.remove("is-working");
+  void wheel.offsetWidth;
+  wheel.classList.add("is-working");
+  clearTimeout(toolFeedbackTimer);
+  toolFeedbackTimer=window.setTimeout(()=>wheel.classList.remove("is-working"),260);
+}
+
 function getPointerHit(event) {
   const rect=canvas.getBoundingClientRect();
   pointerNdc.x=((event.clientX-rect.left)/rect.width)*2-1;
@@ -1007,7 +1061,7 @@ function interactWithHit(hit) {
     triggerToast("Сухая грязь не счищается — сначала размочите её водой");
     dryToastCooldown=performance.now()+1200;
   }
-  if (result.changed) refreshStats(true);
+  if (result.changed) { toolFeedback(); refreshStats(true); }
 }
 
 function triggerWave(hit) {
@@ -1033,6 +1087,9 @@ function chooseTool(tool) {
   $("btnWater").classList.toggle("selected",tool==="water");
   $("btnBrush").classList.toggle("selected",tool==="brush");
   $("hubActiveName").textContent=tool==="water"?"Вода":"Чистка";
+  $("toolWheel").dataset.activeTool=tool;
+  $("btnWater").setAttribute("aria-pressed",String(tool==="water"));
+  $("btnBrush").setAttribute("aria-pressed",String(tool==="brush"));
   customCursor.classList.toggle("tool-water",tool==="water");
   customCursor.classList.toggle("tool-brush",tool==="brush");
   $("cursorIconSlot").innerHTML=tool==="water"?iconWaterSVG:iconBrushSVG;
@@ -1053,6 +1110,13 @@ function animate() {
   const now=performance.now();
   const delta=Math.min(.05,(now-lastFrameTime)/1000);
   lastFrameTime=now;
+  if (cameraFocusMotion) {
+    const progress=Math.min(1,(now-cameraFocusMotion.start)/cameraFocusMotion.duration);
+    const eased=progress*progress*(3-2*progress);
+    controls.target.lerpVectors(cameraFocusMotion.fromTarget,cameraFocusMotion.toTarget,eased);
+    camera.position.lerpVectors(cameraFocusMotion.fromCamera,cameraFocusMotion.toCamera,eased);
+    if (progress>=1) cameraFocusMotion=null;
+  }
   const viewDirection=camera.position.clone().sub(controls.target);
   const currentDistance=viewDirection.length();
   const nextDistance=THREE.MathUtils.damp(currentDistance,targetDistance,8,delta);
@@ -1087,17 +1151,36 @@ animate();
 
 canvas.addEventListener("wheel",event=>{
   event.preventDefault();
+  if (event.altKey) {
+    chooseTool(event.deltaY<0?"water":"brush");
+    return;
+  }
   targetDistance=THREE.MathUtils.clamp(targetDistance*Math.exp(event.deltaY*.00115),controls.minDistance,controls.maxDistance);
 },{passive:false});
 
+
+window.addEventListener("pointerdown",event=>{
+  if (event.target===canvas&&event.button===2) {
+    controls.mouseButtons.RIGHT=event.shiftKey?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;
+  }
+},true);
+window.addEventListener("pointerup",event=>{
+  if (event.button===2) controls.mouseButtons.RIGHT=THREE.MOUSE.ROTATE;
+},true);
+
 canvas.addEventListener("pointerdown",event=>{
+  lastPointerClient={x:event.clientX,y:event.clientY};
   if (event.button===2) {
-    rightPointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+    rightPointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false,pan:event.shiftKey};
     return;
   }
-  if (event.button!==0) return;
+  if (event.button===1) {
+    middlePointer={id:event.pointerId,x:event.clientX,y:event.clientY,moved:false};
+    return;
+  }
+  if (event.button!==0||event.detail>=2) return;
   const hit=getPointerHit(event);
-  if (!hit || !hit.uv) return;
+  if (!hit||!hit.uv) return;
   painting=true;
   paintPointerId=event.pointerId;
   if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
@@ -1106,34 +1189,70 @@ canvas.addEventListener("pointerdown",event=>{
 });
 
 canvas.addEventListener("pointermove",event=>{
-  if (rightPointer && rightPointer.id===event.pointerId) {
+  lastPointerClient={x:event.clientX,y:event.clientY};
+  if (rightPointer&&rightPointer.id===event.pointerId) {
     if (Math.hypot(event.clientX-rightPointer.x,event.clientY-rightPointer.y)>4) rightPointer.moved=true;
   }
-  if (painting && paintPointerId===event.pointerId) interactWithHit(getPointerHit(event));
+  if (middlePointer&&middlePointer.id===event.pointerId) {
+    if (Math.hypot(event.clientX-middlePointer.x,event.clientY-middlePointer.y)>4) middlePointer.moved=true;
+  }
+  if (painting&&paintPointerId===event.pointerId) interactWithHit(getPointerHit(event));
 });
 
 canvas.addEventListener("pointerup",event=>{
-  if (event.button===2 && rightPointer && rightPointer.id===event.pointerId) {
-    const click=!rightPointer.moved;
+  if (event.button===2&&rightPointer&&rightPointer.id===event.pointerId) {
+    const click=!rightPointer.moved&&!rightPointer.pan;
     rightPointer=null;
     if (click) triggerWave(getPointerHit(event));
   }
-  if (event.button===0 && paintPointerId===event.pointerId) {
+  if (event.button===1&&middlePointer&&middlePointer.id===event.pointerId) {
+    const click=!middlePointer.moved;
+    middlePointer=null;
+    if (click) focusCameraAtPointer(event.clientX,event.clientY,true);
+  }
+  if (event.button===0&&paintPointerId===event.pointerId) {
     painting=false;
     paintPointerId=null;
     customCursor.classList.remove("is-down");
-    if (canvas.hasPointerCapture && canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    if (canvas.hasPointerCapture&&canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
   }
+});
+
+canvas.addEventListener("dblclick",event=>{
+  event.preventDefault();
+  focusCameraAtPointer(event.clientX,event.clientY,true);
 });
 
 canvas.addEventListener("pointercancel",()=>{
   painting=false;
   paintPointerId=null;
   rightPointer=null;
+  middlePointer=null;
   customCursor.classList.remove("is-down");
 });
 canvas.addEventListener("contextmenu",event=>event.preventDefault());
 canvas.addEventListener("auxclick",event=>{if(event.button===1)event.preventDefault();});
+
+window.addEventListener("keydown",event=>{
+  if (event.altKey||event.ctrlKey||event.metaKey) return;
+  const tag=event.target?.tagName?.toLowerCase();
+  if (tag==="input"||tag==="textarea"||event.target?.isContentEditable) return;
+  if (event.key==="1") { chooseTool("water"); event.preventDefault(); }
+  else if (event.key==="2") { chooseTool("brush"); event.preventDefault(); }
+  else if (event.key.toLowerCase()==="f") {
+    const point=lastPointerClient||{x:canvas.clientWidth/2,y:canvas.clientHeight/2};
+    const x=point.x>canvas.getBoundingClientRect().left?point.x:canvas.getBoundingClientRect().left+point.x;
+    const y=point.y>canvas.getBoundingClientRect().top?point.y:canvas.getBoundingClientRect().top+point.y;
+    focusCameraAtPointer(x,y,true);
+    event.preventDefault();
+  } else if (event.key.toLowerCase()==="r") {
+    resetCamera();
+    event.preventDefault();
+  }
+});
+
+$("resetCameraBtn")?.addEventListener("click",resetCamera);
+
 
 window.addEventListener("mousemove",event=>{
   customCursor.style.transform="translate3d("+event.clientX+"px,"+event.clientY+"px,0)";
