@@ -1,6 +1,7 @@
 {
   "source": "Poly Haven API /assets?t=models and /files/{id}",
   "license": "CC0-1.0",
+  "maxBasePolygons": 12000,
   "maxTriangles": 25000,
   "textureResolution": "1k",
   "models": [
@@ -108,6 +109,63 @@
       "fastVerified": true
     },
     {
+      "id": "round-spectacles",
+      "apiId": "round_spectacles",
+      "title": "Round Spectacles",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/round_spectacles",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/round_spectacles/round_spectacles_1k.gltf",
+      "include": {
+        "textures/round_spectacles_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/round_spectacles/round_spectacles_nor_gl_1k.jpg",
+        "textures/round_spectacles_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/round_spectacles/round_spectacles_diff_1k.jpg",
+        "textures/round_spectacles_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/round_spectacles/round_spectacles_arm_1k.jpg",
+        "round_spectacles.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/round_spectacles/round_spectacles.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 11810,
+      "category": "Apparel & Personal Items/Accessories/Eyewear",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/round_spectacles.png?width=256&height=256&format=webp&v=21c21bae",
+      "fastStart": false
+    },
+    {
+      "id": "seadogs-compass",
+      "apiId": "seadogs_compass",
+      "title": "Seadogs Compass",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/seadogs_compass",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/seadogs_compass/seadogs_compass_1k.gltf",
+      "include": {
+        "textures/seadogs_compass_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/seadogs_compass/seadogs_compass_nor_gl_1k.jpg",
+        "textures/seadogs_compass_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/seadogs_compass/seadogs_compass_diff_1k.jpg",
+        "textures/seadogs_compass_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/seadogs_compass/seadogs_compass_arm_1k.jpg",
+        "seadogs_compass.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/seadogs_compass/seadogs_compass.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 11645,
+      "category": "Apparel & Personal Items/Accessories/Nautical Instruments",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/seadogs_compass.png?width=256&height=256&format=webp&v=92b1abec",
+      "fastStart": false
+    },
+    {
+      "id": "digital-wrist-watch",
+      "apiId": "digital_wrist_watch",
+      "title": "Digital Wrist Watch",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/digital_wrist_watch",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/digital_wrist_watch/digital_wrist_watch_1k.gltf",
+      "include": {
+        "textures/digital_wrist_watch_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/digital_wrist_watch/digital_wrist_watch_nor_gl_1k.jpg",
+        "textures/digital_wrist_watch_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/digital_wrist_watch/digital_wrist_watch_diff_1k.jpg",
+        "textures/digital_wrist_watch_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/digital_wrist_watch/digital_wrist_watch_arm_1k.jpg",
+        "digital_wrist_watch.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/digital_wrist_watch/digital_wrist_watch.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 10390,
+      "category": "Apparel & Personal Items/Accessories/Watches & Timepieces",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/digital_wrist_watch.png?width=256&height=256&format=webp&v=34438953",
+      "fastStart": false
+    },
+    {
       "id": "garden-gloves-01",
       "apiId": "garden_gloves_01",
       "title": "Garden Gloves 01",
@@ -127,6 +185,44 @@
       "fastStart": false
     },
     {
+      "id": "life-jacket",
+      "apiId": "life_jacket",
+      "title": "Life Jacket",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/life_jacket",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/life_jacket/life_jacket_1k.gltf",
+      "include": {
+        "textures/life_jacket_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/life_jacket/life_jacket_nor_gl_1k.jpg",
+        "textures/life_jacket_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/life_jacket/life_jacket_diff_1k.jpg",
+        "textures/life_jacket_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/life_jacket/life_jacket_arm_1k.jpg",
+        "life_jacket.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/life_jacket/life_jacket.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 8968,
+      "category": "Apparel & Personal Items/Clothing & Footwear/Safety Gear",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/life_jacket.png?width=256&height=256&format=webp&v=b1417f23",
+      "fastStart": false
+    },
+    {
+      "id": "fishermans-hat",
+      "apiId": "fishermans_hat",
+      "title": "Fishermans Hat",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/fishermans_hat",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fishermans_hat/fishermans_hat_1k.gltf",
+      "include": {
+        "textures/fishermans_hat_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fishermans_hat/fishermans_hat_nor_gl_1k.jpg",
+        "textures/fishermans_hat_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fishermans_hat/fishermans_hat_diff_1k.jpg",
+        "textures/fishermans_hat_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fishermans_hat/fishermans_hat_arm_1k.jpg",
+        "fishermans_hat.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/fishermans_hat/fishermans_hat.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 10304,
+      "category": "Apparel & Personal Items/Headwear",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/fishermans_hat.png?width=256&height=256&format=webp&v=7ff26ca6",
+      "fastStart": false
+    },
+    {
       "id": "medical-tape",
       "apiId": "medical_tape",
       "title": "Medical Tape",
@@ -143,6 +239,25 @@
       "triangles": 1408,
       "category": "Apparel & Personal Items/Mobility & Medical",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/medical_tape.png?width=256&height=256&format=webp&v=1d995d96",
+      "fastStart": false
+    },
+    {
+      "id": "vintage-crutches-01",
+      "apiId": "vintage_crutches_01",
+      "title": "Vintage Crutches 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/vintage_crutches_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_crutches_01/vintage_crutches_01_1k.gltf",
+      "include": {
+        "textures/vintage_crutches_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_crutches_01/vintage_crutches_01_nor_gl_1k.jpg",
+        "vintage_crutches_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/vintage_crutches_01/vintage_crutches_01.bin",
+        "textures/vintage_crutches_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_crutches_01/vintage_crutches_01_arm_1k.jpg",
+        "textures/vintage_crutches_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_crutches_01/vintage_crutches_01_diff_1k.jpg"
+      },
+      "fileFormat": "gltf",
+      "triangles": 10628,
+      "category": "Apparel & Personal Items/Mobility & Medical/Crutches",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_crutches_01.png?width=256&height=256&format=webp&v=978f067a",
       "fastStart": false
     },
     {
@@ -203,44 +318,6 @@
       "fastStart": false
     },
     {
-      "id": "plastic-container",
-      "apiId": "plastic_container",
-      "title": "Plastic Container",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/plastic_container",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_container/plastic_container_1k.gltf",
-      "include": {
-        "textures/plastic_container_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_container/plastic_container_nor_gl_1k.jpg",
-        "textures/plastic_container_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_container/plastic_container_diff_1k.jpg",
-        "textures/plastic_container_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_container/plastic_container_arm_1k.jpg",
-        "plastic_container.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/plastic_container/plastic_container.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 4070,
-      "category": "Containers & Storage/Boxes & Crates/Bins",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_container.png?width=256&height=256&format=webp&v=66283f25",
-      "fastStart": false
-    },
-    {
-      "id": "plastic-crate-02",
-      "apiId": "plastic_crate_02",
-      "title": "Plastic Crate 02",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/plastic_crate_02",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_crate_02/plastic_crate_02_1k.gltf",
-      "include": {
-        "textures/plastic_crate_02_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_02/plastic_crate_02_nor_gl_1k.jpg",
-        "textures/plastic_crate_02_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_02/plastic_crate_02_diff_1k.jpg",
-        "textures/plastic_crate_02_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_crate_02/plastic_crate_02_arm_1k.jpg",
-        "plastic_crate_02.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/plastic_crate_02/plastic_crate_02.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 5840,
-      "category": "Containers & Storage/Boxes & Crates/Plastic Crates",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_crate_02.png?width=256&height=256&format=webp&v=e6f7ff77",
-      "fastStart": false
-    },
-    {
       "id": "CheeseBox-01",
       "apiId": "CheeseBox_01",
       "title": "CheeseBox_01",
@@ -276,28 +353,6 @@
       "triangles": 5476,
       "category": "Containers & Storage/Cans, Tins & Bottles/Aerosol & Spray Cans",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/lubricant_spray.png?width=256&height=256&format=webp&v=81e22d1d",
-      "fastStart": false
-    },
-    {
-      "id": "spray-paint-bottles",
-      "apiId": "spray_paint_bottles",
-      "title": "Spray Paint Bottles",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/spray_paint_bottles",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/spray_paint_bottles/spray_paint_bottles_1k.gltf",
-      "include": {
-        "textures/spray_paint_bottles_dirty_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spray_paint_bottles/spray_paint_bottles_dirty_nor_gl_1k.jpg",
-        "textures/spray_paint_bottles_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spray_paint_bottles/spray_paint_bottles_arm_1k.jpg",
-        "textures/spray_paint_bottles_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spray_paint_bottles/spray_paint_bottles_diff_1k.jpg",
-        "textures/spray_paint_bottles_dirty_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spray_paint_bottles/spray_paint_bottles_dirty_arm_1k.jpg",
-        "spray_paint_bottles.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/spray_paint_bottles/spray_paint_bottles.bin",
-        "textures/spray_paint_bottles_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spray_paint_bottles/spray_paint_bottles_nor_gl_1k.jpg",
-        "textures/spray_paint_bottles_dirty_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/spray_paint_bottles/spray_paint_bottles_dirty_diff_1k.jpg"
-      },
-      "fileFormat": "gltf",
-      "triangles": 5040,
-      "category": "Containers & Storage/Cans, Tins & Bottles/Aerosol & Spray Cans",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/spray_paint_bottles.png?width=256&height=256&format=webp&v=fb3d867e",
       "fastStart": false
     },
     {
@@ -453,103 +508,22 @@
       "fastStart": false
     },
     {
-      "id": "propane-tank",
-      "apiId": "propane_tank",
-      "title": "Propane Tank",
+      "id": "metal-jerrycan-green",
+      "apiId": "metal_jerrycan_green",
+      "title": "Metal Jerrycan Green",
       "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/propane_tank",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/propane_tank/propane_tank_1k.gltf",
+      "sourceUrl": "https://polyhaven.com/a/metal_jerrycan_green",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_jerrycan_green/metal_jerrycan_green_1k.gltf",
       "include": {
-        "textures/propane_tank_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_tank/propane_tank_nor_gl_1k.jpg",
-        "textures/propane_tank_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_tank/propane_tank_diff_1k.jpg",
-        "textures/propane_tank_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_tank/propane_tank_arm_1k.jpg",
-        "propane_tank.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/propane_tank/propane_tank.bin"
+        "textures/metal_jerrycan_green_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan_green/metal_jerrycan_green_nor_gl_1k.jpg",
+        "textures/metal_jerrycan_green_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan_green/metal_jerrycan_green_diff_1k.jpg",
+        "textures/metal_jerrycan_green_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_jerrycan_green/metal_jerrycan_green_arm_1k.jpg",
+        "metal_jerrycan_green.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_jerrycan_green/metal_jerrycan_green.bin"
       },
       "fileFormat": "gltf",
-      "triangles": 5238,
-      "category": "Containers & Storage/Tanks & Jerrycans/Gas Cylinders",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/propane_tank.png?width=256&height=256&format=webp&v=53ed8da8",
-      "fastStart": false
-    },
-    {
-      "id": "plastic-jerrycan",
-      "apiId": "plastic_jerrycan",
-      "title": "Plastic Jerrycan",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/plastic_jerrycan",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_jerrycan/plastic_jerrycan_1k.gltf",
-      "include": {
-        "textures/plastic_jerrycan_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_jerrycan/plastic_jerrycan_nor_gl_1k.jpg",
-        "textures/plastic_jerrycan_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_jerrycan/plastic_jerrycan_diff_1k.jpg",
-        "textures/plastic_jerrycan_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_jerrycan/plastic_jerrycan_arm_1k.jpg",
-        "plastic_jerrycan.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/plastic_jerrycan/plastic_jerrycan.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 7348,
+      "triangles": 9636,
       "category": "Containers & Storage/Tanks & Jerrycans/Jerrycans",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_jerrycan.png?width=256&height=256&format=webp&v=3e997a4a",
-      "fastStart": false
-    },
-    {
-      "id": "katana-stand-01",
-      "apiId": "katana_stand_01",
-      "title": "Katana Stand 01",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/katana_stand_01",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/katana_stand_01/katana_stand_01_1k.gltf",
-      "include": {
-        "katana_stand_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/katana_stand_01/katana_stand_01.bin",
-        "textures/katana_stand_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/katana_stand_01/katana_stand_01_nor_gl_1k.jpg",
-        "textures/katana_stand_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/katana_stand_01/katana_stand_01_arm_1k.jpg",
-        "textures/katana_stand_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/katana_stand_01/katana_stand_01_diff_1k.jpg"
-      },
-      "fileFormat": "gltf",
-      "triangles": 3780,
-      "category": "Decor & Art/Ornaments/Display Pieces",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/katana_stand_01.png?width=256&height=256&format=webp&v=f4a2b0a9",
-      "fastStart": false
-    },
-    {
-      "id": "standing-picture-frame-01",
-      "apiId": "standing_picture_frame_01",
-      "title": "Standing Picture Frame 01",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/standing_picture_frame_01",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/standing_picture_frame_01/standing_picture_frame_01_1k.gltf",
-      "include": {
-        "textures/standing_picture_frame_01_artwork_rough_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_picture_frame_01/standing_picture_frame_01_artwork_rough_1k.jpg",
-        "textures/standing_picture_frame_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_picture_frame_01/standing_picture_frame_01_nor_gl_1k.jpg",
-        "standing_picture_frame_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/standing_picture_frame_01/standing_picture_frame_01.bin",
-        "textures/standing_picture_frame_01_artwork_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_picture_frame_01/standing_picture_frame_01_artwork_diff_1k.jpg",
-        "textures/standing_picture_frame_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_picture_frame_01/standing_picture_frame_01_arm_1k.jpg",
-        "textures/standing_picture_frame_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_picture_frame_01/standing_picture_frame_01_diff_1k.jpg",
-        "textures/standing_picture_frame_01_artwork_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_picture_frame_01/standing_picture_frame_01_artwork_nor_gl_1k.jpg"
-      },
-      "fileFormat": "gltf",
-      "triangles": 1634,
-      "category": "Decor & Art/Ornaments/Display Pieces",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/standing_picture_frame_01.png?width=256&height=256&format=webp&v=6a15215a",
-      "fastStart": false
-    },
-    {
-      "id": "standing-picture-frame-02",
-      "apiId": "standing_picture_frame_02",
-      "title": "Standing Picture Frame 02",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/standing_picture_frame_02",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/standing_picture_frame_02/standing_picture_frame_02_1k.gltf",
-      "include": {
-        "textures/standing_picture_frame_02_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_picture_frame_02/standing_picture_frame_02_nor_gl_1k.jpg",
-        "textures/standing_picture_frame_02_artwork_rough_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_picture_frame_02/standing_picture_frame_02_artwork_rough_1k.jpg",
-        "textures/standing_picture_frame_02_artwork_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_picture_frame_02/standing_picture_frame_02_artwork_diff_1k.jpg",
-        "standing_picture_frame_02.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/standing_picture_frame_02/standing_picture_frame_02.bin",
-        "textures/standing_picture_frame_02_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_picture_frame_02/standing_picture_frame_02_arm_1k.jpg",
-        "textures/standing_picture_frame_02_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/standing_picture_frame_02/standing_picture_frame_02_diff_1k.jpg"
-      },
-      "fileFormat": "gltf",
-      "triangles": 2986,
-      "category": "Decor & Art/Ornaments/Display Pieces",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/standing_picture_frame_02.png?width=256&height=256&format=webp&v=0f74e2d9",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/metal_jerrycan_green.png?width=256&height=256&format=webp&v=e10b781c",
       "fastStart": false
     },
     {
@@ -645,6 +619,44 @@
       "triangles": 2752,
       "category": "Decor & Art/Sculptures & Figurines/Animal Figures",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/carved_wooden_elephant.png?width=256&height=256&format=webp&v=d834d064",
+      "fastStart": false
+    },
+    {
+      "id": "concrete-cat-statue",
+      "apiId": "concrete_cat_statue",
+      "title": "Concrete Cat Statue",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/concrete_cat_statue",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/concrete_cat_statue/concrete_cat_statue_1k.gltf",
+      "include": {
+        "concrete_cat_statue.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/concrete_cat_statue/concrete_cat_statue.bin",
+        "textures/concrete_cat_statue_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_cat_statue/concrete_cat_statue_arm_1k.jpg",
+        "textures/concrete_cat_statue_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_cat_statue/concrete_cat_statue_nor_gl_1k.jpg",
+        "textures/concrete_cat_statue_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/concrete_cat_statue/concrete_cat_statue_diff_1k.jpg"
+      },
+      "fileFormat": "gltf",
+      "triangles": 11950,
+      "category": "Decor & Art/Sculptures & Figurines/Animal Figures",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/concrete_cat_statue.png?width=256&height=256&format=webp&v=234d3056",
+      "fastStart": false
+    },
+    {
+      "id": "antique-ceramic-vase-01",
+      "apiId": "antique_ceramic_vase_01",
+      "title": "Antique Ceramic Vase 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/antique_ceramic_vase_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/antique_ceramic_vase_01/antique_ceramic_vase_01_1k.gltf",
+      "include": {
+        "textures/antique_ceramic_vase_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/antique_ceramic_vase_01/antique_ceramic_vase_01_nor_gl_1k.jpg",
+        "antique_ceramic_vase_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/antique_ceramic_vase_01/antique_ceramic_vase_01.bin",
+        "textures/antique_ceramic_vase_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/antique_ceramic_vase_01/antique_ceramic_vase_01_diff_1k.jpg",
+        "textures/antique_ceramic_vase_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/antique_ceramic_vase_01/antique_ceramic_vase_01_arm_1k.jpg"
+      },
+      "fileFormat": "gltf",
+      "triangles": 9408,
+      "category": "Decor & Art/Vases & Vessels/Ceramic Vases",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/antique_ceramic_vase_01.png?width=256&height=256&format=webp&v=6b3162a9",
       "fastStart": false
     },
     {
@@ -781,69 +793,46 @@
       "fastStart": false
     },
     {
-      "id": "fancy-picture-frame-01",
-      "apiId": "fancy_picture_frame_01",
-      "title": "Fancy Picture Frame 01",
+      "id": "projector-screen",
+      "apiId": "projector_screen",
+      "title": "Projector Screen",
       "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/fancy_picture_frame_01",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/fancy_picture_frame_01/fancy_picture_frame_01_1k.gltf",
+      "sourceUrl": "https://polyhaven.com/a/projector_screen",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/projector_screen/projector_screen_1k.gltf",
       "include": {
-        "textures/fancy_picture_frame_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fancy_picture_frame_01/fancy_picture_frame_01_nor_gl_1k.jpg",
-        "textures/fancy_picture_frame_01_canvas_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fancy_picture_frame_01/fancy_picture_frame_01_canvas_diff_1k.jpg",
-        "fancy_picture_frame_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/fancy_picture_frame_01/fancy_picture_frame_01.bin",
-        "textures/fancy_picture_frame_01_canvas_rough_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fancy_picture_frame_01/fancy_picture_frame_01_canvas_rough_1k.jpg",
-        "textures/fancy_picture_frame_01_canvas_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fancy_picture_frame_01/fancy_picture_frame_01_canvas_nor_gl_1k.jpg",
-        "textures/fancy_picture_frame_01_rough_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fancy_picture_frame_01/fancy_picture_frame_01_rough_1k.jpg",
-        "textures/fancy_picture_frame_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/fancy_picture_frame_01/fancy_picture_frame_01_diff_1k.jpg"
+        "textures/projector_screen_frame_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/projector_screen/projector_screen_frame_nor_gl_1k.jpg",
+        "textures/projector_screen_frame_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/projector_screen/projector_screen_frame_diff_1k.jpg",
+        "textures/projector_screen_frame_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/projector_screen/projector_screen_frame_arm_1k.jpg",
+        "textures/projector_screen_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/projector_screen/projector_screen_nor_gl_1k.jpg",
+        "textures/projector_screen_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/projector_screen/projector_screen_diff_1k.jpg",
+        "textures/projector_screen_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/projector_screen/projector_screen_arm_1k.jpg",
+        "projector_screen.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/projector_screen/projector_screen.bin"
       },
       "fileFormat": "gltf",
-      "triangles": 938,
-      "category": "Decor & Art/Wall Decor/Picture Frames & Art",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/fancy_picture_frame_01.png?width=256&height=256&format=webp&v=5c41a9f6",
+      "triangles": 8727,
+      "category": "Electronics & Appliances/Audio & Video/Projectors",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/projector_screen.png?width=256&height=256&format=webp&v=9fb30a9a",
       "fastStart": false
     },
     {
-      "id": "hanging-picture-frame-01",
-      "apiId": "hanging_picture_frame_01",
-      "title": "Hanging Picture Frame 01",
+      "id": "boombox",
+      "apiId": "boombox",
+      "title": "Boombox",
       "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/hanging_picture_frame_01",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/hanging_picture_frame_01/hanging_picture_frame_01_1k.gltf",
+      "sourceUrl": "https://polyhaven.com/a/boombox",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/boombox/boombox_1k.gltf",
       "include": {
-        "textures/hanging_picture_frame_01_artwork_roughness_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_01/hanging_picture_frame_01_artwork_roughness_1k.jpg",
-        "hanging_picture_frame_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/hanging_picture_frame_01/hanging_picture_frame_01.bin",
-        "textures/hanging_picture_frame_01_artwork_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_01/hanging_picture_frame_01_artwork_diff_1k.jpg",
-        "textures/hanging_picture_frame_01_artwork_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_01/hanging_picture_frame_01_artwork_nor_gl_1k.jpg",
-        "textures/hanging_picture_frame_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_01/hanging_picture_frame_01_arm_1k.jpg",
-        "textures/hanging_picture_frame_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_01/hanging_picture_frame_01_nor_gl_1k.jpg",
-        "textures/hanging_picture_frame_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_01/hanging_picture_frame_01_diff_1k.jpg"
+        "textures/boombox_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boombox/boombox_nor_gl_1k.jpg",
+        "textures/boombox_speakers_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boombox/boombox_speakers_arm_1k.jpg",
+        "textures/boombox_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boombox/boombox_diff_1k.jpg",
+        "boombox.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/boombox/boombox.bin",
+        "textures/boombox_speakers_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boombox/boombox_speakers_diff_1k.jpg",
+        "textures/boombox_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boombox/boombox_arm_1k.jpg"
       },
       "fileFormat": "gltf",
-      "triangles": 2586,
-      "category": "Decor & Art/Wall Decor/Picture Frames & Art",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/hanging_picture_frame_01.png?width=256&height=256&format=webp&v=15c36923",
-      "fastStart": false
-    },
-    {
-      "id": "hanging-picture-frame-02",
-      "apiId": "hanging_picture_frame_02",
-      "title": "Hanging Picture Frame 02",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/hanging_picture_frame_02",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/hanging_picture_frame_02/hanging_picture_frame_02_1k.gltf",
-      "include": {
-        "textures/hanging_picture_frame_02_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_02/hanging_picture_frame_02_diff_1k.jpg",
-        "textures/hanging_picture_frame_02_artwork_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_02/hanging_picture_frame_02_artwork_diff_1k.jpg",
-        "textures/hanging_picture_frame_02_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_02/hanging_picture_frame_02_arm_1k.jpg",
-        "textures/hanging_picture_frame_02_artwork_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_02/hanging_picture_frame_02_artwork_nor_gl_1k.jpg",
-        "textures/hanging_picture_frame_02_artwork_roughness_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_02/hanging_picture_frame_02_artwork_roughness_1k.jpg",
-        "hanging_picture_frame_02.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/hanging_picture_frame_02/hanging_picture_frame_02.bin",
-        "textures/hanging_picture_frame_02_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_02/hanging_picture_frame_02_nor_gl_1k.jpg"
-      },
-      "fileFormat": "gltf",
-      "triangles": 3678,
-      "category": "Decor & Art/Wall Decor/Picture Frames & Art",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/hanging_picture_frame_02.png?width=256&height=256&format=webp&v=85c54925",
+      "triangles": 10168,
+      "category": "Electronics & Appliances/Audio & Video/Radios & Portable Audio",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/boombox.png?width=256&height=256&format=webp&v=130c7cbf",
       "fastStart": false
     },
     {
@@ -907,6 +896,44 @@
       "fastStart": false
     },
     {
+      "id": "gamepad",
+      "apiId": "gamepad",
+      "title": "Gamepad",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/gamepad",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/gamepad/gamepad_1k.gltf",
+      "include": {
+        "textures/gamepad_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gamepad/gamepad_diff_1k.jpg",
+        "gamepad.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/gamepad/gamepad.bin",
+        "textures/gamepad_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gamepad/gamepad_nor_gl_1k.jpg",
+        "textures/gamepad_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gamepad/gamepad_arm_1k.jpg"
+      },
+      "fileFormat": "gltf",
+      "triangles": 9546,
+      "category": "Electronics & Appliances/Devices & Instruments/Handheld Devices",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/gamepad.png?width=256&height=256&format=webp&v=18f750ce",
+      "fastStart": false
+    },
+    {
+      "id": "bunsen-burner",
+      "apiId": "bunsen_burner",
+      "title": "Bunsen Burner",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/bunsen_burner",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/bunsen_burner/bunsen_burner_1k.gltf",
+      "include": {
+        "textures/bunsen_burner_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bunsen_burner/bunsen_burner_nor_gl_1k.jpg",
+        "textures/bunsen_burner_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bunsen_burner/bunsen_burner_diff_1k.jpg",
+        "textures/bunsen_burner_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/bunsen_burner/bunsen_burner_arm_1k.jpg",
+        "bunsen_burner.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/bunsen_burner/bunsen_burner.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 8434,
+      "category": "Electronics & Appliances/Devices & Instruments/Lab Equipment",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/bunsen_burner.png?width=256&height=256&format=webp&v=85d2bb65",
+      "fastStart": false
+    },
+    {
       "id": "magnifying-glass-01",
       "apiId": "magnifying_glass_01",
       "title": "Magnifying Glass 01",
@@ -924,6 +951,85 @@
       "triangles": 7240,
       "category": "Electronics & Appliances/Devices & Instruments/Optical Instruments",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/magnifying_glass_01.png?width=256&height=256&format=webp&v=25545885",
+      "fastStart": false
+    },
+    {
+      "id": "CashRegister-01",
+      "apiId": "CashRegister_01",
+      "title": "Cash Register 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/CashRegister_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/CashRegister_01/CashRegister_01_1k.gltf",
+      "include": {
+        "textures/CashRegister_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CashRegister_01/CashRegister_01_arm_1k.jpg",
+        "textures/CashRegister_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CashRegister_01/CashRegister_01_nor_gl_1k.jpg",
+        "textures/CashRegister_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CashRegister_01/CashRegister_01_diff_1k.jpg",
+        "textures/CashRegister_01_glass_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CashRegister_01/CashRegister_01_glass_arm_1k.jpg",
+        "CashRegister_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/CashRegister_01/CashRegister_01.bin",
+        "textures/CashRegister_01_glass_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CashRegister_01/CashRegister_01_glass_nor_gl_1k.jpg",
+        "textures/CashRegister_01_glass_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CashRegister_01/CashRegister_01_glass_diff_1k.jpg"
+      },
+      "fileFormat": "gltf",
+      "triangles": 9927,
+      "category": "Electronics & Appliances/Devices & Instruments/Retail Machines",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/CashRegister_01.png?width=256&height=256&format=webp&v=ce53a8fc",
+      "fastStart": false
+    },
+    {
+      "id": "vintage-microwave",
+      "apiId": "vintage_microwave",
+      "title": "Vintage Microwave",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/vintage_microwave",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_microwave/vintage_microwave_1k.gltf",
+      "include": {
+        "textures/vintage_microwave_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_microwave/vintage_microwave_nor_gl_1k.jpg",
+        "textures/vintage_microwave_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_microwave/vintage_microwave_diff_1k.jpg",
+        "textures/vintage_microwave_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_microwave/vintage_microwave_arm_1k.jpg",
+        "vintage_microwave.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/vintage_microwave/vintage_microwave.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 8120,
+      "category": "Electronics & Appliances/Home Appliances",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_microwave.png?width=256&height=256&format=webp&v=4c3a59b2",
+      "fastStart": false
+    },
+    {
+      "id": "barrel-stove",
+      "apiId": "barrel_stove",
+      "title": "Barrel Stove",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/barrel_stove",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/barrel_stove/barrel_stove_1k.gltf",
+      "include": {
+        "textures/barrel_stove_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_stove/barrel_stove_diff_1k.jpg",
+        "textures/barrel_stove_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_stove/barrel_stove_nor_gl_1k.jpg",
+        "textures/barrel_stove_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/barrel_stove/barrel_stove_arm_1k.jpg",
+        "barrel_stove.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/barrel_stove/barrel_stove.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 11404,
+      "category": "Electronics & Appliances/Home Appliances/Stoves & Heaters",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/barrel_stove.png?width=256&height=256&format=webp&v=f14794ff",
+      "fastStart": false
+    },
+    {
+      "id": "scandinavian-masonry-heater",
+      "apiId": "scandinavian_masonry_heater",
+      "title": "Scandinavian Masonry Heater",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/scandinavian_masonry_heater",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/scandinavian_masonry_heater/scandinavian_masonry_heater_1k.gltf",
+      "include": {
+        "textures/scandinavian_masonry_heater_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/scandinavian_masonry_heater/scandinavian_masonry_heater_nor_gl_1k.jpg",
+        "textures/scandinavian_masonry_heater_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/scandinavian_masonry_heater/scandinavian_masonry_heater_diff_1k.jpg",
+        "textures/scandinavian_masonry_heater_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/scandinavian_masonry_heater/scandinavian_masonry_heater_arm_1k.jpg",
+        "scandinavian_masonry_heater.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/scandinavian_masonry_heater/scandinavian_masonry_heater.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 9350,
+      "category": "Electronics & Appliances/Home Appliances/Stoves & Heaters",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/scandinavian_masonry_heater.png?width=256&height=256&format=webp&v=af4eea56",
       "fastStart": false
     },
     {
@@ -1003,63 +1109,6 @@
       "fastStart": false
     },
     {
-      "id": "plastic-thermos",
-      "apiId": "plastic_thermos",
-      "title": "Plastic Thermos",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/plastic_thermos",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plastic_thermos/plastic_thermos_1k.gltf",
-      "include": {
-        "textures/plastic_thermos_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_thermos/plastic_thermos_nor_gl_1k.jpg",
-        "textures/plastic_thermos_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_thermos/plastic_thermos_diff_1k.jpg",
-        "textures/plastic_thermos_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plastic_thermos/plastic_thermos_arm_1k.jpg",
-        "plastic_thermos.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/plastic_thermos/plastic_thermos.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 5514,
-      "category": "Food & Kitchen/Drinks/Flasks & Thermoses",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/plastic_thermos.png?width=256&height=256&format=webp&v=201afde1",
-      "fastStart": false
-    },
-    {
-      "id": "long-life-food",
-      "apiId": "long_life_food",
-      "title": "Long Life Food",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/long_life_food",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/long_life_food/long_life_food_1k.gltf",
-      "include": {
-        "textures/long_life_food_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/long_life_food/long_life_food_nor_gl_1k.jpg",
-        "textures/long_life_food_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/long_life_food/long_life_food_diff_1k.jpg",
-        "textures/long_life_food_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/long_life_food/long_life_food_arm_1k.jpg",
-        "long_life_food.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/long_life_food/long_life_food.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 4712,
-      "category": "Food & Kitchen/Packaged & Pantry",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/long_life_food.png?width=256&height=256&format=webp&v=55d90ccc",
-      "fastStart": false
-    },
-    {
-      "id": "russian-food-cans-01",
-      "apiId": "russian_food_cans_01",
-      "title": "Russian Food Cans 01",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/russian_food_cans_01",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/russian_food_cans_01/russian_food_cans_01_1k.gltf",
-      "include": {
-        "textures/russian_food_cans_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/russian_food_cans_01/russian_food_cans_01_diff_1k.jpg",
-        "textures/russian_food_cans_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/russian_food_cans_01/russian_food_cans_01_arm_1k.jpg",
-        "textures/russian_food_cans_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/russian_food_cans_01/russian_food_cans_01_nor_gl_1k.jpg",
-        "russian_food_cans_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/russian_food_cans_01/russian_food_cans_01.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 1348,
-      "category": "Food & Kitchen/Packaged & Pantry",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/russian_food_cans_01.png?width=256&height=256&format=webp&v=8659bec3",
-      "fastStart": false
-    },
-    {
       "id": "croissant",
       "apiId": "croissant",
       "title": "Croissant",
@@ -1136,6 +1185,25 @@
       "fastStart": false
     },
     {
+      "id": "food-lime-01",
+      "apiId": "food_lime_01",
+      "title": "Food Lime 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/food_lime_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_lime_01/food_lime_01_1k.gltf",
+      "include": {
+        "textures/food_lime_01_rough_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_lime_01/food_lime_01_rough_1k.jpg",
+        "textures/food_lime_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_lime_01/food_lime_01_nor_gl_1k.jpg",
+        "food_lime_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_lime_01/food_lime_01.bin",
+        "textures/food_lime_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_lime_01/food_lime_01_diff_1k.jpg"
+      },
+      "fileFormat": "gltf",
+      "triangles": 8100,
+      "category": "Food & Kitchen/Produce/Fruit",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/food_lime_01.png?width=256&height=256&format=webp&v=83c14cac",
+      "fastStart": false
+    },
+    {
       "id": "food-lychee-01",
       "apiId": "food_lychee_01",
       "title": "Food Lychee 01",
@@ -1155,22 +1223,22 @@
       "fastStart": false
     },
     {
-      "id": "lemon",
-      "apiId": "lemon",
-      "title": "Lemon",
+      "id": "food-pomegranate-01",
+      "apiId": "food_pomegranate_01",
+      "title": "Food Pomegranate 01",
       "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/lemon",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/lemon/lemon_1k.gltf",
+      "sourceUrl": "https://polyhaven.com/a/food_pomegranate_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/food_pomegranate_01/food_pomegranate_01_1k.gltf",
       "include": {
-        "textures/lemon_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/lemon/lemon_nor_gl_1k.jpg",
-        "textures/lemon_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/lemon/lemon_arm_1k.jpg",
-        "textures/lemon_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/lemon/lemon_diff_1k.jpg",
-        "lemon.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/lemon/lemon.bin"
+        "textures/food_pomegranate_01_rough_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_pomegranate_01/food_pomegranate_01_rough_1k.jpg",
+        "textures/food_pomegranate_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_pomegranate_01/food_pomegranate_01_diff_1k.jpg",
+        "food_pomegranate_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/food_pomegranate_01/food_pomegranate_01.bin",
+        "textures/food_pomegranate_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/food_pomegranate_01/food_pomegranate_01_nor_gl_1k.jpg"
       },
       "fileFormat": "gltf",
-      "triangles": 4012,
+      "triangles": 8142,
       "category": "Food & Kitchen/Produce/Fruit",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/lemon.png?width=256&height=256&format=webp&v=634bef52",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/food_pomegranate_01.png?width=256&height=256&format=webp&v=35c27edf",
       "fastStart": false
     },
     {
@@ -1193,41 +1261,28 @@
       "fastStart": false
     },
     {
-      "id": "sweet-potato",
-      "apiId": "sweet_potato",
-      "title": "Sweet Potato",
+      "id": "brass-goblets",
+      "apiId": "brass_goblets",
+      "title": "Brass Goblets",
       "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/sweet_potato",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sweet_potato/sweet_potato_1k.gltf",
+      "sourceUrl": "https://polyhaven.com/a/brass_goblets",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/brass_goblets/brass_goblets_1k.gltf",
       "include": {
-        "sweet_potato.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/sweet_potato/sweet_potato.bin",
-        "textures/sweet_potato_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sweet_potato/sweet_potato_diff_1k.jpg",
-        "textures/sweet_potato_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sweet_potato/sweet_potato_nor_gl_1k.jpg",
-        "textures/sweet_potato_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sweet_potato/sweet_potato_arm_1k.jpg"
+        "textures/brass_goblet_03_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_goblets/brass_goblet_03_nor_gl_1k.jpg",
+        "textures/brass_goblet_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_goblets/brass_goblet_01_arm_1k.jpg",
+        "textures/brass_goblet_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_goblets/brass_goblet_01_nor_gl_1k.jpg",
+        "textures/brass_goblet_02_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_goblets/brass_goblet_02_diff_1k.jpg",
+        "brass_goblets.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/brass_goblets/brass_goblets.bin",
+        "textures/brass_goblet_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_goblets/brass_goblet_01_diff_1k.jpg",
+        "textures/brass_goblet_03_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_goblets/brass_goblet_03_arm_1k.jpg",
+        "textures/brass_goblet_02_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_goblets/brass_goblet_02_arm_1k.jpg",
+        "textures/brass_goblet_02_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_goblets/brass_goblet_02_nor_gl_1k.jpg",
+        "textures/brass_goblet_03_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_goblets/brass_goblet_03_diff_1k.jpg"
       },
       "fileFormat": "gltf",
-      "triangles": 2042,
-      "category": "Food & Kitchen/Produce/Vegetables",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/sweet_potato.png?width=256&height=256&format=webp&v=ad5b43ae",
-      "fastStart": false
-    },
-    {
-      "id": "wooden-bowl-02",
-      "apiId": "wooden_bowl_02",
-      "title": "Wooden Bowl 02",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/wooden_bowl_02",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_bowl_02/wooden_bowl_02_1k.gltf",
-      "include": {
-        "textures/wooden_bowl_02_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bowl_02/wooden_bowl_02_arm_1k.jpg",
-        "wooden_bowl_02.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_bowl_02/wooden_bowl_02.bin",
-        "textures/wooden_bowl_02_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bowl_02/wooden_bowl_02_nor_gl_1k.jpg",
-        "textures/wooden_bowl_02_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_bowl_02/wooden_bowl_02_diff_1k.jpg"
-      },
-      "fileFormat": "gltf",
-      "triangles": 4666,
-      "category": "Food & Kitchen/Tableware/Bowls",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_bowl_02.png?width=256&height=256&format=webp&v=850df4e1",
+      "triangles": 9600,
+      "category": "Food & Kitchen/Tableware/Cups & Goblets",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/brass_goblets.png?width=256&height=256&format=webp&v=d186073b",
       "fastStart": false
     },
     {
@@ -1247,25 +1302,6 @@
       "triangles": 2112,
       "category": "Food & Kitchen/Tableware/Plates",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/carved_wooden_plate.png?width=256&height=256&format=webp&v=76e3584a",
-      "fastStart": false
-    },
-    {
-      "id": "wooden-cutting-board",
-      "apiId": "wooden_cutting_board",
-      "title": "Wooden Cutting Board",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/wooden_cutting_board",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_cutting_board/wooden_cutting_board_1k.gltf",
-      "include": {
-        "textures/wooden_cutting_board_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_cutting_board/wooden_cutting_board_arm_1k.jpg",
-        "textures/wooden_cutting_board_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_cutting_board/wooden_cutting_board_diff_1k.jpg",
-        "textures/wooden_cutting_board_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_cutting_board/wooden_cutting_board_nor_gl_1k.jpg",
-        "wooden_cutting_board.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_cutting_board/wooden_cutting_board.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 3520,
-      "category": "Food & Kitchen/Utensils/Cutting Boards",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_cutting_board.png?width=256&height=256&format=webp&v=abe43800",
       "fastStart": false
     },
     {
@@ -1326,22 +1362,22 @@
       "fastStart": false
     },
     {
-      "id": "GreenChair-01",
-      "apiId": "GreenChair_01",
-      "title": "Green Chair 01",
+      "id": "gallinera-chair",
+      "apiId": "gallinera_chair",
+      "title": "Gallinera Chair",
       "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/GreenChair_01",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/GreenChair_01/GreenChair_01_1k.gltf",
+      "sourceUrl": "https://polyhaven.com/a/gallinera_chair",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/gallinera_chair/gallinera_chair_1k.gltf",
       "include": {
-        "textures/GreenChair_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/GreenChair_01/GreenChair_01_arm_1k.jpg",
-        "textures/GreenChair_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/GreenChair_01/GreenChair_01_nor_gl_1k.jpg",
-        "textures/GreenChair_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/GreenChair_01/GreenChair_01_diff_1k.jpg",
-        "GreenChair_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/GreenChair_01/GreenChair_01.bin"
+        "textures/gallinera_chair_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gallinera_chair/gallinera_chair_nor_gl_1k.jpg",
+        "textures/gallinera_chair_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gallinera_chair/gallinera_chair_diff_1k.jpg",
+        "textures/gallinera_chair_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gallinera_chair/gallinera_chair_arm_1k.jpg",
+        "gallinera_chair.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/gallinera_chair/gallinera_chair.bin"
       },
       "fileFormat": "gltf",
-      "triangles": 4213,
+      "triangles": 11560,
       "category": "Furniture/Seating/Chairs",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/GreenChair_01.png?width=256&height=256&format=webp&v=1946911e",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/gallinera_chair.png?width=256&height=256&format=webp&v=55377660",
       "fastStart": false
     },
     {
@@ -1402,44 +1438,6 @@
       "fastStart": false
     },
     {
-      "id": "metal-stool-02",
-      "apiId": "metal_stool_02",
-      "title": "Metal Stool 02",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/metal_stool_02",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_stool_02/metal_stool_02_1k.gltf",
-      "include": {
-        "textures/metal_stool_02_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_02/metal_stool_02_nor_gl_1k.jpg",
-        "textures/metal_stool_02_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_02/metal_stool_02_diff_1k.jpg",
-        "textures/metal_stool_02_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_02/metal_stool_02_arm_1k.jpg",
-        "metal_stool_02.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_stool_02/metal_stool_02.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 6532,
-      "category": "Furniture/Seating/Stools & Bar Seating",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/metal_stool_02.png?width=256&height=256&format=webp&v=d8ea3a95",
-      "fastStart": false
-    },
-    {
-      "id": "metal-stool-03",
-      "apiId": "metal_stool_03",
-      "title": "Metal Stool 03",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/metal_stool_03",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_stool_03/metal_stool_03_1k.gltf",
-      "include": {
-        "textures/metal_stool_03_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_03/metal_stool_03_nor_gl_1k.jpg",
-        "textures/metal_stool_03_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_03/metal_stool_03_diff_1k.jpg",
-        "textures/metal_stool_03_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_stool_03/metal_stool_03_arm_1k.jpg",
-        "metal_stool_03.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/metal_stool_03/metal_stool_03.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 6576,
-      "category": "Furniture/Seating/Stools & Bar Seating",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/metal_stool_03.png?width=256&height=256&format=webp&v=05b5bae8",
-      "fastStart": false
-    },
-    {
       "id": "chinese-commode",
       "apiId": "chinese_commode",
       "title": "Chinese Commode",
@@ -1459,25 +1457,6 @@
       "fastStart": false
     },
     {
-      "id": "GothicCommode-01",
-      "apiId": "GothicCommode_01",
-      "title": "Gothic Commode 01",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/GothicCommode_01",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/GothicCommode_01/GothicCommode_01_1k.gltf",
-      "include": {
-        "textures/GothicCommode_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/GothicCommode_01/GothicCommode_01_arm_1k.jpg",
-        "textures/GothicCommode_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/GothicCommode_01/GothicCommode_01_nor_gl_1k.jpg",
-        "GothicCommode_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/GothicCommode_01/GothicCommode_01.bin",
-        "textures/GothicCommode_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/GothicCommode_01/GothicCommode_01_diff_1k.jpg"
-      },
-      "fileFormat": "gltf",
-      "triangles": 3897,
-      "category": "Furniture/Storage Furniture/Drawers & Dressers",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/GothicCommode_01.png?width=256&height=256&format=webp&v=209ed365",
-      "fastStart": false
-    },
-    {
       "id": "chinese-tea-table",
       "apiId": "chinese_tea_table",
       "title": "Chinese Tea Table",
@@ -1494,6 +1473,25 @@
       "triangles": 2508,
       "category": "Furniture/Tables/Coffee Tables",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/chinese_tea_table.png?width=256&height=256&format=webp&v=b95c9fc9",
+      "fastStart": false
+    },
+    {
+      "id": "CoffeeTable-01",
+      "apiId": "CoffeeTable_01",
+      "title": "Coffee Table 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/CoffeeTable_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/CoffeeTable_01/CoffeeTable_01_1k.gltf",
+      "include": {
+        "textures/CoffeeTable_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CoffeeTable_01/CoffeeTable_01_nor_gl_1k.jpg",
+        "textures/CoffeeTable_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CoffeeTable_01/CoffeeTable_01_diff_1k.jpg",
+        "textures/CoffeeTable_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/CoffeeTable_01/CoffeeTable_01_arm_1k.jpg",
+        "CoffeeTable_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/CoffeeTable_01/CoffeeTable_01.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 10404,
+      "category": "Furniture/Tables/Coffee Tables",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/CoffeeTable_01.png?width=256&height=256&format=webp&v=efa15725",
       "fastStart": false
     },
     {
@@ -1535,25 +1533,6 @@
       "fastStart": false
     },
     {
-      "id": "metal-office-desk",
-      "apiId": "metal_office_desk",
-      "title": "Metal Office Desk",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/metal_office_desk",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/metal_office_desk/metal_office_desk_1k.gltf",
-      "include": {
-        "textures/metal_office_desk_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_office_desk/metal_office_desk_nor_gl_1k.jpg",
-        "textures/metal_office_desk_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_office_desk/metal_office_desk_diff_1k.jpg",
-        "textures/metal_office_desk_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/metal_office_desk/metal_office_desk_arm_1k.jpg",
-        "metal_office_desk.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/metal_office_desk/metal_office_desk.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 6898,
-      "category": "Furniture/Tables/Desks",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/metal_office_desk.png?width=256&height=256&format=webp&v=fd98b58d",
-      "fastStart": false
-    },
-    {
       "id": "dining-table",
       "apiId": "dining_table",
       "title": "Dining Table",
@@ -1570,25 +1549,6 @@
       "triangles": 1048,
       "category": "Furniture/Tables/Dining Tables",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/dining_table.png?width=256&height=256&format=webp&v=1e739968",
-      "fastStart": false
-    },
-    {
-      "id": "gallinera-table",
-      "apiId": "gallinera_table",
-      "title": "Gallinera Table",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/gallinera_table",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/gallinera_table/gallinera_table_1k.gltf",
-      "include": {
-        "textures/gallinera_table_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gallinera_table/gallinera_table_diff_1k.jpg",
-        "textures/gallinera_table_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gallinera_table/gallinera_table_nor_gl_1k.jpg",
-        "textures/gallinera_table_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/gallinera_table/gallinera_table_arm_1k.jpg",
-        "gallinera_table.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/gallinera_table/gallinera_table.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 5528,
-      "category": "Furniture/Tables/Dining Tables",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/gallinera_table.png?width=256&height=256&format=webp&v=d94d888b",
       "fastStart": false
     },
     {
@@ -1668,6 +1628,31 @@
       "fastStart": false
     },
     {
+      "id": "korean-fire-extinguisher-01",
+      "apiId": "korean_fire_extinguisher_01",
+      "title": "Korean Fire Extinguisher 01",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/korean_fire_extinguisher_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_1k.gltf",
+      "include": {
+        "textures/korean_fire_extinguisher_01_paper_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_paper_nor_gl_1k.jpg",
+        "textures/korean_fire_extinguisher_01_paper_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_paper_diff_1k.jpg",
+        "textures/korean_fire_extinguisher_01_body_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_body_nor_gl_1k.jpg",
+        "textures/korean_fire_extinguisher_01_paper_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_paper_arm_1k.jpg",
+        "textures/korean_fire_extinguisher_01_glass_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_glass_diff_1k.jpg",
+        "textures/korean_fire_extinguisher_01_glass_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_glass_nor_gl_1k.jpg",
+        "textures/korean_fire_extinguisher_01_glass_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_glass_arm_1k.jpg",
+        "korean_fire_extinguisher_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/korean_fire_extinguisher_01/korean_fire_extinguisher_01.bin",
+        "textures/korean_fire_extinguisher_01_body_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_body_diff_1k.jpg",
+        "textures/korean_fire_extinguisher_01_body_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/korean_fire_extinguisher_01/korean_fire_extinguisher_01_body_arm_1k.jpg"
+      },
+      "fileFormat": "gltf",
+      "triangles": 9913,
+      "category": "Industrial & Infrastructure/Traffic & Safety/Hydrants & Fire Safety",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/korean_fire_extinguisher_01.png?width=256&height=256&format=webp&v=40852446",
+      "fastStart": false
+    },
+    {
       "id": "WetFloorSign-01",
       "apiId": "WetFloorSign_01",
       "title": "Wet Floor Sign 01",
@@ -1726,6 +1711,25 @@
       "fastStart": false
     },
     {
+      "id": "pull-chain-light-socket",
+      "apiId": "pull_chain_light_socket",
+      "title": "Pull Chain Light Socket",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/pull_chain_light_socket",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/pull_chain_light_socket/pull_chain_light_socket_1k.gltf",
+      "include": {
+        "textures/pull_chain_light_socket_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pull_chain_light_socket/pull_chain_light_socket_diff_1k.jpg",
+        "textures/pull_chain_light_socket_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pull_chain_light_socket/pull_chain_light_socket_arm_1k.jpg",
+        "pull_chain_light_socket.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/pull_chain_light_socket/pull_chain_light_socket.bin",
+        "textures/pull_chain_light_socket_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pull_chain_light_socket/pull_chain_light_socket_nor_gl_1k.jpg"
+      },
+      "fileFormat": "gltf",
+      "triangles": 10902,
+      "category": "Lighting/Bulbs & Fittings/Sockets & Fittings",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/pull_chain_light_socket.png?width=256&height=256&format=webp&v=9b6680bc",
+      "fastStart": false
+    },
+    {
       "id": "chinese-chandelier",
       "apiId": "chinese_chandelier",
       "title": "Chinese Chandelier",
@@ -1768,6 +1772,27 @@
       "fastStart": false
     },
     {
+      "id": "hanging-industrial-lamp",
+      "apiId": "hanging_industrial_lamp",
+      "title": "Hanging Industrial Lamp",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/hanging_industrial_lamp",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/hanging_industrial_lamp/hanging_industrial_lamp_1k.gltf",
+      "include": {
+        "textures/hanging_industrial_lamp_emissive_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_industrial_lamp/hanging_industrial_lamp_emissive_1k.jpg",
+        "textures/hanging_industrial_lamp_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_industrial_lamp/hanging_industrial_lamp_nor_gl_1k.jpg",
+        "textures/hanging_industrial_lamp_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_industrial_lamp/hanging_industrial_lamp_diff_1k.jpg",
+        "textures/hanging_industrial_lamp_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_industrial_lamp/hanging_industrial_lamp_arm_1k.jpg",
+        "textures/hanging_industrial_lamp_glass_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_industrial_lamp/hanging_industrial_lamp_glass_nor_gl_1k.jpg",
+        "hanging_industrial_lamp.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/hanging_industrial_lamp/hanging_industrial_lamp.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 9530,
+      "category": "Lighting/Ceiling/Industrial Pendants",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/hanging_industrial_lamp.png?width=256&height=256&format=webp&v=68971f0a",
+      "fastStart": false
+    },
+    {
       "id": "modern-ceiling-lamp-01",
       "apiId": "modern_ceiling_lamp_01",
       "title": "Modern Ceiling Lamp 01",
@@ -1787,22 +1812,23 @@
       "fastStart": false
     },
     {
-      "id": "wooden-candlestick",
-      "apiId": "wooden_candlestick",
-      "title": "Wooden Candlestick",
+      "id": "industrial-pipe-lamp",
+      "apiId": "industrial_pipe_lamp",
+      "title": "Industrial Pipe Lamp",
       "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/wooden_candlestick",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_candlestick/wooden_candlestick_1k.gltf",
+      "sourceUrl": "https://polyhaven.com/a/industrial_pipe_lamp",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_pipe_lamp/industrial_pipe_lamp_1k.gltf",
       "include": {
-        "textures/wooden_candlestick_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_candlestick/wooden_candlestick_diff_1k.jpg",
-        "textures/wooden_candlestick_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_candlestick/wooden_candlestick_nor_gl_1k.jpg",
-        "wooden_candlestick.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_candlestick/wooden_candlestick.bin",
-        "textures/wooden_candlestick_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_candlestick/wooden_candlestick_arm_1k.jpg"
+        "textures/industrial_pipe_lamp_emission_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_pipe_lamp/industrial_pipe_lamp_emission_1k.jpg",
+        "textures/industrial_pipe_lamp_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_pipe_lamp/industrial_pipe_lamp_nor_gl_1k.jpg",
+        "textures/industrial_pipe_lamp_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_pipe_lamp/industrial_pipe_lamp_diff_1k.jpg",
+        "textures/industrial_pipe_lamp_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_pipe_lamp/industrial_pipe_lamp_arm_1k.jpg",
+        "industrial_pipe_lamp.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/industrial_pipe_lamp/industrial_pipe_lamp.bin"
       },
       "fileFormat": "gltf",
-      "triangles": 3328,
-      "category": "Lighting/Portable/Candles & Candlesticks",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_candlestick.png?width=256&height=256&format=webp&v=4939a755",
+      "triangles": 8626,
+      "category": "Lighting/Floor & Desk/Desk Lamps",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/industrial_pipe_lamp.png?width=256&height=256&format=webp&v=f1e4be54",
       "fastStart": false
     },
     {
@@ -1822,6 +1848,44 @@
       "triangles": 4352,
       "category": "Lighting/Portable/Flashlights & Torches",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/pastic_torch_6v.png?width=256&height=256&format=webp&v=0ddecf2c",
+      "fastStart": false
+    },
+    {
+      "id": "signal-flashlight",
+      "apiId": "signal_flashlight",
+      "title": "Signal Flashlight",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/signal_flashlight",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/signal_flashlight/signal_flashlight_1k.gltf",
+      "include": {
+        "textures/signal_flashlight_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/signal_flashlight/signal_flashlight_nor_gl_1k.jpg",
+        "textures/signal_flashlight_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/signal_flashlight/signal_flashlight_diff_1k.jpg",
+        "textures/signal_flashlight_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/signal_flashlight/signal_flashlight_arm_1k.jpg",
+        "signal_flashlight.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/signal_flashlight/signal_flashlight.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 9730,
+      "category": "Lighting/Portable/Flashlights & Torches",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/signal_flashlight.png?width=256&height=256&format=webp&v=72f8cf26",
+      "fastStart": false
+    },
+    {
+      "id": "vintage-flashlight",
+      "apiId": "vintage_flashlight",
+      "title": "Vintage Flashlight",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/vintage_flashlight",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/vintage_flashlight/vintage_flashlight_1k.gltf",
+      "include": {
+        "textures/vintage_flashlight_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_flashlight/vintage_flashlight_nor_gl_1k.jpg",
+        "textures/vintage_flashlight_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_flashlight/vintage_flashlight_diff_1k.jpg",
+        "textures/vintage_flashlight_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/vintage_flashlight/vintage_flashlight_arm_1k.jpg",
+        "vintage_flashlight.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/vintage_flashlight/vintage_flashlight.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 10562,
+      "category": "Lighting/Portable/Flashlights & Torches",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_flashlight.png?width=256&height=256&format=webp&v=4e9a8dd7",
       "fastStart": false
     },
     {
@@ -1868,6 +1932,26 @@
       "triangles": 4446,
       "category": "Lighting/Wall/Sconces",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/industrial_wall_lamp.png?width=256&height=256&format=webp&v=47811303",
+      "fastStart": false
+    },
+    {
+      "id": "industrial-wall-sconce",
+      "apiId": "industrial_wall_sconce",
+      "title": "Industrial Wall Sconce",
+      "source": "Poly Haven • CC0 1.0",
+      "sourceUrl": "https://polyhaven.com/a/industrial_wall_sconce",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/industrial_wall_sconce/industrial_wall_sconce_1k.gltf",
+      "include": {
+        "textures/industrial_wall_sconce_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_sconce/industrial_wall_sconce_nor_gl_1k.jpg",
+        "textures/industrial_wall_sconce_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_sconce/industrial_wall_sconce_diff_1k.jpg",
+        "textures/industrial_wall_sconce_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_sconce/industrial_wall_sconce_arm_1k.jpg",
+        "textures/industrial_wall_sconce_bulb_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/industrial_wall_sconce/industrial_wall_sconce_bulb_diff_1k.jpg",
+        "industrial_wall_sconce.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/industrial_wall_sconce/industrial_wall_sconce.bin"
+      },
+      "fileFormat": "gltf",
+      "triangles": 9826,
+      "category": "Lighting/Wall/Sconces",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/industrial_wall_sconce.png?width=256&height=256&format=webp&v=66f0059e",
       "fastStart": false
     },
     {
@@ -2007,60 +2091,60 @@
       "fastStart": false
     },
     {
-      "id": "plunger",
-      "apiId": "plunger",
-      "title": "Plunger",
+      "id": "garden-hose-wall-mounted-01",
+      "apiId": "garden_hose_wall_mounted_01",
+      "title": "Garden Hose Wall Mounted 01",
       "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/plunger",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/plunger/plunger_1k.gltf",
+      "sourceUrl": "https://polyhaven.com/a/garden_hose_wall_mounted_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01_1k.gltf",
       "include": {
-        "plunger.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/plunger/plunger.bin",
-        "textures/plunger_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plunger/plunger_nor_gl_1k.jpg",
-        "textures/plunger_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plunger/plunger_diff_1k.jpg",
-        "textures/plunger_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/plunger/plunger_arm_1k.jpg"
+        "textures/garden_hose_wall_mounted_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01_arm_1k.jpg",
+        "textures/garden_hose_wall_mounted_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01_nor_gl_1k.jpg",
+        "textures/garden_hose_wall_mounted_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01_diff_1k.jpg",
+        "garden_hose_wall_mounted_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01.bin"
       },
       "fileFormat": "gltf",
-      "triangles": 3278,
-      "category": "Tools & Equipment/Garden Tools/Brooms & Cleaning",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/plunger.png?width=256&height=256&format=webp&v=2804e65b",
+      "triangles": 11684,
+      "category": "Tools & Equipment/Garden Tools/Watering & Irrigation",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/garden_hose_wall_mounted_01.png?width=256&height=256&format=webp&v=60f0a7c7",
       "fastStart": false
     },
     {
-      "id": "picke-dirty-01",
-      "apiId": "picke_dirty_01",
-      "title": "Picke Dirty 01",
+      "id": "garden-sprinkler-01",
+      "apiId": "garden_sprinkler_01",
+      "title": "Garden Sprinkler 01",
       "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/picke_dirty_01",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/picke_dirty_01/picke_dirty_01_1k.gltf",
+      "sourceUrl": "https://polyhaven.com/a/garden_sprinkler_01",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/garden_sprinkler_01/garden_sprinkler_01_1k.gltf",
       "include": {
-        "textures/picke_dirty_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/picke_dirty_01/picke_dirty_01_arm_1k.jpg",
-        "picke_dirty_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/picke_dirty_01/picke_dirty_01.bin",
-        "textures/picke_dirty_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/picke_dirty_01/picke_dirty_01_nor_gl_1k.jpg",
-        "textures/picke_dirty_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/picke_dirty_01/picke_dirty_01_diff_1k.jpg"
+        "garden_sprinkler_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/garden_sprinkler_01/garden_sprinkler_01.bin",
+        "textures/garden_sprinkler_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/garden_sprinkler_01/garden_sprinkler_01_nor_gl_1k.jpg",
+        "textures/garden_sprinkler_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/garden_sprinkler_01/garden_sprinkler_01_diff_1k.jpg",
+        "textures/garden_sprinkler_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/garden_sprinkler_01/garden_sprinkler_01_arm_1k.jpg"
       },
       "fileFormat": "gltf",
-      "triangles": 6196,
-      "category": "Tools & Equipment/Garden Tools/Digging Tools",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/picke_dirty_01.png?width=256&height=256&format=webp&v=fc6271c6",
+      "triangles": 8192,
+      "category": "Tools & Equipment/Garden Tools/Watering & Irrigation",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/garden_sprinkler_01.png?width=256&height=256&format=webp&v=42b1fc1c",
       "fastStart": false
     },
     {
-      "id": "mousetrap",
-      "apiId": "mousetrap",
-      "title": "Mousetrap",
+      "id": "hand-plane-no4",
+      "apiId": "hand_plane_no4",
+      "title": "Hand Plane No4",
       "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/mousetrap",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/mousetrap/mousetrap_1k.gltf",
+      "sourceUrl": "https://polyhaven.com/a/hand_plane_no4",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/hand_plane_no4/hand_plane_no4_1k.gltf",
       "include": {
-        "textures/mousetrap_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mousetrap/mousetrap_arm_1k.jpg",
-        "mousetrap.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/mousetrap/mousetrap.bin",
-        "textures/mousetrap_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mousetrap/mousetrap_nor_gl_1k.jpg",
-        "textures/mousetrap_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/mousetrap/mousetrap_diff_1k.jpg"
+        "textures/hand_plane_no4_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hand_plane_no4/hand_plane_no4_diff_1k.jpg",
+        "textures/hand_plane_no4_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hand_plane_no4/hand_plane_no4_arm_1k.jpg",
+        "textures/hand_plane_no4_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hand_plane_no4/hand_plane_no4_nor_gl_1k.jpg",
+        "hand_plane_no4.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/hand_plane_no4/hand_plane_no4.bin"
       },
       "fileFormat": "gltf",
-      "triangles": 5136,
+      "triangles": 8220,
       "category": "Tools & Equipment/Hand Tools",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/mousetrap.png?width=256&height=256&format=webp&v=d5d7d874",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/hand_plane_no4.png?width=256&height=256&format=webp&v=8c1be865",
       "fastStart": false
     },
     {
@@ -2099,25 +2183,6 @@
       "triangles": 2868,
       "category": "Tools & Equipment/Hand Tools/Measuring Tools",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/measuring_tape_01.png?width=256&height=256&format=webp&v=76982b01",
-      "fastStart": false
-    },
-    {
-      "id": "pliers",
-      "apiId": "pliers",
-      "title": "Pliers",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/pliers",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/pliers/pliers_1k.gltf",
-      "include": {
-        "textures/pliers_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pliers/pliers_nor_gl_1k.jpg",
-        "textures/pliers_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pliers/pliers_diff_1k.jpg",
-        "textures/pliers_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/pliers/pliers_arm_1k.jpg",
-        "pliers.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/pliers/pliers.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 4540,
-      "category": "Tools & Equipment/Hand Tools/Pliers & Grippers",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/pliers.png?width=256&height=256&format=webp&v=4824757a",
       "fastStart": false
     },
     {
@@ -2178,25 +2243,6 @@
       "fastStart": false
     },
     {
-      "id": "rusted-hacksaw",
-      "apiId": "rusted_hacksaw",
-      "title": "Rusted Hacksaw",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/rusted_hacksaw",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rusted_hacksaw/rusted_hacksaw_1k.gltf",
-      "include": {
-        "textures/rusted_hacksaw_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rusted_hacksaw/rusted_hacksaw_nor_gl_1k.jpg",
-        "textures/rusted_hacksaw_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rusted_hacksaw/rusted_hacksaw_diff_1k.jpg",
-        "textures/rusted_hacksaw_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rusted_hacksaw/rusted_hacksaw_arm_1k.jpg",
-        "rusted_hacksaw.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rusted_hacksaw/rusted_hacksaw.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 6546,
-      "category": "Tools & Equipment/Hand Tools/Saws & Cutting",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/rusted_hacksaw.png?width=256&height=256&format=webp&v=c4f6e32f",
-      "fastStart": false
-    },
-    {
       "id": "flathead-screwdriver",
       "apiId": "flathead_screwdriver",
       "title": "Flathead Screwdriver",
@@ -2213,25 +2259,6 @@
       "triangles": 2300,
       "category": "Tools & Equipment/Hand Tools/Screwdrivers",
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/flathead_screwdriver.png?width=256&height=256&format=webp&v=95bc2cc5",
-      "fastStart": false
-    },
-    {
-      "id": "screwdriver",
-      "apiId": "screwdriver",
-      "title": "Screwdriver",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/screwdriver",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/screwdriver/screwdriver_1k.gltf",
-      "include": {
-        "textures/screwdriver_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/screwdriver/screwdriver_nor_gl_1k.jpg",
-        "textures/screwdriver_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/screwdriver/screwdriver_diff_1k.jpg",
-        "textures/screwdriver_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/screwdriver/screwdriver_arm_1k.jpg",
-        "screwdriver.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/screwdriver/screwdriver.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 3412,
-      "category": "Tools & Equipment/Hand Tools/Screwdrivers",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/screwdriver.png?width=256&height=256&format=webp&v=4c0ccf24",
       "fastStart": false
     },
     {
@@ -2292,43 +2319,23 @@
       "fastStart": false
     },
     {
-      "id": "propane-torch",
-      "apiId": "propane_torch",
-      "title": "Propane Torch",
+      "id": "brass-blowtorch",
+      "apiId": "brass_blowtorch",
+      "title": "Brass Blowtorch",
       "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/propane_torch",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/propane_torch/propane_torch_1k.gltf",
+      "sourceUrl": "https://polyhaven.com/a/brass_blowtorch",
+      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/brass_blowtorch/brass_blowtorch_1k.gltf",
       "include": {
-        "textures/propane_torch_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_torch/propane_torch_nor_gl_1k.jpg",
-        "textures/propane_torch_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_torch/propane_torch_diff_1k.jpg",
-        "textures/propane_torch_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_torch/propane_torch_arm_1k.jpg",
-        "propane_torch.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/propane_torch/propane_torch.bin"
+        "textures/brass_blowtorch_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_blowtorch/brass_blowtorch_nor_gl_1k.jpg",
+        "textures/brass_blowtorch_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_blowtorch/brass_blowtorch_diff_1k.jpg",
+        "textures/brass_blowtorch_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/brass_blowtorch/brass_blowtorch_arm_1k.jpg",
+        "brass_blowtorch.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/brass_blowtorch/brass_blowtorch.bin"
       },
       "fileFormat": "gltf",
-      "triangles": 4848,
+      "triangles": 11750,
       "category": "Tools & Equipment/Workshop Equipment/Torches & Burners",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/propane_torch.png?width=256&height=256&format=webp&v=22347169",
-      "fastStart": false
-    },
-    {
-      "id": "propane-torch-02",
-      "apiId": "propane_torch_02",
-      "title": "Propane Torch 02",
-      "source": "Poly Haven • CC0 1.0",
-      "sourceUrl": "https://polyhaven.com/a/propane_torch_02",
-      "asset": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/propane_torch_02/propane_torch_02_1k.gltf",
-      "include": {
-        "textures/propane_torch_02_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_torch_02/propane_torch_02_nor_gl_1k.jpg",
-        "textures/propane_torch_02_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_torch_02/propane_torch_02_diff_1k.jpg",
-        "textures/propane_torch_02_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/propane_torch_02/propane_torch_02_arm_1k.jpg",
-        "propane_torch_02.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/propane_torch_02/propane_torch_02.bin"
-      },
-      "fileFormat": "gltf",
-      "triangles": 2960,
-      "category": "Tools & Equipment/Workshop Equipment/Torches & Burners",
-      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/propane_torch_02.png?width=256&height=256&format=webp&v=476f4b79",
+      "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/brass_blowtorch.png?width=256&height=256&format=webp&v=b64bf4dc",
       "fastStart": false
     }
-  ],
-  "maxBasePolygons": 12000
+  ]
 }
