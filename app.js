@@ -12,7 +12,8 @@ const cursorRatioTag = $("cursorRatioTag");
 const iconWaterSVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>';
 const iconBrushSVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3l3 3-9 9-3-3 9-9z"/><path d="M9 12l-4 4c-1.5 1.5-2 3.5-2 5 1.5 0 3.5-.5 5-2l4-4"/></svg>';
 
-const MAX_TRIANGLES = 8000;
+const MAX_TRIANGLES = 25000;
+const MAX_BASE_POLYGONS = 12000;
 const MAX_TEXTURE_SIZE = 1024;
 const MODEL_LOAD_TIMEOUT_MS = 10000;
 const POLYHAVEN_API_ROOT = "https://api.polyhaven.com";
@@ -139,8 +140,9 @@ function pointInTriangle(px,py,ax,ay,bx,by,cx,cy) {
 }
 
 class DirtLayer {
-  constructor(mesh,seed) {
+  constructor(mesh,seed,label="model mesh") {
     this.mesh = mesh;
+    this.label = label;
     this.size = 128;
     this.canvasSize = 512;
     this.cellPixels = this.canvasSize/this.size;
@@ -158,13 +160,22 @@ class DirtLayer {
     this.bumpCanvas = document.createElement("canvas");
     this.bumpCanvas.width = this.canvasSize;
     this.bumpCanvas.height = this.canvasSize;
+    this.colorSourceCanvas = document.createElement("canvas");
+    this.colorSourceCanvas.width = this.size;
+    this.colorSourceCanvas.height = this.size;
+    this.roughSourceCanvas = document.createElement("canvas");
+    this.roughSourceCanvas.width = this.size;
+    this.roughSourceCanvas.height = this.size;
+    this.bumpSourceCanvas = document.createElement("canvas");
+    this.bumpSourceCanvas.width = this.size;
+    this.bumpSourceCanvas.height = this.size;
     this.colorTexture = new THREE.CanvasTexture(this.colorCanvas);
     this.colorTexture.colorSpace = THREE.SRGBColorSpace;
     this.colorTexture.anisotropy = 1;
     this.roughTexture = new THREE.CanvasTexture(this.roughCanvas);
     this.bumpTexture = new THREE.CanvasTexture(this.bumpCanvas);
-    this.roughTexture.anisotropy = this.colorTexture.anisotropy;
-    this.bumpTexture.anisotropy = this.colorTexture.anisotropy;
+    this.roughTexture.anisotropy = 1;
+    this.bumpTexture.anisotropy = 1;
     this.material = new THREE.MeshStandardMaterial({
       map:this.colorTexture,
       roughnessMap:this.roughTexture,
@@ -185,8 +196,16 @@ class DirtLayer {
     this.overlay.frustumCulled = mesh.frustumCulled;
     this.overlay.raycast = () => {};
     mesh.add(this.overlay);
+    const coverageStarted = performance.now();
     this.buildCoverage();
+    this.coverageTime = performance.now()-coverageStarted;
+    const drawStarted = performance.now();
     this.draw();
+    this.drawTime = performance.now()-drawStarted;
+    console.warn("[CLEANER-3D] "+this.label+" UV mask "+this.coverageTime.toFixed(1)+" ms; texture generation "+this.drawTime.toFixed(1)+" ms");
+    if (this.coverageTime+this.drawTime>200) {
+      console.warn("[CLEANER-3D] WARNING: "+this.label+" mask preparation exceeded 200 ms");
+    }
   }
 
   buildCoverage() {
@@ -194,41 +213,54 @@ class DirtLayer {
     const index = this.mesh.geometry.index;
     const vertexCount = index ? index.count : uv.count;
     const getVertex = i => index ? index.getX(i) : i;
+    const size = this.size;
     for (let i=0;i+2<vertexCount;i+=3) {
       const ia = getVertex(i);
       const ib = getVertex(i+1);
       const ic = getVertex(i+2);
-      const ax = uv.getX(ia)*this.size;
-      const ay = (1-uv.getY(ia))*this.size;
-      const bx = uv.getX(ib)*this.size;
-      const by = (1-uv.getY(ib))*this.size;
-      const cx = uv.getX(ic)*this.size;
-      const cy = (1-uv.getY(ic))*this.size;
-      const minX = Math.max(0,Math.floor(Math.min(ax,bx,cx)-1));
-      const maxX = Math.min(this.size-1,Math.ceil(Math.max(ax,bx,cx)+1));
-      const minY = Math.max(0,Math.floor(Math.min(ay,by,cy)-1));
-      const maxY = Math.min(this.size-1,Math.ceil(Math.max(ay,by,cy)+1));
+      const ax = uv.getX(ia)*size;
+      const ay = (1-uv.getY(ia))*size;
+      const bx = uv.getX(ib)*size;
+      const by = (1-uv.getY(ib))*size;
+      const cx = uv.getX(ic)*size;
+      const cy = (1-uv.getY(ic))*size;
+      if (![ax,ay,bx,by,cx,cy].every(Number.isFinite)) continue;
+      const minY = Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5));
+      const maxY = Math.min(size-1,Math.floor(Math.max(ay,by,cy)-.5));
       let found = false;
       for (let y=minY;y<=maxY;y++) {
-        for (let x=minX;x<=maxX;x++) {
-          const samples = [[.25,.25],[.75,.25],[.25,.75],[.75,.75],[.5,.5]];
-          let inside = false;
-          for (const sample of samples) {
-            if (pointInTriangle(x+sample[0],y+sample[1],ax,ay,bx,by,cx,cy)) {
-              inside = true;
-              break;
-            }
-          }
-          if (inside) {
-            this.coverage[y*this.size+x] = 1;
-            found = true;
-          }
+        const scanY = y+.5;
+        let hitA = 0;
+        let hitB = 0;
+        let hitCount = 0;
+        if ((ay<=scanY && by>scanY)||(by<=scanY && ay>scanY)) {
+          hitA = ax+(scanY-ay)*(bx-ax)/(by-ay);
+          hitCount++;
+        }
+        if ((by<=scanY && cy>scanY)||(cy<=scanY && by>scanY)) {
+          const hit = bx+(scanY-by)*(cx-bx)/(cy-by);
+          if (!hitCount) hitA=hit;
+          else hitB=hit;
+          hitCount++;
+        }
+        if ((cy<=scanY && ay>scanY)||(ay<=scanY && cy>scanY)) {
+          const hit = cx+(scanY-cy)*(ax-cx)/(ay-cy);
+          if (!hitCount) hitA=hit;
+          else hitB=hit;
+          hitCount++;
+        }
+        if (hitCount<2) continue;
+        const left = Math.max(0,Math.ceil(Math.min(hitA,hitB)-.5));
+        const right = Math.min(size-1,Math.floor(Math.max(hitA,hitB)-.5));
+        if (right>=left) {
+          this.coverage.fill(1,y*size+left,y*size+right+1);
+          found = true;
         }
       }
       if (!found) {
-        const mx = Math.max(0,Math.min(this.size-1,Math.floor((ax+bx+cx)/3)));
-        const my = Math.max(0,Math.min(this.size-1,Math.floor((ay+by+cy)/3)));
-        this.coverage[my*this.size+mx] = 1;
+        const mx = Math.max(0,Math.min(size-1,Math.floor((ax+bx+cx)/3)));
+        const my = Math.max(0,Math.min(size-1,Math.floor((ay+by+cy)/3)));
+        this.coverage[my*size+mx] = 1;
       }
     }
     for (let i=0;i<this.coverage.length;i++) {
@@ -248,67 +280,62 @@ class DirtLayer {
     const colorCtx = this.colorCanvas.getContext("2d");
     const roughCtx = this.roughCanvas.getContext("2d");
     const bumpCtx = this.bumpCanvas.getContext("2d");
-    const colorData = colorCtx.createImageData(this.canvasSize,this.canvasSize);
-    const roughData = roughCtx.createImageData(this.canvasSize,this.canvasSize);
-    const bumpData = bumpCtx.createImageData(this.canvasSize,this.canvasSize);
+    const colorSourceCtx = this.colorSourceCanvas.getContext("2d");
+    const roughSourceCtx = this.roughSourceCanvas.getContext("2d");
+    const bumpSourceCtx = this.bumpSourceCanvas.getContext("2d");
+    const colorData = colorSourceCtx.createImageData(this.size,this.size);
+    const roughData = roughSourceCtx.createImageData(this.size,this.size);
+    const bumpData = bumpSourceCtx.createImageData(this.size,this.size);
     const rand = this.random;
-    const cell = this.cellPixels;
-    for (let y=0;y<this.size;y++) {
-      for (let x=0;x<this.size;x++) {
-        const cellIndex = y*this.size+x;
-        const state = this.state[cellIndex];
-        if (!state) continue;
-        const tileNoise = rand();
-        const isHighlighted = this.highlighted;
-        const dryBase = isHighlighted ? [255,137,28] : [70,49,35];
-        const wetBase = isHighlighted ? [255,174,49] : [19,40,49];
-        const base = state===2 ? wetBase : dryBase;
-        const variation = state===2 ? 18 : 34;
-        const heightBase = state===2 ? 76 : 172 + tileNoise*46;
-        const roughBase = state===2 ? 35 : 244;
-        for (let py=0;py<cell;py++) {
-          for (let px=0;px<cell;px++) {
-            const pixelIndex = ((y*cell+py)*this.canvasSize+(x*cell+px))*4;
-            const noise = (rand()-.5)*variation;
-            colorData.data[pixelIndex] = Math.max(0,Math.min(255,base[0]+noise));
-            colorData.data[pixelIndex+1] = Math.max(0,Math.min(255,base[1]+noise*.78));
-            colorData.data[pixelIndex+2] = Math.max(0,Math.min(255,base[2]+noise*.62));
-            colorData.data[pixelIndex+3] = 255;
-            const roughNoise = (rand()-.5)*(state===2?14:22);
-            const rough = Math.max(0,Math.min(255,roughBase+roughNoise));
-            roughData.data[pixelIndex] = rough;
-            roughData.data[pixelIndex+1] = rough;
-            roughData.data[pixelIndex+2] = rough;
-            roughData.data[pixelIndex+3] = 255;
-            const bumpNoise = (rand()-.5)*(state===2?16:116);
-            const height = Math.max(0,Math.min(255,heightBase+bumpNoise));
-            bumpData.data[pixelIndex] = height;
-            bumpData.data[pixelIndex+1] = height;
-            bumpData.data[pixelIndex+2] = height;
-            bumpData.data[pixelIndex+3] = 255;
-          }
-        }
-      }
+    const highlighted = this.highlighted;
+    for (let cellIndex=0;cellIndex<this.state.length;cellIndex++) {
+      const state = this.state[cellIndex];
+      if (!state) continue;
+      const tileNoise = rand();
+      const base = state===2
+        ? (highlighted ? [255,174,49] : [19,40,49])
+        : (highlighted ? [255,137,28] : [70,49,35]);
+      const variation = state===2 ? 18 : 34;
+      const heightBase = state===2 ? 76 : 172+tileNoise*46;
+      const roughBase = state===2 ? 35 : 244;
+      const pixelIndex = cellIndex*4;
+      const noise = (rand()-.5)*variation;
+      colorData.data[pixelIndex] = Math.max(0,Math.min(255,base[0]+noise));
+      colorData.data[pixelIndex+1] = Math.max(0,Math.min(255,base[1]+noise*.78));
+      colorData.data[pixelIndex+2] = Math.max(0,Math.min(255,base[2]+noise*.62));
+      colorData.data[pixelIndex+3] = 255;
+      const rough = Math.max(0,Math.min(255,roughBase+(rand()-.5)*(state===2?14:22)));
+      roughData.data[pixelIndex] = rough;
+      roughData.data[pixelIndex+1] = rough;
+      roughData.data[pixelIndex+2] = rough;
+      roughData.data[pixelIndex+3] = 255;
+      const height = Math.max(0,Math.min(255,heightBase+(rand()-.5)*(state===2?16:116)));
+      bumpData.data[pixelIndex] = height;
+      bumpData.data[pixelIndex+1] = height;
+      bumpData.data[pixelIndex+2] = height;
+      bumpData.data[pixelIndex+3] = 255;
     }
-    colorCtx.putImageData(colorData,0,0);
-    roughCtx.putImageData(roughData,0,0);
-    bumpCtx.putImageData(bumpData,0,0);
+    colorSourceCtx.putImageData(colorData,0,0);
+    roughSourceCtx.putImageData(roughData,0,0);
+    bumpSourceCtx.putImageData(bumpData,0,0);
+    for (const [ctx,source] of [[colorCtx,this.colorSourceCanvas],[roughCtx,this.roughSourceCanvas],[bumpCtx,this.bumpSourceCanvas]]) {
+      ctx.clearRect(0,0,this.canvasSize,this.canvasSize);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(source,0,0,this.canvasSize,this.canvasSize);
+    }
     const scale = this.cellPixels;
     for (let i=0;i<Math.floor(this.total/180);i++) {
       const x = Math.floor(rand()*this.size);
       const y = Math.floor(rand()*this.size);
-      if (!this.state[y*this.size+x]) continue;
+      const state = this.state[y*this.size+x];
+      if (!state) continue;
       const cx = (x+.5)*scale;
       const cy = (y+.5)*scale;
-      if (this.state[y*this.size+x]===1) {
-        colorCtx.strokeStyle = this.highlighted ? "rgba(255,246,194,.9)" : "rgba(28,20,16,.6)";
-        colorCtx.lineWidth = this.highlighted ? 1.8 : 1.1;
+      if (state===1) {
+        colorCtx.strokeStyle = highlighted ? "rgba(255,246,194,.9)" : "rgba(28,20,16,.6)";
+        colorCtx.lineWidth = highlighted ? 1.8 : 1.1;
         bumpCtx.strokeStyle = "rgba(35,25,18,.85)";
         bumpCtx.lineWidth = 1.25;
-      } else {
-        colorCtx.fillStyle = "rgba(207,239,250,.7)";
-      }
-      if (this.state[y*this.size+x]===1) {
         colorCtx.beginPath();
         colorCtx.moveTo(cx-scale*.55,cy-scale*.12);
         colorCtx.lineTo(cx-scale*.18,cy-scale*.24);
@@ -322,6 +349,7 @@ class DirtLayer {
         bumpCtx.lineTo(cx+scale*.48,cy+scale*.04);
         bumpCtx.stroke();
       } else {
+        colorCtx.fillStyle = "rgba(207,239,250,.7)";
         colorCtx.beginPath();
         colorCtx.arc(cx,cy,scale*.12,0,Math.PI*2);
         colorCtx.fill();
@@ -392,22 +420,41 @@ class DirtLayer {
     this.roughTexture.dispose();
     this.bumpTexture.dispose();
     this.material.dispose();
+    this.colorCanvas.width=0;
+    this.colorCanvas.height=0;
+    this.roughCanvas.width=0;
+    this.roughCanvas.height=0;
+    this.bumpCanvas.width=0;
+    this.bumpCanvas.height=0;
+    this.colorSourceCanvas.width=0;
+    this.colorSourceCanvas.height=0;
+    this.roughSourceCanvas.width=0;
+    this.roughSourceCanvas.height=0;
+    this.bumpSourceCanvas.width=0;
+    this.bumpSourceCanvas.height=0;
   }
 }
 
 function createDirtLayers(root,itemIndex) {
   layers=[];
   let meshIndex=0;
+  const started=performance.now();
   root.traverse(node => {
     if (!node.isMesh || !node.geometry || !node.geometry.attributes.uv) return;
     node.castShadow=false;
     node.receiveShadow=false;
     node.userData.cleanMaterial=node.material;
-    const layer=new DirtLayer(node,(itemIndex+1)*991+(++meshIndex*317));
+    const layerIndex=++meshIndex;
+    const label=(currentItem?.apiId || currentItem?.id || "model")+" mesh "+layerIndex;
+    const layer=new DirtLayer(node,(itemIndex+1)*991+(layerIndex*317),label);
     node.userData.dirtLayer=layer;
     layers.push(layer);
   });
+  const elapsed=performance.now()-started;
+  console.warn("[CLEANER-3D] "+(currentItem?.apiId || "model")+" total UV mask creation: "+elapsed.toFixed(1)+" ms for "+layers.length+" meshes");
+  if (elapsed>200) console.warn("[CLEANER-3D] WARNING: total UV mask creation exceeded 200 ms");
   if (!layers.length) triggerToast("У модели не найдена UV-развёртка для слоя загрязнений");
+  return {elapsed,meshCount:layers.length};
 }
 
 function disposeModelResources(root) {
@@ -474,7 +521,7 @@ function optimizeModel(root) {
     }
   });
   if (triangles > MAX_TRIANGLES) {
-    throw new Error("Модель превышает лимит: " + triangles + " треугольников");
+    throw new Error("Модель превышает лимит в 25 000 треугольников: " + triangles);
   }
   return triangles;
 }
@@ -601,11 +648,11 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
   onProgress(5);
   let fileTree;
   try {
-    const apiResponse = await fetchModelResource(POLYHAVEN_API_ROOT + "/files/" + encodeURIComponent(apiId),signal,"Poly Haven API");
+    const apiResponse = await fetchModelResource(POLYHAVEN_API_ROOT+"/files/"+encodeURIComponent(apiId),signal,"Poly Haven API");
     const payload = await apiResponse.json();
     fileTree = payload.data || payload;
   } catch (error) {
-    if (error.status === 404) throw new Error("Poly Haven не нашёл модель " + apiId);
+    if (error.status===404) throw new Error("Poly Haven не нашёл модель "+apiId);
     if (item.asset && item.include && Object.keys(item.include).length) {
       fileTree = {gltf:{"1k":{gltf:{url:item.asset,include:item.include}}}};
     } else {
@@ -614,71 +661,82 @@ async function parsePolyHavenFiles(item,signal,onProgress,blobUrls) {
   }
   const variants = fileTree.gltf || {};
   const oneK = variants["1k"] || {};
-  const glbFile = oneK.glb;
   const gltfFile = oneK.gltf;
-  const modelFile = glbFile || gltfFile;
-  if (!modelFile || !modelFile.url) throw new Error("Poly Haven не предоставил glTF 1K для " + apiId);
-  if (glbFile) {
-    const response = await fetchModelResource(glbFile.url,signal,"GLB " + apiId);
-    onProgress(86);
+  const glbFile = oneK.glb;
+  const modelFile = gltfFile || glbFile;
+  if (!modelFile || !modelFile.url) throw new Error("Poly Haven не предоставил glTF 1K для "+apiId);
+  if (!gltfFile) {
+    const response = await fetchModelResource(glbFile.url,signal,"GLB "+apiId);
     const buffer = await response.arrayBuffer();
-    return (await loader.parseAsync(buffer,"")).scene;
+    onProgress(90);
+    const parseStarted=performance.now();
+    console.warn("[CLEANER-3D] "+apiId+" 90%: GLB geometry parsing started");
+    const gltf = await loader.parseAsync(buffer,"");
+    console.warn("[CLEANER-3D] "+apiId+" 92%: GLB geometry parsed in "+(performance.now()-parseStarted).toFixed(1)+" ms");
+    return gltf.scene;
   }
   onProgress(15);
-  const modelResponse = await fetchModelResource(modelFile.url,signal,"Файл модели " + apiId);
+  const modelResponse = await fetchModelResource(gltfFile.url,signal,"Файл модели "+apiId);
   const document = await modelResponse.json();
-  const include = modelFile.include || item.include || {};
+  const include = gltfFile.include || item.include || {};
   const includeEntries = Object.entries(include);
-  const resources = [];
-  for (const entry of [...(document.buffers || []),...(document.images || [])]) {
+  const buffers = [];
+  for (const entry of document.buffers || []) {
     if (!entry || !entry.uri || /^(data:|blob:)/i.test(entry.uri)) continue;
-    if (!resources.some(resource => resource.uri === entry.uri)) resources.push({uri:entry.uri});
+    if (!buffers.some(buffer=>buffer.uri===entry.uri)) buffers.push({uri:entry.uri});
   }
-  const dependencyUrls = new Map();
-  for (const resource of resources) {
-    const normalized = normalizeAssetPath(resource.uri);
-    let found = includeEntries.find(([path]) => normalizeAssetPath(path) === normalized);
-    if (!found) {
-      found = includeEntries.find(([path]) => normalized.endsWith("/" + normalizeAssetPath(path)));
-    }
-    if (found) {
-      const value = found[1];
-      const dependencyUrl = typeof value === "string" ? value : value && value.url;
-      if (dependencyUrl) {
-        dependencyUrls.set(resource.uri,dependencyUrl);
-        continue;
-      }
-    }
-    if (resource.uri.startsWith("http://") || resource.uri.startsWith("https://")) {
-      dependencyUrls.set(resource.uri,resource.uri);
-      continue;
-    }
-    const error = new Error("Poly Haven не вернул зависимость " + resource.uri + " для " + apiId);
-    error.status = 404;
-    throw error;
+  const bufferUrls = new Map();
+  for (const buffer of buffers) {
+    const normalized = normalizeAssetPath(buffer.uri);
+    let found = includeEntries.find(([path])=>normalizeAssetPath(path)===normalized);
+    if (!found) found = includeEntries.find(([path])=>normalized.endsWith("/"+normalizeAssetPath(path)));
+    let url = found ? (typeof found[1]==="string" ? found[1] : found[1]?.url) : "";
+    if (!url && (buffer.uri.startsWith("http://") || buffer.uri.startsWith("https://"))) url=buffer.uri;
+    if (!url) throw new Error("Poly Haven не вернул геометрическую зависимость "+buffer.uri+" для "+apiId);
+    bufferUrls.set(buffer.uri,url);
   }
-  let loadedDependencies = 0;
-  await Promise.all([...dependencyUrls.entries()].map(async ([uri,url]) => {
-    const response = await fetchModelResource(url,signal,"Зависимость " + uri);
-    const blob = await response.blob();
-    const objectUrl = URL.createObjectURL(blob);
+  let loadedBuffers=0;
+  await Promise.all([...bufferUrls.entries()].map(async([uri,url])=>{
+    const response=await fetchModelResource(url,signal,"Геометрия "+uri);
+    const bytes=await response.arrayBuffer();
+    const objectUrl=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
     blobUrls.push(objectUrl);
-    const entry = resources.find(resource => resource.uri === uri);
-    if (entry) entry.objectUrl = objectUrl;
-    loadedDependencies++;
-    const progress = resources.length ? 20 + loadedDependencies / resources.length * 65 : 88;
-    onProgress(Math.min(88,progress));
+    const target=(document.buffers||[]).find(buffer=>buffer.uri===uri);
+    if (target) target.uri=objectUrl;
+    loadedBuffers++;
+    onProgress(buffers.length ? 20+loadedBuffers/buffers.length*65 : 88);
   }));
-  const replacements = new Map(resources.map(resource => [resource.uri,resource.objectUrl]));
-  for (const buffer of document.buffers || []) {
-    if (buffer.uri && replacements.has(buffer.uri)) buffer.uri = replacements.get(buffer.uri);
+  document.images=[];
+  document.textures=[];
+  document.samplers=[];
+  for (const material of document.materials || []) {
+    const pbr=material.pbrMetallicRoughness;
+    if (pbr) {
+      delete pbr.baseColorTexture;
+      delete pbr.metallicRoughnessTexture;
+      if (pbr.roughnessFactor===undefined) pbr.roughnessFactor=.82;
+      if (pbr.metallicFactor===undefined) pbr.metallicFactor=.04;
+    }
+    delete material.normalTexture;
+    delete material.occlusionTexture;
+    delete material.emissiveTexture;
+    if (material.extensions) {
+      for (const extension of Object.values(material.extensions)) {
+        if (extension && typeof extension==="object") {
+          for (const key of Object.keys(extension)) {
+            if (/texture$/i.test(key)) delete extension[key];
+          }
+        }
+      }
+      delete material.extensions;
+    }
   }
-  for (const image of document.images || []) {
-    if (image.uri && replacements.has(image.uri)) image.uri = replacements.get(image.uri);
-  }
-  onProgress(91);
-  const gltf = await loader.parseAsync(JSON.stringify(document),"");
-  onProgress(96);
+  onProgress(90);
+  const parseStarted=performance.now();
+  console.warn("[CLEANER-3D] "+apiId+" 90%: parsing geometry; optional PBR textures skipped");
+  const gltf=await loader.parseAsync(JSON.stringify(document),"");
+  console.warn("[CLEANER-3D] "+apiId+" 92%: geometry parsed in "+(performance.now()-parseStarted).toFixed(1)+" ms");
+  onProgress(93);
   return gltf.scene;
 }
 
@@ -733,30 +791,53 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
   clearCurrentModel();
   let loadedRoot = null;
   try {
+    const loadStarted=performance.now();
+    canvas.dataset.modelLoaded="false";
     loadedRoot = await loadPolyHavenModel(currentItem,progress => {
       if (token !== loadingToken) return;
-      showLoading(true,"Загрузка модели и текстур…",Math.min(97,progress));
+      showLoading(true,"Загрузка геометрии модели…",Math.min(90,progress));
     });
     if (token !== loadingToken) {
       if (loadedRoot) disposeModelResources(loadedRoot);
       return false;
     }
-    const actualTriangles = optimizeModel(loadedRoot);
-    if (actualTriangles > MAX_TRIANGLES) throw new Error("Модель превышает лимит в 8 000 треугольников");
-    showLoading(true,"Создание маски грязи…",98);
+    console.warn("[CLEANER-3D] "+currentItem.apiId+" 92%: geometry ready after "+(performance.now()-loadStarted).toFixed(1)+" ms");
+    const optimizeStarted=performance.now();
+    const actualTriangles=optimizeModel(loadedRoot);
+    if (actualTriangles>MAX_TRIANGLES) throw new Error("Модель превышает лимит в 25 000 треугольников: "+actualTriangles);
+    console.warn("[CLEANER-3D] "+currentItem.apiId+" 94%: "+actualTriangles+" triangles optimized in "+(performance.now()-optimizeStarted).toFixed(1)+" ms");
+    showLoading(true,"Добавление модели в сцену…",95);
+    const attachStarted=performance.now();
     fitModel(loadedRoot,currentItem);
     modelPivot.add(loadedRoot);
-    currentModelRoot = loadedRoot;
-    loadedRoot = null;
+    currentModelRoot=loadedRoot;
+    loadedRoot=null;
     modelPivot.updateMatrixWorld(true);
-    if (!currentIsPreview) createDirtLayers(currentModelRoot,currentIdx);
+    renderer.render(scene,camera);
+    console.warn("[CLEANER-3D] "+currentItem.apiId+" 96%: model attached and first render completed in "+(performance.now()-attachStarted).toFixed(1)+" ms");
+    if (!currentIsPreview) {
+      showLoading(true,"Создание маски грязи…",97);
+      const maskStarted=performance.now();
+      createDirtLayers(currentModelRoot,currentIdx);
+      console.warn("[CLEANER-3D] "+currentItem.apiId+" 98%: all dirt masks finished in "+(performance.now()-maskStarted).toFixed(1)+" ms");
+    }
     refreshStats(false);
+    renderer.render(scene,camera);
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    console.warn("[CLEANER-3D] "+currentItem.apiId+" 99%: canvas frame presented; total "+(performance.now()-loadStarted).toFixed(1)+" ms");
+    canvas.dataset.modelTriangles=String(actualTriangles);
+    canvas.dataset.modelLayerCount=String(layers.length);
+    canvas.dataset.modelLoaded="true";
+    showLoading(true,"Готово",100);
+    await new Promise(resolve=>requestAnimationFrame(resolve));
     showLoading(false);
+    console.warn("[CLEANER-3D] "+currentItem.apiId+" 100%: loading overlay hidden; total "+(performance.now()-loadStarted).toFixed(1)+" ms");
     return true;
   } catch (error) {
     if (loadedRoot) disposeModelResources(loadedRoot);
     if (token !== loadingToken) return false;
     clearCurrentModel();
+    canvas.dataset.modelLoaded="false";
     console.error("Model load failed:",currentItem.apiId || currentItem.asset,error);
     unavailableItems.add(currentItem.id);
     triggerToast("Модель недоступна — загружаю следующую");
@@ -1192,7 +1273,7 @@ async function loadCatalog() {
   const unique = new Map();
   for (const entry of catalogItems) {
     const triangles = Number(entry.triangles || 0);
-    if (!entry.id || !entry.asset || triangles > MAX_TRIANGLES) continue;
+    if (!entry.id || !entry.asset || triangles > MAX_BASE_POLYGONS) continue;
     const item = {
       id:String(entry.id),
       title:String(entry.title || entry.name || entry.id),

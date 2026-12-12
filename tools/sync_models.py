@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "catalog.json"
 API_ROOT = "https://api.polyhaven.com"
 USER_AGENT = "CLEANER-3D/3.2 (+https://github.com/gamooda/CLEANER-3D)"
-MAX_TRIANGLES = 8000
+MAX_BASE_POLYGONS = 12000
 MAX_MODELS = 120
 FAST_START_IDS = (
     "vintage_pocket_watch",
@@ -77,7 +77,7 @@ def is_relevant(asset_id,metadata):
     if int(metadata.get("type",0)) != 2:
         return False
     triangles = int(metadata.get("polycount") or 0)
-    if triangles < 1 or triangles > MAX_TRIANGLES:
+    if triangles < 1 or triangles > MAX_BASE_POLYGONS:
         return False
     category = str(metadata.get("category") or "").lower()
     if not any(value in category for value in ALLOWED_CATEGORIES):
@@ -172,7 +172,8 @@ def main():
     catalog = {
         "source":"Poly Haven API /assets?t=models and /files/{id}",
         "license":"CC0-1.0",
-        "maxTriangles":MAX_TRIANGLES,
+        "maxBasePolygons":MAX_BASE_POLYGONS,
+        "maxTriangles":25000,
         "textureResolution":"1k",
         "models":models,
     }

@@ -36,7 +36,7 @@ jobs:
           ids = set()
           for model in catalog["models"]:
               triangles = int(model.get("triangles") or 0)
-              assert 0 < triangles <= 8000, f"Model exceeds polygon limit: {model.get('id')}"
+              assert 0 < triangles <= 12000, f"Model exceeds base polygon limit: {model.get('id')}"
               assert model.get("apiId"), f"Missing official Poly Haven ID: {model.get('id')}"
               assert model["apiId"] not in ids, f"Duplicate Poly Haven ID: {model['apiId']}"
               ids.add(model["apiId"])
@@ -46,8 +46,20 @@ jobs:
                   assert path and url.startswith("https://"), f"Invalid dependency URL: {model['apiId']} {path}"
           fast = [model for model in catalog["models"] if model.get("fastStart") and model.get("fastVerified")]
           assert len(fast) >= 3, "At least three URL-verified fast-start models are required"
-          print(f"Validated {len(catalog['models'])} API models, {len(fast)} fast-start models and all dependency URLs")
+          assert catalog.get("maxBasePolygons") == 12000, "Catalog base polygon limit must be 12,000"
+          assert catalog.get("maxTriangles") == 25000, "Runtime triangle limit must be 25,000"
+          print(f"Validated {len(catalog['models'])} API models, {len(fast)} fast-start models, 12,000 base polygons and 25,000 runtime triangles")
           PY
+      - name: Set up Node.js for Playwright
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.66.0
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Test first 3D model in headless Chromium
+        run: node tests/smoke.mjs
   deploy:
     needs: validate
     environment:

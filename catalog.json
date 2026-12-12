@@ -1,7 +1,7 @@
 {
   "source": "Poly Haven API /assets?t=models and /files/{id}",
   "license": "CC0-1.0",
-  "maxTriangles": 8000,
+  "maxTriangles": 25000,
   "textureResolution": "1k",
   "models": [
     {
@@ -2329,5 +2329,6 @@
       "thumbnail": "https://cdn.polyhaven.com/asset_img/thumbs/propane_torch_02.png?width=256&height=256&format=webp&v=476f4b79",
       "fastStart": false
     }
-  ]
+  ],
+  "maxBasePolygons": 12000
 }

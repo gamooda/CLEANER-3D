@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {readFile,stat} from "node:fs/promises";
+import {extname,resolve,sep} from "node:path";
+import {chromium} from "playwright";
+
+const root=process.cwd();
+const mime={
+  ".html":"text/html; charset=utf-8",
+  ".js":"text/javascript; charset=utf-8",
+  ".css":"text/css; charset=utf-8",
+  ".json":"application/json; charset=utf-8",
+  ".glb":"model/gltf-binary",
+  ".txt":"text/plain; charset=utf-8",
+};
+
+const server=createServer(async(request,response)=>{
+  try {
+    const pathname=decodeURIComponent(new URL(request.url,"http://127.0.0.1").pathname);
+    const file=resolve(root,"."+pathname);
+    if (file!==root && !file.startsWith(root+sep)) {
+      response.writeHead(403);
+      response.end();
+      return;
+    }
+    const info=await stat(file);
+    if (!info.isFile()) {
+      response.writeHead(404);
+      response.end();
+      return;
+    }
+    const data=await readFile(file);
+    response.writeHead(200,{"Content-Type":mime[extname(file)] || "application/octet-stream","Cache-Control":"no-store"});
+    response.end(data);
+  } catch (error) {
+    response.writeHead(404);
+    response.end();
+  }
+});
+
+await new Promise(resolveServer=>server.listen(0,"127.0.0.1",resolveServer));
+const address=server.address();
+const browser=await chromium.launch({
+  headless:true,
+  args:[
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--enable-webgl",
+    "--ignore-gpu-blocklist",
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader"
+  ]
+});
+
+try {
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  const errors=[];
+  const missing=[];
+  page.on("pageerror",error=>errors.push(error.message));
+  page.on("console",message=>{
+    if (message.type()==="error") errors.push(message.text());
+  });
+  page.on("response",response=>{
+    if (response.status()===404) missing.push(response.url()+" ("+response.status()+")");
+  });
+  await page.goto("http://127.0.0.1:"+address.port+"/",{waitUntil:"domcontentloaded",timeout:15000});
+  await page.locator("#startBtn").waitFor({state:"visible",timeout:10000});
+  const started=Date.now();
+  await page.locator("#startBtn").click();
+  await page.waitForFunction(()=>{
+    const canvas=document.getElementById("cleanCanvas");
+    const overlay=document.getElementById("loadOverlay");
+    return canvas?.dataset.modelLoaded==="true" && overlay && !overlay.classList.contains("visible");
+  },null,{timeout:3000});
+  const elapsed=Date.now()-started;
+  const result=await page.evaluate(()=>{
+    const canvas=document.getElementById("cleanCanvas");
+    const gl=canvas.getContext("webgl2") || canvas.getContext("webgl");
+    return {
+      title:document.getElementById("objectTitle")?.textContent || "",
+      loaded:canvas.dataset.modelLoaded,
+      triangles:Number(canvas.dataset.modelTriangles || 0),
+      layers:Number(canvas.dataset.modelLayerCount || 0),
+      width:canvas.width,
+      height:canvas.height,
+      webgl:gl ? gl.getParameter(gl.VERSION) : null,
+      overlayVisible:document.getElementById("loadOverlay")?.classList.contains("visible")
+    };
+  });
+  assert.equal(result.loaded,"true","3D model did not reach the canvas");
+  assert.equal(result.overlayVisible,false,"Loading overlay remained visible");
+  assert.ok(result.webgl,"WebGL context was not initialized");
+  assert.ok(result.width>0 && result.height>0,"Canvas has no drawable size");
+  assert.ok(result.triangles>0 && result.triangles<=25000,"Runtime triangle count is outside the limit");
+  assert.ok(result.layers>0,"Dirt masks were not initialized");
+  assert.ok(elapsed<=3000,"First verified model took "+elapsed+" ms; expected at most 3,000 ms");
+  assert.deepEqual(errors,[],"Browser console contains errors: "+errors.join(" | "));
+  assert.deepEqual(missing,[],"Browser received 404 responses: "+missing.join(" | "));
+  console.log(JSON.stringify({status:"passed",elapsedMs:elapsed,...result,consoleErrors:errors,notFound:missing},null,2));
+} finally {
+  await browser.close();
+  await new Promise(resolveServer=>server.close(resolveServer));
+}
