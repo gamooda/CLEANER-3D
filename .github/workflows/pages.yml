@@ -26,7 +26,7 @@ jobs:
         run: python -m json.tool catalog.json > /dev/null
       - name: Validate Python catalog sync script
         run: python -m py_compile tools/sync_models.py
-      - name: Validate catalog texture requirements
+      - name: Validate direct Poly Haven sources and performance rules
         run: |
           python - <<'PY'
           import json
@@ -35,7 +35,7 @@ jobs:
           catalog = json.loads(Path("catalog.json").read_text(encoding="utf-8"))
           models = catalog["models"]
           assert len(models) >= 7, "Catalog must contain at least seven usable models"
-          assert catalog.get("requiresDiffuseTexture") is True, "Catalog must require native diffuse maps"
+          assert catalog.get("requiresDiffuseTexture") is True, "Diffuse texture is required"
           ids = set()
           for model in models:
               model_id = model.get("apiId") or model.get("id")
@@ -43,38 +43,31 @@ jobs:
               assert 0 < triangles <= 12000, f"Model exceeds base polygon limit: {model_id}"
               assert model_id and model_id not in ids, f"Missing or duplicate Poly Haven ID: {model_id}"
               ids.add(model_id)
-              assert model.get("asset", "").endswith(".gltf"), f"Original 1K glTF is required: {model_id}"
+              asset = model.get("asset", "")
+              assert asset.startswith("https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/"), f"Not an original Poly Haven 1K source: {model_id}"
               include = model.get("include")
-              assert isinstance(include, dict) and include, f"Missing PBR dependency map: {model_id}"
+              assert isinstance(include, dict) and include, f"Missing original API dependencies: {model_id}"
               for path, url in include.items():
-                  assert path and url.startswith("https://"), f"Invalid dependency URL: {model_id} {path}"
+                  assert path and isinstance(url, str) and url.startswith("https://dl.polyhaven.org/"), f"Invalid original dependency: {model_id} {path}"
               diffuse = model.get("diffuseTexture", "")
-              assert diffuse in include, f"Missing original diffuse/albedo texture: {model_id}"
-              assert re.search(r"(?:^|[_/])(diff|albedo|base_?color)(?:[_./]|$)", diffuse, re.I), f"Invalid diffuse map name: {model_id}"
-              assert include[diffuse].startswith("https://"), f"Invalid diffuse URL: {model_id}"
-              assert not any(key in model for key in ("fastAsset", "fastStart", "fastVerified")), f"Texture-free fallback still present: {model_id}"
+              assert diffuse in include, f"Missing diffuse/albedo texture: {model_id}"
+              assert re.search(r"(?:^|[_/])(diff|albedo|base_?color)(?:[_./]|$)", diffuse, re.I), f"Invalid diffuse map: {model_id}"
+              assert not any(key in model for key in ("localTexturedAsset", "fastAsset", "fastStart", "fastVerified")), f"Local or texture-free fallback remains: {model_id}"
           starter_ids = ["vintage_pocket_watch", "medical_box", "jug_01", "metal_jug", "bench_vice_01"]
-          assert [model.get("apiId") for model in models[:5]] == starter_ids, "The five verified first-load models must stay at the top of the catalog"
-          cached = [model for model in models if model.get("localTexturedAsset")]
-          cached_by_id = {model.get("apiId"): model for model in cached}
-          assert all(asset_id in cached_by_id for asset_id in starter_ids), "All five first-load models need real local textured GLB files"
-          assert len(cached) >= 5, "At least five local GLBs with original embedded PBR textures are required"
-          for model in cached:
-              asset = Path(model["localTexturedAsset"])
-              assert str(asset).startswith("assets/models/textured-cache/"), f"Unexpected local GLB path: {asset}"
-              assert asset.is_file(), f"Missing original textured GLB cache: {asset}"
-              data = asset.read_bytes()
-              assert data[:4] == b"glTF", f"Invalid original textured GLB: {asset}"
-              assert len(data) <= 24 * 1024 * 1024, f"Original textured GLB exceeds size limit: {asset}"
-              json_length = int.from_bytes(data[12:16], "little")
-              gltf = json.loads(data[20:20 + json_length].decode("utf-8").strip())
-              assert gltf.get("images"), f"Textured GLB has no embedded images: {asset}"
-              assert any("bufferView" in image and image.get("mimeType", "").startswith("image/") for image in gltf["images"]), f"Textured GLB has no embedded PBR images: {asset}"
-              assert not any(image.get("uri") for image in gltf["images"]), f"Textured GLB contains external image links: {asset}"
-              assert any(material.get("pbrMetallicRoughness", {}).get("baseColorTexture") for material in gltf.get("materials", [])), f"Textured GLB has no base color map: {asset}"
+          assert [model.get("apiId") for model in models[:5]] == starter_ids, "Five startup models must remain first"
           assert catalog.get("maxBasePolygons") == 12000, "Catalog base polygon limit must be 12,000"
           assert catalog.get("maxTriangles") == 25000, "Runtime triangle limit must be 25,000"
-          print(f"Validated {len(models)} original 1K glTF models, {len(cached)} local textured GLBs, diffuse maps, 12,000 base polygons and 25,000 runtime triangles")
+          assets = list(Path("assets/models").rglob("*.glb")) if Path("assets/models").exists() else []
+          assert not assets, f"Obsolete local GLBs remain: {assets}"
+          source = Path("app.js").read_text(encoding="utf-8")
+          assert "MODEL_LOAD_TIMEOUT_MS = 12000" in source, "Runtime model timeout must be 12 seconds"
+          assert "localTexturedAsset" not in source, "Application still references removed local GLB paths"
+          assert "DIRT_TEXTURE_SIZE = 512" in source, "Dirt buffers must be 512x512"
+          assert "TEXTURE_UPLOAD_INTERVAL = 1000/30" in source, "Dirt GPU uploads must be throttled to 30 Hz"
+          assert source.count("raycaster.setFromCamera") == 1, "Raycaster must be called through one RAF scheduler"
+          assert 'backgroundBlurriness=.35' in source, "Artist Workshop background must be blurred"
+          assert "roughness dry=1.0 wet=0.10" in source, "Wet and dry dirt roughness values changed"
+          print(f"Validated {len(models)} direct Poly Haven 1K models, {len(ids)} diffuse textures, 12,000 base polygons, 25,000 runtime triangles, 512 dirt masks and 30 Hz texture updates")
           PY
       - name: Set up Node.js for Playwright
         uses: actions/setup-node@v4
