@@ -1471,3 +1471,7 @@ body.is-model-loading .load-overlay.visible{background:rgba(247,249,251,.28);bac
   .tool-node svg *{animation:none!important}
 }
 body.is-model-loading .topbar,body.is-model-loading #wheelStage{opacity:0!important}
+
+
+body.is-model-loading .hud-layer *{pointer-events:none!important}
+.corner-tl,.corner-tr,.corner-bl,.corner-br,.wheel-container,.item-card{transition:transform .34s ease,filter .34s ease,opacity .34s ease}
