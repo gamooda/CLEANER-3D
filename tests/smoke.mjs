@@ -406,9 +406,10 @@ try {
       xp:Number(canvas.dataset.brushToolXp||0),
       multiplier:Number(canvas.dataset.brushRadiusMultiplier||1),
       activeMultiplier:Number(canvas.dataset.activeToolRadiusMultiplier||1),
-      diameter:Number.parseFloat(getComputedStyle(document.querySelector(".cursor-halo")).width)
+      diameter:Number.parseFloat(getComputedStyle(document.getElementById("customCursor")).getPropertyValue("--cursor-diameter"))
     };
   });
+  console.log("TOOL_GROWTH_DIAGNOSTICS",JSON.stringify({waterGrowth,brushGrowth}));
   assert.ok(brushGrowth.xp>=90000,"Saved cleaning upgrade XP was not loaded");
   assert.ok(brushGrowth.multiplier>waterGrowth.multiplier,"Cleaning tool did not keep its independent upgrade level");
   assert.ok(brushGrowth.activeMultiplier>waterGrowth.multiplier&&brushGrowth.diameter>waterGrowth.diameter,"Cursor did not follow the active cleaning radius");
