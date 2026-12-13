@@ -1357,7 +1357,7 @@ button,input{font-family:var(--font-ui)}
 @keyframes brushSweep{0%,100%{transform:rotate(0) translate(0,0)}24%{transform:rotate(-14deg) translate(-1.5px,1px)}50%{transform:rotate(10deg) translate(1.5px,-1px)}75%{transform:rotate(-11deg) translate(-1px,.5px)}}
 @keyframes sparkPop{0%,18%{opacity:0;transform:translate(0,0) scale(.4)}34%{opacity:1;transform:translate(-2px,-2px) scale(1.1)}56%,100%{opacity:0;transform:translate(-4px,-4px) scale(.3)}}
 @keyframes sparkPop2{0%,44%{opacity:0;transform:translate(0,0) scale(.4)}60%{opacity:1;transform:translate(2.5px,-1.5px) scale(1.05)}82%,100%{opacity:0;transform:translate(4.5px,-3px) scale(.3)}}
-.live-instruction,.floating-instruction{position:absolute!important;left:50%!important;top:20px!important;bottom:auto!important;transform:translateX(-50%)!important;display:flex;align-items:center;justify-content:center;gap:8px;max-width:min(540px,calc(100vw - 600px));min-height:36px!important;padding:7px 14px!important;border:1px solid rgba(255,255,255,.78)!important;border-radius:999px!important;background:rgba(247,249,251,.72)!important;color:var(--c-ink-soft)!important;font:600 11px/1.35 var(--font-ui)!important;box-shadow:0 10px 26px rgba(19,49,66,.16),inset 0 1px 0 rgba(255,255,255,.9)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);pointer-events:none!important;white-space:nowrap;z-index:4}
+.live-instruction,.floating-instruction{position:absolute!important;left:50%!important;top:20px!important;bottom:auto!important;transform:translateX(-50%)!important;display:flex;align-items:center;justify-content:center;gap:8px;max-width:min(540px,calc(100vw - 600px));min-height:36px!important;padding:7px 14px!important;border:1px solid rgba(255,255,255,.78)!important;border-radius:999px!important;background:rgba(247,249,251,.72)!important;color:var(--c-ink-soft)!important;font:700 16px/1.35 var(--font-ui)!important;box-shadow:0 10px 26px rgba(19,49,66,.16),inset 0 1px 0 rgba(255,255,255,.9)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);pointer-events:none!important;white-space:nowrap;z-index:4}
 .instruction-icon{flex:0 0 22px;width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:rgba(49,112,142,.13);color:var(--c-deep)}
 .instruction-icon svg{width:17px;height:17px}
 .floating-instruction.is-water{border-color:rgba(143,193,227,.8)!important;background:rgba(247,249,251,.76)!important;color:var(--c-deep)!important}
@@ -1442,7 +1442,7 @@ body.is-model-loading .load-overlay.visible{background:rgba(247,249,251,.28);bac
   .dock-badge{min-width:18px;height:18px;font-size:10px}
   .wheel-container{bottom:7px;width:210px;height:108px}
   .tools-arc{transform:scale(.9);transform-origin:bottom center}
-  .floating-instruction{top:12px!important;left:auto!important;right:12px!important;transform:none!important;max-width:calc(100vw - 270px);min-height:30px!important;padding:5px 8px!important;font-size:9px!important;white-space:normal;text-align:left}
+  .floating-instruction{top:12px!important;left:auto!important;right:12px!important;transform:none!important;max-width:calc(100vw - 270px);min-height:30px!important;padding:5px 8px!important;font-size:14px!important;white-space:normal;text-align:left}
   .instruction-icon{flex-basis:18px;width:18px;height:18px}
   .instruction-icon svg{width:14px;height:14px}
   .soft-toast{top:70px;min-height:62px;max-width:calc(100vw - 24px);padding:11px 14px;gap:10px;font-size:14px}
