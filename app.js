@@ -1304,6 +1304,16 @@ function showLoading(visible,message="Загрузка модели…",progress
   }
   $("loadOverlay").classList.toggle("visible",visible);
   document.body.classList.toggle("is-model-loading",visible);
+  const hud=$("hudLayer");
+  if(hud) {
+    if(visible) {
+      hud.style.setProperty("opacity","0","important");
+      hud.style.setProperty("pointer-events","none","important");
+    } else {
+      hud.style.removeProperty("opacity");
+      hud.style.removeProperty("pointer-events");
+    }
+  }
   const caption=$("objectCaption");
   if (caption) {
     if (visible) {
