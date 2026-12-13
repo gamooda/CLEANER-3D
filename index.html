@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#f5f1ea">
 <meta name="description" content="Реставрационная мастерская — 3D-игра по очистке предметов с детализированными моделями.">
 <title>Реставрационная Лавка — CLEANER-3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./style.css">
 <script type="importmap">
 {
@@ -27,19 +30,9 @@
     <button class="btn-warm sans" id="startBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5l7 7-7 7"/></svg><span>Приступить</span></button>
   </div>
 </section>
-<header class="topbar stage-reveal" id="topbarStage">
-  <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3l3 3-9 9-3-3 9-9z"/><path d="M9 12l-4 4c-1.5 1.5-2 3.5-2 5 1.5 0 3.5-.5 5-2l4-4"/></svg></div><div class="brand-name">Реставрационная Лавка</div></div>
-  <div class="header-right sans">
-    <div class="catalog-pill"><span class="status-dot"></span><span>Poly Haven • CC0 • Мастерская реставрации</span></div>
-    <button class="btn-outline" id="resetCameraBtn" type="button" title="Общий план · R" aria-label="Сбросить камеру"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4m0 0h5M4 4l5 5"/><path d="M5.6 14.5A7 7 0 1 0 7 7"/></svg><span>Общий план</span><kbd>R</kbd></button>
-    <button class="btn-outline" id="collectionBtn" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span>Коллекция</span><span class="header-count" id="collectionCount">0</span></button>
-    <button class="btn-outline next-object-btn" id="nextObjectBtn" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l10 7-10 7V5z"/><path d="M19 5v14"/></svg><span>Следующий предмет</span></button>
-  </div>
-</header>
 <main class="workspace">
   <div class="object-showcase stage-reveal" id="objectStage">
     <div class="canvas-frame" id="canvasFrame">
-      <div class="floating-instruction sans" id="liveInstruction"><span class="instruction-icon" id="instructionIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l4.9 4.9a6.9 6.9 0 1 1-9.8 0z"/><path d="M9 15.5c.5 1.2 1.5 1.8 3 1.8"/></svg></span><span id="liveInstructionText">ЛКМ — инструмент • ПКМ — вращение • двойной щелчок — фокус • F — фокус • R — общий план</span></div>
       <canvas id="cleanCanvas" aria-label="Интерактивная 3D-модель предмета"></canvas>
       <div class="load-overlay sans" id="loadOverlay">
         <div class="load-box">
@@ -49,46 +42,90 @@
         </div>
       </div>
     </div>
-    <div class="object-caption sans" id="objectCaption">
-    <div class="caption-topline"><span class="object-category" id="categoryBadge">Коллекционный предмет</span><span class="object-original-badge"><span></span>Оригинальная модель</span></div>
-    <div class="object-title" id="objectTitle">Викторианский чайный сервиз</div>
-    <div class="object-sub" id="objectSource">Poly Haven • CC0 1.0</div>
-    <div class="part-progress-list" id="partProgressList" aria-label="Прогресс деталей"></div>
-  </div>
   </div>
 </main>
-<div class="wheel-container stage-reveal" id="wheelStage">
-  <div class="tools-arc" id="toolWheel" data-active-tool="water">
-    <svg class="arc-guide" viewBox="0 0 170 44" fill="none" aria-hidden="true">
-      <path d="M 18 36 Q 85 12 152 36" stroke="rgba(255,255,255,0.48)" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/>
-    </svg>
-    <button class="tool-node active selected" id="btnWater" data-id="water" type="button" aria-label="Выбрать воду" aria-pressed="true">
-      <span class="tool-label">Вода</span>
-      <div class="icon-circle">
-        <svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path class="water-main-drop" d="M12 2.5l4.9 4.9a6.9 6.9 0 1 1-9.8 0z"></path>
-          <circle class="water-mini-drop" cx="12" cy="18.2" r="1.2" fill="currentColor" stroke="none"></circle>
-          <line class="water-ripple" x1="8.5" y1="21.5" x2="15.5" y2="21.5" stroke-width="1.6"></line>
-        </svg>
-        <span class="key-badge">1</span>
+<div class="hud-layer" id="hudLayer" aria-label="Игровая панель">
+  <div class="corner-tl">
+    <div class="brand-pill stage-reveal" id="topbarStage">
+      <div class="brand-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></div>
+      <span class="brand-title">Реставрационная Лавка</span>
+    </div>
+    <section class="item-card stage-reveal" id="objectCaption" aria-label="Текущий предмет и очистка деталей">
+      <div class="item-header">
+        <div class="item-title-group">
+          <span class="item-name" id="objectTitle">Загрузка предмета</span>
+          <a class="source-link-btn" id="sourceLink" href="https://polyhaven.com" target="_blank" rel="noopener noreferrer" title="Открыть исходную модель на Poly Haven" aria-label="Открыть исходную модель на Poly Haven">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          </a>
+        </div>
+        <span class="item-total-badge" id="itemTotal">0%</span>
       </div>
-    </button>
-    <button class="tool-node" id="btnBrush" data-id="clean" type="button" aria-label="Выбрать чистку" aria-pressed="false">
-      <span class="tool-label">Чистка</span>
-      <div class="icon-circle">
-        <svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <g class="brush-body">
-            <path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"></path>
-            <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"></path>
-          </g>
-          <circle class="clean-spark spark-1" cx="6" cy="18" r="1.2" fill="currentColor" stroke="none"></circle>
-          <circle class="clean-spark spark-2" cx="11" cy="20.5" r="1" fill="currentColor" stroke="none"></circle>
-        </svg>
-        <span class="key-badge">2</span>
+      <div class="item-meta"><span id="categoryBadge">Коллекционный предмет</span><span id="objectSource">Poly Haven • CC0 1.0</span></div>
+      <div class="drum-viewport" id="drumViewport" aria-label="Барабан очищаемых деталей">
+        <div class="drum-focus-guide"></div>
+        <div class="drum-stage" id="drumStage"></div>
       </div>
+      <div class="drum-footer">
+        <span id="drumCounter">Детали 0 / 0</span>
+        <div class="drum-dots" id="drumDots" aria-label="Выбрать деталь"></div>
+      </div>
+    </section>
+  </div>
+  <div class="corner-tr stage-reveal" id="collectionStage">
+    <button class="dock-btn col-btn" id="collectionBtn" type="button" title="Открыть коллекцию">
+      <span class="dock-tag">Коллекция</span>
+      <span class="dock-disc">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+        <span class="dock-badge right" id="collectionCount">0</span>
+      </span>
     </button>
   </div>
-  <span id="hubActiveName" class="sr-only" aria-live="polite">Вода</span>
+  <div class="corner-bl stage-reveal" id="resetStage">
+    <button class="dock-btn cam-btn" id="resetCameraBtn" type="button" title="Вернуть общий план (R)" aria-label="Вернуть общий план">
+      <span class="dock-tag">Общий план</span>
+      <span class="dock-disc">
+        <svg class="cam-reset-svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+        <span class="dock-badge right">R</span>
+      </span>
+    </button>
+  </div>
+  <div class="bottom-center wheel-container stage-reveal" id="wheelStage">
+    <div class="tools-arc" id="toolWheel" data-active-tool="water" role="group" aria-label="Инструменты очистки">
+      <svg class="arc-guide" viewBox="0 0 170 44" fill="none" aria-hidden="true"><path d="M 18 36 Q 85 12 152 36" stroke="#F7F9FB" stroke-width="1.5" stroke-dasharray="3 5" stroke-linecap="round"/></svg>
+      <button class="tool-node active selected" id="btnWater" data-id="water" type="button" aria-label="Выбрать воду" aria-pressed="true">
+        <span class="tool-label">Вода</span>
+        <span class="icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="water-main-drop" d="M12 2.5l4.9 4.9a6.9 6.9 0 1 1-9.8 0z"></path>
+            <circle class="water-mini-drop" cx="12" cy="18.2" r="1.2" fill="currentColor" stroke="none"></circle>
+            <line class="water-ripple" x1="8.5" y1="21.5" x2="15.5" y2="21.5" stroke-width="1.6"></line>
+          </svg>
+          <span class="key-badge">1</span>
+        </span>
+      </button>
+      <button class="tool-node" id="btnBrush" data-id="clean" type="button" aria-label="Выбрать чистку" aria-pressed="false">
+        <span class="tool-label">Чистка</span>
+        <span class="icon-circle">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g class="brush-body"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"></path><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"></path></g>
+            <circle class="clean-spark spark-1" cx="6" cy="18" r="1.2" fill="currentColor" stroke="none"></circle>
+            <circle class="clean-spark spark-2" cx="11" cy="20.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span class="key-badge">2</span>
+        </span>
+      </button>
+    </div>
+    <span id="hubActiveName" class="sr-only" aria-live="polite">Вода</span>
+  </div>
+  <div class="corner-br stage-reveal" id="nextStage">
+    <button class="dock-btn next-btn" id="nextObjectBtn" type="button" title="Перейти к следующему предмету">
+      <span class="dock-tag">Дальше</span>
+      <span class="dock-disc">
+        <svg class="next-arrow-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </span>
+    </button>
+  </div>
+  <div class="floating-instruction sans" id="liveInstruction" aria-live="polite"><span class="instruction-icon" id="instructionIcon" aria-hidden="true"></span><span id="liveInstructionText">ЛКМ — инструмент • ПКМ — вращение • колесо — зум</span></div>
 </div>
 <div class="collection-modal sans" id="collectionModal" aria-hidden="true">
   <div class="collection-backdrop" id="collectionBackdrop"></div>
@@ -114,7 +151,7 @@
   <div class="tut-footer"><button class="tut-skip" id="tutSkip" type="button">Пропустить</button><button class="btn-outline" id="tutNext" type="button">Далее</button></div>
 </div>
 <div class="soft-toast sans" id="softToast" role="status" aria-live="polite"><span class="toast-icon" id="toastIcon" aria-hidden="true"></span><span class="toast-message" id="toastMessage">Сухая грязь не счищается — сначала размочите её водой</span></div>
-<div class="part-tooltip sans" id="partTooltip" aria-hidden="true"></div>
+
 <div class="custom-cursor tool-water sans" id="customCursor">
   <div class="cursor-visual"><div class="cursor-halo"></div><div class="cursor-orbit"></div><div class="cursor-core" id="cursorIconSlot"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div></div>
   <div class="cursor-ratio-tag" id="cursorRatioTag"><span class="ratio-done" id="ratioDone">0%</span><span class="ratio-sep">/</span><span class="ratio-left" id="ratioLeft">100%</span></div>
