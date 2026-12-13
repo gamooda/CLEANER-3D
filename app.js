@@ -48,6 +48,18 @@ let highlightUntil = 0;
 let highlightActive = false;
 let dryToastCooldown = 0;
 let partProgressRows = new Map();
+let drumEntries = [];
+let drumRows = [];
+let drumDots = [];
+let drumPosition = 0;
+let drumVelocity = 0;
+let drumTarget = 0;
+let drumDragging = false;
+let drumWasDragged = false;
+let drumLastY = 0;
+let drumLastMove = 0;
+let drumLastWheel = 0;
+let selectedDrumIndex = 0;
 let completedToastForId = "";
 let wetToastCooldown = 0;
 let stepIdx = 0;
@@ -99,10 +111,10 @@ let environmentSourceTexture = null;
 scene.environment = environmentTexture;
 scene.environmentIntensity = 1.18;
 scene.background = new THREE.Color(0xeee4d5);
-scene.backgroundBlurriness = .02;
+scene.backgroundBlurriness = .16;
 scene.backgroundIntensity = .68;
 canvas.dataset.environmentLoaded="fallback";
-canvas.dataset.environmentBackgroundBlur="0.02";
+canvas.dataset.environmentBackgroundBlur="0.16";
 roomEnvironment.dispose();
 pmrem.dispose();
 
@@ -177,7 +189,7 @@ async function loadWorkshopEnvironment() {
     scene.environment=generatedEnvironment;
     scene.environmentIntensity=1.18;
     scene.background=generatedBackground;
-    scene.backgroundBlurriness=.02;
+    scene.backgroundBlurriness=.16;
     scene.backgroundIntensity=.78;
     if (previousEnvironment&&previousEnvironment!==generatedEnvironment) previousEnvironment.dispose();
     if (previousEnvironmentSource&&previousEnvironmentSource!==hdrSourceTexture) previousEnvironmentSource.dispose();
@@ -189,7 +201,7 @@ async function loadWorkshopEnvironment() {
     canvas.dataset.environmentBackgroundWidth=String(targetWidth);
     canvas.dataset.environmentBackgroundHeight=String(targetHeight);
     canvas.dataset.environmentBackgroundFormat="jpg";
-    canvas.dataset.environmentBackgroundBlur="0.02";
+    canvas.dataset.environmentBackgroundBlur="0.16";
     console.warn("[CLEANER-3D] Artist Workshop ready: 1K HDR PMREM lighting and sharp "+targetWidth+"px tonemapped JPG panorama");
     return true;
   })();
@@ -199,11 +211,11 @@ async function loadWorkshopEnvironment() {
     console.warn("[CLEANER-3D] Artist Workshop panorama unavailable; keeping the studio fallback: "+error.message);
     scene.environment=environmentTexture;
     scene.background=new THREE.Color(0xeee4d5);
-    scene.backgroundBlurriness=.02;
+    scene.backgroundBlurriness=.16;
     scene.backgroundIntensity=.68;
     canvas.dataset.environmentLoaded="fallback";
     canvas.dataset.environmentBackgroundLoaded="false";
-    canvas.dataset.environmentBackgroundBlur="0.02";
+    canvas.dataset.environmentBackgroundBlur="0.16";
     if (hdrSourceTexture&&expired) hdrSourceTexture.dispose();
     if (jpgSourceTexture) jpgSourceTexture.dispose();
     return false;
@@ -406,24 +418,36 @@ class DirtLayer {
     const raw=String(name||"").replace(/[_.-]+/g," ").replace(/\s+/g," ").trim();
     const lower=raw.toLowerCase();
     const aliases=[
-      [/door|panel|flap|drawer|lid/,"Дверца"],
+      [/dial|clock face|watch face|faceplate|meter face/,"Циферблат"],
+      [/bezel|rim|ring|trim/,"Ободок"],
+      [/hour hand|hour pointer/,"Часовая стрелка"],
+      [/minute hand|minute pointer/,"Минутная стрелка"],
+      [/second hand|second pointer/,"Секундная стрелка"],
+      [/hand|pointer|needle/,"Стрелка"],
+      [/crown|winding/,"Заводная головка"],
+      [/door|panel|flap|drawer/,"Панель"],
       [/handle|grip|lever/,"Ручка"],
-      [/cap|cover|top/,"Верхняя крышка"],
+      [/cap|cover|lid|top/,"Крышка"],
       [/base|bottom|foot|stand/,"Основание"],
       [/body|case|housing|shell/,"Корпус"],
-      [/knob|button/,"Регулятор"],
+      [/knob|button|control/,"Регулятор"],
       [/wheel|roller/,"Колесо"],
-      [/glass|window/,"Стекло"],
+      [/glass|window|lens/,"Стекло"],
+      [/scale|marking|number/,"Шкала"],
+      [/frame/,"Рамка"],
       [/front/,"Передняя часть"],
       [/back|rear/,"Задняя часть"],
       [/left/,"Левая сторона"],
       [/right/,"Правая сторона"],
+      [/bolt|screw|fastener/,"Крепёж"],
       [/metal/,"Металлическая деталь"],
-      [/wood/,"Деревянная деталь"]
+      [/wood/,"Деревянная деталь"],
+      [/cylinder/,"Цилиндр"]
     ];
-    for (const [pattern,label] of aliases) if (pattern.test(lower)) return label;
-    if (!raw||/^mesh\s*\d*$/i.test(raw)||/^object\s*\d*$/i.test(raw)||/^node\s*\d*$/i.test(raw)) return "Деталь "+index;
-    return raw.length>28?raw.slice(0,25)+"…":raw.charAt(0).toLocaleUpperCase("ru")+raw.slice(1);
+    for(const [pattern,label] of aliases) if(pattern.test(lower)) return label;
+    if(!raw||/^(mesh|object|node|circle|cylinder|cube|plane|sphere|empty|group)\s*\d*$/i.test(raw)) return "Деталь "+index;
+    if(/[a-z]/i.test(raw)) return "Деталь "+index;
+    return raw.length>28?raw.slice(0,25)+"…":raw;
   }
 
   classifyTriangle(normal,center,boxCenter) {
@@ -884,63 +908,196 @@ function createDirtLayers(root,itemIndex) {
 }
 
 function renderPartProgress(rebuild=false) {
-  const container=$("partProgressList");
-  if (!container||currentIsPreview) {
-    if (container&&currentIsPreview) container.replaceChildren();
+  const stage=$("drumStage");
+  if (!stage||currentIsPreview) {
+    if (stage&&currentIsPreview) stage.replaceChildren();
+    drumEntries=[];
     return;
   }
   if (rebuild) {
-    container.replaceChildren();
+    stage.replaceChildren();
+    $("drumDots")?.replaceChildren();
     partProgressRows.clear();
+    drumEntries=[];
     for (const layer of layers) {
       for (const part of layer.parts) {
         if (!part.total) continue;
-        const row=document.createElement("div");
-        row.className="part-progress-row";
-        row.dataset.partKey=layer.mesh.uuid+"-"+part.id;
-        const name=document.createElement("span");
-        name.className="part-row-name";
-        name.textContent=part.name;
-        const value=document.createElement("span");
-        value.className="part-row-value";
-        const track=document.createElement("span");
-        track.className="part-row-track";
-        const fill=document.createElement("span");
-        fill.className="part-row-fill";
-        track.append(fill);
-        row.append(name,value,track);
-        container.append(row);
-        partProgressRows.set(row.dataset.partKey,{row,name,value,fill,part,layer});
+        const entry={part,layer,pct:layer.getPartProgress(part)};
+        drumEntries.push(entry);
+        partProgressRows.set(layer.mesh.uuid+"-"+part.id,entry);
+      }
+    }
+    drumRows=[];
+    drumDots=[];
+    drumEntries.forEach((entry,index)=>{
+      const row=document.createElement("button");
+      row.type="button";
+      row.className="part-row";
+      row.innerHTML='<span class="part-top"><span class="part-name"></span><span class="part-percent"></span></span><span class="part-bar"><span class="part-fill"></span></span>';
+      row.querySelector(".part-name").textContent=entry.part.name;
+      row.addEventListener("click",()=>{ if(!drumWasDragged) scrollDrumToIndex(index); });
+      stage.append(row);
+      drumRows.push(row);
+      const dot=document.createElement("button");
+      dot.type="button";
+      dot.className="drum-dot-btn";
+      dot.title=entry.part.name;
+      dot.setAttribute("aria-label","Выбрать деталь: "+entry.part.name);
+      dot.innerHTML='<span class="drum-dot"></span>';
+      dot.addEventListener("click",()=>scrollDrumToIndex(index));
+      $("drumDots").append(dot);
+      drumDots.push(dot);
+    });
+    drumPosition=0;
+    drumVelocity=0;
+    drumTarget=0;
+    selectedDrumIndex=0;
+  }
+  for (const entry of drumEntries) entry.pct=entry.layer.getPartProgress(entry.part);
+  const stats=getCleaningStats();
+  const badge=$("itemTotal");
+  if (badge) {
+    badge.textContent=stats.pct+"%";
+    badge.classList.toggle("complete",stats.pct>=100);
+  }
+  const viewport=$("drumViewport");
+  if(viewport) {
+    viewport.dataset.partCount=String(drumEntries.length);
+    viewport.dataset.loop=String(drumEntries.length>5);
+  }
+  renderDrum();
+}
+
+function scrollDrumToIndex(index) {
+  const count=drumEntries.length;
+  if(!count) return;
+  if(count<=5) {
+    drumVelocity=0;
+    drumTarget=index;
+    return;
+  }
+  const wrapped=((drumPosition%count)+count)%count;
+  let diff=index-wrapped;
+  if(diff>count/2) diff-=count;
+  if(diff< -count/2) diff+=count;
+  drumVelocity=0;
+  drumTarget=Math.round(drumPosition+diff);
+}
+
+function renderDrum() {
+  const count=drumEntries.length;
+  if(!count||!drumRows.length) return;
+  const loop=count>5;
+  if(!drumDragging) {
+    if(drumTarget!==null) {
+      const diff=drumTarget-drumPosition;
+      drumPosition+=diff*.14;
+      if(Math.abs(diff)<.002) drumPosition=drumTarget;
+    } else {
+      drumPosition+=drumVelocity;
+      drumVelocity*=.89;
+      if(!loop) {
+        if(drumPosition<0) {
+          drumPosition+=(0-drumPosition)*.25;
+          drumVelocity*=.5;
+        } else if(drumPosition>count-1) {
+          drumPosition+=(count-1-drumPosition)*.25;
+          drumVelocity*=.5;
+        }
+      }
+      if(Math.abs(drumVelocity)<.008) {
+        drumVelocity=0;
+        drumTarget=loop?Math.round(drumPosition):Math.max(0,Math.min(count-1,Math.round(drumPosition)));
       }
     }
   }
-  for (const entry of partProgressRows.values()) {
-    const pct=entry.layer.getPartProgress(entry.part);
-    entry.row.classList.toggle("is-complete",entry.part.complete||pct===100);
-    entry.value.textContent=entry.part.complete||pct===100?"✓ 100%":pct+"%";
-    entry.fill.style.width=pct+"%";
-    entry.name.textContent=entry.part.name;
-  }
+  const tilt=Math.max(-.25,Math.min(.25,drumVelocity*.9));
+  const active=loop?((Math.round(drumPosition)%count)+count)%count:Math.max(0,Math.min(count-1,Math.round(drumPosition)));
+  selectedDrumIndex=active;
+  const counter=$("drumCounter");
+  if(counter) counter.textContent="Деталь "+(active+1)+" / "+count;
+  drumDots.forEach((dot,index)=>{
+    const entry=drumEntries[index];
+    dot.classList.toggle("active",index===active);
+    dot.classList.toggle("done",entry.pct>=100);
+  });
+  drumRows.forEach((row,index)=>{
+    const entry=drumEntries[index];
+    const pct=entry.pct??entry.layer.getPartProgress(entry.part);
+    row.querySelector(".part-percent").textContent=pct>=100?"✓ 100%":pct+"%";
+    row.querySelector(".part-fill").style.width=pct+"%";
+    row.classList.toggle("done",pct>=100);
+    row.classList.toggle("is-center",index===active);
+    let offset;
+    if(loop) {
+      offset=(index-drumPosition)%count;
+      if(offset>count/2) offset-=count;
+      if(offset< -count/2) offset+=count;
+    } else offset=index-drumPosition;
+    const abs=Math.abs(offset);
+    if(abs>3.4) {
+      row.style.visibility="hidden";
+      return;
+    }
+    row.style.visibility="visible";
+    const theta=offset*.4;
+    const y=Math.sin(theta)*96;
+    const z=(Math.cos(theta)-1)*96;
+    const rotate=(-theta*57.295779513)+(tilt*18);
+    const scale=.84+.16*Math.max(0,Math.cos(theta));
+    const opacity=Math.max(0,1-Math.pow(abs/3,1.7));
+    row.style.transform="translate3d(0,"+y.toFixed(2)+"px,"+z.toFixed(2)+"px) rotateX("+rotate.toFixed(2)+"deg) scale("+scale.toFixed(3)+")";
+    row.style.opacity=opacity.toFixed(3);
+    row.style.zIndex=String(Math.round(100-abs*10));
+  });
 }
 
-function updatePartTooltip(hit,x,y) {
-  const tooltip=$("partTooltip");
-  if (!tooltip) return;
-  const layer=hit?.object?.userData?.dirtLayer;
-  const part=layer?.getPartForFace(hit.faceIndex);
-  if (!part) {
-    tooltip.classList.remove("visible");
-    tooltip.setAttribute("aria-hidden","true");
-    return;
-  }
-  const pct=layer.getPartProgress(part);
-  tooltip.textContent=part.name+": "+(part.complete?100:pct)+"%";
-  tooltip.style.left=Math.min(window.innerWidth-205,Math.max(8,x))+"px";
-  tooltip.style.top=Math.min(window.innerHeight-52,Math.max(8,y))+"px";
-  tooltip.classList.add("visible");
-  tooltip.setAttribute("aria-hidden","false");
+function initDrumControls() {
+  const viewport=$("drumViewport");
+  if(!viewport||viewport.dataset.controlsReady==="true") return;
+  viewport.dataset.controlsReady="true";
+  viewport.addEventListener("wheel",event=>{
+    event.preventDefault();
+    event.stopPropagation();
+    const now=performance.now();
+    const dt=Math.max(8,now-drumLastWheel);
+    drumLastWheel=now;
+    const delta=Math.sign(event.deltaY)*Math.min(Math.abs(event.deltaY),140);
+    drumVelocity+=(delta/120)*.14*(dt<45?1.45:.9);
+    drumTarget=null;
+  },{passive:false});
+  viewport.addEventListener("pointerdown",event=>{
+    drumDragging=true;
+    drumWasDragged=false;
+    drumLastY=event.clientY;
+    drumLastMove=performance.now();
+    drumVelocity=0;
+    drumTarget=null;
+    viewport.setPointerCapture(event.pointerId);
+  });
+  viewport.addEventListener("pointermove",event=>{
+    if(!drumDragging) return;
+    const now=performance.now();
+    const dy=event.clientY-drumLastY;
+    if(Math.abs(dy)>3) drumWasDragged=true;
+    const dt=Math.max(8,now-drumLastMove);
+    const delta=-dy/36;
+    drumPosition+=delta;
+    drumVelocity=(delta/dt)*16;
+    drumLastY=event.clientY;
+    drumLastMove=now;
+  });
+  const end=()=>{
+    if(!drumDragging) return;
+    drumDragging=false;
+    const count=drumEntries.length;
+    if(Math.abs(drumVelocity)<.04) drumTarget=count<=5?Math.max(0,Math.min(count-1,Math.round(drumPosition))):Math.round(drumPosition);
+  };
+  viewport.addEventListener("pointerup",end);
+  viewport.addEventListener("pointercancel",end);
 }
 
+function updatePartTooltip() {\n  return;\n}\n
 function updatePartFlashes(now) {
   for (const layer of layers) layer.updatePartFlashes(now);
 }
@@ -1099,13 +1256,23 @@ function showLoading(visible,message="Загрузка модели…",progress
 
 function updateCaption(item) {
   $("objectTitle").textContent=item.title;
-  $("partProgressList")?.replaceChildren();
+  $("drumStage")?.replaceChildren();
+  $("drumDots")?.replaceChildren();
+  drumEntries=[];
+  drumRows=[];
+  drumDots=[];
   partProgressRows.clear();
   const category=String(item.category||"Коллекционный предмет").split("/")[0].trim();
   $("categoryBadge").textContent=category||"Коллекционный предмет";
-  const source=item.source||"Открытая библиотека моделей • CC0";
-  const link=item.sourceUrl?' · <a href="'+item.sourceUrl+'" target="_blank" rel="noopener noreferrer">Источник</a>':"";
-  $("objectSource").innerHTML=source+link;
+  $("objectSource").textContent=item.source||"Poly Haven • CC0 1.0";
+  const assetId=item.apiId||getPolyHavenId(item);
+  const sourceLink=$("sourceLink");
+  if(sourceLink) {
+    sourceLink.href=assetId?"https://polyhaven.com/a/"+encodeURIComponent(assetId):"https://polyhaven.com";
+    sourceLink.title=assetId?"Открыть "+assetId+" на Poly Haven":"Открыть Poly Haven";
+  }
+  const badge=$("itemTotal");
+  if(badge) { badge.textContent="0%"; badge.classList.remove("complete"); }
 }
 
 function normalizeAssetPath(value) {
@@ -1459,6 +1626,7 @@ function resetCamera() {
 
 function toolFeedback() {
   const wheel=$("toolWheel");
+  if(!wheel) return;
   wheel.classList.remove("is-working");
   void wheel.offsetWidth;
   wheel.classList.add("is-working");
@@ -1527,7 +1695,7 @@ function refreshStats(notify=true) {
   const stats=getCleaningStats();
   if (notify&&stats.pct>lastReportedPercent) {
     lastReportedPercent=stats.pct;
-    showCursorRatio(stats.pct,stats.left,1200);
+    showCursorRatio(stats.pct,stats.left,3000);
   }
   if (!currentIsPreview&&currentItem&&stats.total>0&&stats.pct===100) {
     if (completedToastForId!==currentItem.id) {
@@ -1697,6 +1865,7 @@ function animate() {
       for (const layer of layers) layer.setPulse(.64+pulse*.32);
     }
   }
+  renderDrum();
   renderer.render(scene,camera);
 }
 animate();
@@ -1740,19 +1909,13 @@ canvas.addEventListener("pointerdown",event=>{
 
 canvas.addEventListener("pointermove",event=>{
   lastPointerClient={x:event.clientX,y:event.clientY};
-  if (rightPointer&&rightPointer.id===event.pointerId) {
-    if (Math.hypot(event.clientX-rightPointer.x,event.clientY-rightPointer.y)>4) rightPointer.moved=true;
+  if(rightPointer&&rightPointer.id===event.pointerId) {
+    if(Math.hypot(event.clientX-rightPointer.x,event.clientY-rightPointer.y)>4) rightPointer.moved=true;
   }
-  if (middlePointer&&middlePointer.id===event.pointerId) {
-    if (Math.hypot(event.clientX-middlePointer.x,event.clientY-middlePointer.y)>4) middlePointer.moved=true;
+  if(middlePointer&&middlePointer.id===event.pointerId) {
+    if(Math.hypot(event.clientX-middlePointer.x,event.clientY-middlePointer.y)>4) middlePointer.moved=true;
   }
-  if (painting&&paintPointerId===event.pointerId) {
-    requestSurfaceRaycast(event.clientX,event.clientY,"paint",interactWithHit);
-  } else if (currentModelRoot&&!currentIsPreview) {
-    requestSurfaceRaycast(event.clientX,event.clientY,"hover",hit=>updatePartTooltip(hit,event.clientX,event.clientY));
-  } else {
-    $("partTooltip")?.classList.remove("visible");
-  }
+  if(painting&&paintPointerId===event.pointerId) requestSurfaceRaycast(event.clientX,event.clientY,"paint",interactWithHit);
 });
 
 canvas.addEventListener("pointerup",event=>{
@@ -1786,7 +1949,7 @@ canvas.addEventListener("pointercancel",()=>{
   middlePointer=null;
   customCursor.classList.remove("is-down");
 });
-canvas.addEventListener("pointerleave",()=>$("partTooltip")?.classList.remove("visible"));
+canvas.addEventListener("pointerleave",()=>{});
 canvas.addEventListener("contextmenu",event=>event.preventDefault());
 canvas.addEventListener("auxclick",event=>{if(event.button===1)event.preventDefault();});
 
@@ -1808,7 +1971,12 @@ window.addEventListener("keydown",event=>{
   }
 });
 
-$("resetCameraBtn")?.addEventListener("click",resetCamera);
+$("resetCameraBtn")?.addEventListener("click",()=>{
+  resetCamera();
+  const button=$("resetCameraBtn");
+  button?.classList.remove("spinning");
+  if(button) { void button.offsetWidth; button.classList.add("spinning"); }
+});
 
 
 window.addEventListener("mousemove",event=>{
@@ -1824,13 +1992,13 @@ $("btnBrush").addEventListener("click",()=>chooseTool("brush"));
 $("nextObjectBtn").addEventListener("click",loadNextObject);
 
 const steps = [
-  {revealIds:["objectStage"],layerUpId:"objectStage",focusId:"canvasFrame",badge:"Шаг 1 из 3",heading:"Осмотр предмета",body:"Предмет занимает большую часть экрана. Зажмите ПКМ и двигайте мышь, чтобы осмотреть его со всех сторон. Колёсико плавно приближает и отдаляет поверхность.",pos:{top:"150px",left:"calc(50% + 225px)"}},
-  {revealIds:["wheelStage"],layerUpId:"wheelStage",focusId:"toolWheel",badge:"Шаг 2 из 3",heading:"Вода и чистка",body:"Сначала размочите сухую корку водой, затем уберите её щёткой. Выбирайте инструменты в дуговом селекторе или клавишами 1 и 2.",pos:{bottom:"238px",left:"calc(50% - 165px)"}},
-  {revealIds:["topbarStage"],layerUpId:"topbarStage",focusId:"collectionBtn",badge:"Шаг 3 из 3",heading:"Следующие предметы и коллекция",body:"После очистки на 100% предмет сохраняется в вашей коллекции. Кнопка «Следующий предмет» выдаёт только ещё не очищенные модели.",pos:{top:"86px",right:"40px"}}
+  {revealIds:["objectStage"],layerUpId:"objectStage",focusId:"canvasFrame",badge:"Шаг 1 из 3",heading:"Осмотр предмета",body:"Зажмите ПКМ и двигайте мышь, чтобы осмотреть предмет со всех сторон. Колёсико приближает и отдаляет поверхность.",pos:{top:"18%",left:"calc(50% + 220px)"}},
+  {revealIds:["wheelStage"],layerUpId:"wheelStage",focusId:"toolWheel",badge:"Шаг 2 из 3",heading:"Вода и чистка",body:"Сначала размочите сухую корку водой, затем уберите её щёткой. Выбирайте инструменты в дуговом селекторе или клавишами 1 и 2.",pos:{bottom:"190px",left:"calc(50% - 175px)"}},
+  {revealIds:["collectionStage"],layerUpId:"collectionStage",focusId:"collectionBtn",badge:"Шаг 3 из 3",heading:"Коллекция и новые предметы",body:"Полностью очищенные предметы сохраняются в коллекции. Кнопка «Дальше» переключает на следующий неочищенный предмет.",pos:{top:"90px",right:"82px"}}
 ];
 
 function revealAll() {
-  ["objectStage","wheelStage","topbarStage"].forEach(id => $(id).classList.add("visible"));
+  ["objectStage","wheelStage","topbarStage","collectionStage","resetStage","nextStage"].forEach(id => $(id)?.classList.add("visible"));
 }
 
 function clearFocus() {
@@ -2084,4 +2252,5 @@ startBtn.addEventListener("click",async() => {
 });
 
 chooseTool("water");
+initDrumControls();
 updateCollectionButton();
