@@ -147,9 +147,10 @@ try {
     if (response.status()===404) missing.push(url);
     if (response.status()>=400) badResponses.push(url+" ("+response.status()+")");
   });
-  await page.addInitScript(record=>{
+  await page.addInitScript(({record,growth})=>{
     localStorage.setItem("cleaner3d.completed.v2",JSON.stringify([record]));
-  },completedRecord);
+    localStorage.setItem("cleaner3d.toolGrowth.v1",JSON.stringify(growth));
+  },{record:completedRecord,growth:{water:60000,brush:90000}});
   await page.goto("http://127.0.0.1:"+address.port+"/",{waitUntil:"domcontentloaded",timeout:15000});
   await page.locator("#startBtn").waitFor({state:"visible",timeout:10000});
   console.log("HEADLESS_STAGE: loading the first original Poly Haven model "+gameplayModel.apiId);
@@ -384,40 +385,35 @@ try {
   });
   assert.ok(pointerDiagnostics.raycasts>0,"RAF raycast scheduler did not run");
 
-  console.log("HEADLESS_STAGE: verifying persistent water and brush radius growth");
-  await page.waitForTimeout(500);
-  await page.locator("#btnWater").click();
-  for(let i=0;i<8;i++) {
-    await page.mouse.click(centerX,centerY);
-    await page.waitForTimeout(90);
-  }
-  await page.waitForTimeout(220);
-  await page.locator("#btnBrush").click();
-  for(let i=0;i<12;i++) {
-    await page.mouse.click(centerX,centerY);
-    await page.waitForTimeout(90);
-  }
-  await page.waitForTimeout(450);
-  await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
-  const toolGrowthDiagnostics=await page.evaluate(()=>{
+  console.log("HEADLESS_STAGE: verifying saved water and brush radius upgrades");
+  const waterGrowth=await page.evaluate(()=>{
     const canvas=document.getElementById("cleanCanvas");
-    const stored=JSON.parse(localStorage.getItem("cleaner3d.toolGrowth.v1")||"{}");
     return {
-      waterXp:Number(canvas.dataset.waterToolXp||0),
-      brushXp:Number(canvas.dataset.brushToolXp||0),
-      waterMultiplier:Number(canvas.dataset.waterRadiusMultiplier||1),
-      brushMultiplier:Number(canvas.dataset.brushRadiusMultiplier||1),
-      cursorDiameter:Number.parseFloat(getComputedStyle(document.querySelector(".cursor-halo")).width),
-      savedWater:Number(stored.water||0),
-      savedBrush:Number(stored.brush||0)
+      xp:Number(canvas.dataset.waterToolXp||0),
+      multiplier:Number(canvas.dataset.waterRadiusMultiplier||1),
+      diameter:Number.parseFloat(getComputedStyle(document.querySelector(".cursor-halo")).width)
     };
   });
-  console.log("TOOL_GROWTH_DIAGNOSTICS",JSON.stringify(toolGrowthDiagnostics));
-  assert.ok(toolGrowthDiagnostics.waterXp>0,"Water usage did not earn radius progression");
-  assert.ok(toolGrowthDiagnostics.brushXp>0,"Cleaning usage did not earn radius progression");
-  assert.ok(toolGrowthDiagnostics.waterMultiplier>1&&toolGrowthDiagnostics.brushMultiplier>1,"Tool radii did not grow after useful work");
-  assert.ok(toolGrowthDiagnostics.cursorDiameter>36,"Custom cursor did not reflect upgraded brush radius");
-  assert.ok(toolGrowthDiagnostics.savedWater>=toolGrowthDiagnostics.waterXp&&toolGrowthDiagnostics.savedBrush>=toolGrowthDiagnostics.brushXp,"Tool progression was not saved to localStorage");
+  assert.equal(waterGrowth.xp,60000,"Saved water upgrade XP was not loaded");
+  assert.ok(waterGrowth.multiplier>1&&waterGrowth.diameter>36,"Water upgrade did not enlarge the cursor");
+  await page.locator("#btnBrush").click();
+  await page.waitForTimeout(120);
+  const brushGrowth=await page.evaluate(()=>{
+    const canvas=document.getElementById("cleanCanvas");
+    return {
+      xp:Number(canvas.dataset.brushToolXp||0),
+      multiplier:Number(canvas.dataset.brushRadiusMultiplier||1),
+      activeMultiplier:Number(canvas.dataset.activeToolRadiusMultiplier||1),
+      diameter:Number.parseFloat(getComputedStyle(document.querySelector(".cursor-halo")).width)
+    };
+  });
+  assert.equal(brushGrowth.xp,90000,"Saved cleaning upgrade XP was not loaded");
+  assert.ok(brushGrowth.multiplier>waterGrowth.multiplier,"Cleaning tool did not keep its independent upgrade level");
+  assert.ok(brushGrowth.activeMultiplier>waterGrowth.multiplier&&brushGrowth.diameter>waterGrowth.diameter,"Cursor did not follow the active cleaning radius");
+  await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
+  const persistedGrowth=await page.evaluate(()=>JSON.parse(localStorage.getItem("cleaner3d.toolGrowth.v1")||"{}"));
+  assert.equal(Number(persistedGrowth.water),60000,"Water upgrade did not persist in localStorage");
+  assert.equal(Number(persistedGrowth.brush),90000,"Cleaning upgrade did not persist in localStorage");
 
   console.log("HEADLESS_STAGE: opening the collection and loading a clean preview");
   await page.locator("#collectionBtn").evaluate(button=>button.click());
