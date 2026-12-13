@@ -412,6 +412,7 @@ try {
       savedBrush:Number(stored.brush||0)
     };
   });
+  console.log("TOOL_GROWTH_DIAGNOSTICS",JSON.stringify(toolGrowthDiagnostics));
   assert.ok(toolGrowthDiagnostics.waterXp>0,"Water usage did not earn radius progression");
   assert.ok(toolGrowthDiagnostics.brushXp>0,"Cleaning usage did not earn radius progression");
   assert.ok(toolGrowthDiagnostics.waterMultiplier>1&&toolGrowthDiagnostics.brushMultiplier>1,"Tool radii did not grow after useful work");
