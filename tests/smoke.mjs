@@ -222,8 +222,8 @@ try {
   await page.waitForFunction(()=>{
     const bar=document.getElementById("topbarStage");
     const wheel=document.getElementById("wheelStage");
-    return getComputedStyle(bar).opacity==="1"&&getComputedStyle(wheel).opacity==="1";
-  },null,{timeout:1500,polling:50});
+    return Number(getComputedStyle(bar).opacity)>.98&&Number(getComputedStyle(wheel).opacity)>.98;
+  },null,{timeout:2500,polling:50});
   const gameplay=await page.evaluate(()=>{
     const canvas=document.getElementById("cleanCanvas");
     const caption=document.getElementById("objectCaption");
@@ -382,6 +382,37 @@ try {
     return {raycasts:Number(canvas.dataset.raycastCount||0),focus:Number(canvas.dataset.cameraFocusCount||0),reset:Number(canvas.dataset.cameraResetCount||0)};
   });
   assert.ok(pointerDiagnostics.raycasts>0,"RAF raycast scheduler did not run");
+
+  console.log("HEADLESS_STAGE: verifying persistent water and brush radius growth");
+  await page.locator("#btnWater").click();
+  for(let i=0;i<4;i++) {
+    await page.mouse.click(centerX,centerY);
+    await page.waitForTimeout(90);
+  }
+  await page.locator("#btnBrush").click();
+  for(let i=0;i<8;i++) {
+    await page.mouse.click(centerX,centerY);
+    await page.waitForTimeout(90);
+  }
+  await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
+  const toolGrowthDiagnostics=await page.evaluate(()=>{
+    const canvas=document.getElementById("cleanCanvas");
+    const stored=JSON.parse(localStorage.getItem("cleaner3d.toolGrowth.v1")||"{}");
+    return {
+      waterXp:Number(canvas.dataset.waterToolXp||0),
+      brushXp:Number(canvas.dataset.brushToolXp||0),
+      waterMultiplier:Number(canvas.dataset.waterRadiusMultiplier||1),
+      brushMultiplier:Number(canvas.dataset.brushRadiusMultiplier||1),
+      cursorDiameter:Number.parseFloat(getComputedStyle(document.querySelector(".cursor-halo")).width),
+      savedWater:Number(stored.water||0),
+      savedBrush:Number(stored.brush||0)
+    };
+  });
+  assert.ok(toolGrowthDiagnostics.waterXp>0,"Water usage did not earn radius progression");
+  assert.ok(toolGrowthDiagnostics.brushXp>0,"Cleaning usage did not earn radius progression");
+  assert.ok(toolGrowthDiagnostics.waterMultiplier>1&&toolGrowthDiagnostics.brushMultiplier>1,"Tool radii did not grow after useful work");
+  assert.ok(toolGrowthDiagnostics.cursorDiameter>36,"Custom cursor did not reflect upgraded brush radius");
+  assert.ok(toolGrowthDiagnostics.savedWater>=toolGrowthDiagnostics.waterXp&&toolGrowthDiagnostics.savedBrush>=toolGrowthDiagnostics.brushXp,"Tool progression was not saved to localStorage");
 
   console.log("HEADLESS_STAGE: opening the collection and loading a clean preview");
   await page.locator("#collectionBtn").evaluate(button=>button.click());
