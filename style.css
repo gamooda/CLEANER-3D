@@ -1391,9 +1391,9 @@ button,input{font-family:var(--font-ui)}
 .tut-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .tut-skip{padding:9px 12px;border:0;background:transparent;color:var(--c-ink-soft);font:600 12px var(--font-ui)}
 .tut-next{padding:9px 18px;background:linear-gradient(145deg,var(--c-mid),var(--c-deep));border:1px solid rgba(255,255,255,.7);color:var(--c-snow);font-weight:700}
-.tut-layer-up{position:relative;z-index:42!important;filter:none!important}
-.tut-focus{position:relative;z-index:43;filter:none!important;box-shadow:0 0 0 4px rgba(247,249,251,.95),0 0 0 7px var(--c-deep),0 18px 48px rgba(16,37,48,.25)!important}
-.hud-layer.tut-layer-up{z-index:42}
+.tut-layer-up{z-index:60!important;filter:none!important}
+.tut-focus{z-index:62;filter:none!important;box-shadow:0 0 0 4px rgba(247,249,251,.98),0 0 0 7px var(--c-deep),0 18px 48px rgba(16,37,48,.25)!important}
+.hud-layer.tut-layer-up{z-index:60!important}
 .empty-state{width:min(460px,calc(100vw - 32px));padding:32px;border-radius:20px}
 .empty-state h2{font-size:28px}
 .empty-state p{font:500 14px/1.6 var(--font-ui);color:var(--c-ink-soft)}
@@ -1475,3 +1475,11 @@ body.is-model-loading .topbar,body.is-model-loading #wheelStage{opacity:0!import
 
 body.is-model-loading .hud-layer *{pointer-events:none!important}
 .corner-tl,.corner-tr,.corner-bl,.corner-br,.wheel-container,.item-card{transition:transform .34s ease,filter .34s ease,opacity .34s ease}
+
+
+.load-box:before{display:none!important}
+.load-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(49,112,142,.28);border-radius:50%;background:rgba(143,193,227,.2);color:var(--c-deep);box-shadow:0 3px 10px rgba(49,112,142,.1),inset 0 1px 0 rgba(255,255,255,.9)}
+.load-icon svg{display:block}
+.loader-ring{display:none!important;animation:none!important}
+.cursor-halo{inset:auto;left:50%;top:50%;width:var(--cursor-diameter,36px);height:var(--cursor-diameter,36px);transform:translate(-50%,-50%);transition:width .38s cubic-bezier(.22,1,.36,1),height .38s cubic-bezier(.22,1,.36,1),border-color .2s ease,background .2s ease,box-shadow .2s ease}
+.tut-layer-up,.tut-focus{transform:none}
