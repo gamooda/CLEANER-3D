@@ -2042,9 +2042,9 @@ $("btnBrush").addEventListener("click",()=>chooseTool("brush"));
 $("nextObjectBtn").addEventListener("click",loadNextObject);
 
 const steps = [
-  {revealIds:["objectStage"],layerUpId:"objectStage",focusId:"canvasFrame",badge:"Шаг 1 из 3",heading:"Осмотр предмета",body:"Зажмите ПКМ и двигайте мышь, чтобы осмотреть предмет со всех сторон. Колёсико приближает и отдаляет поверхность.",pos:{top:"18%",left:"calc(50% + 220px)"}},
+  {revealIds:["objectStage","topbarStage","objectCaption"],layerUpId:"objectStage",focusId:"canvasFrame",badge:"Шаг 1 из 3",heading:"Осмотр предмета",body:"Зажмите ПКМ и двигайте мышь, чтобы осмотреть предмет со всех сторон. Колёсико приближает и отдаляет поверхность.",pos:{top:"18%",left:"calc(50% + 220px)"}},
   {revealIds:["wheelStage"],layerUpId:"wheelStage",focusId:"toolWheel",badge:"Шаг 2 из 3",heading:"Вода и чистка",body:"Сначала размочите сухую корку водой, затем уберите её щёткой. Выбирайте инструменты в дуговом селекторе или клавишами 1 и 2.",pos:{bottom:"190px",left:"calc(50% - 175px)"}},
-  {revealIds:["collectionStage"],layerUpId:"collectionStage",focusId:"collectionBtn",badge:"Шаг 3 из 3",heading:"Коллекция и новые предметы",body:"Полностью очищенные предметы сохраняются в коллекции. Кнопка «Дальше» переключает на следующий неочищенный предмет.",pos:{top:"90px",right:"82px"}}
+  {revealIds:["collectionStage","resetStage","nextStage"],layerUpId:"collectionStage",focusId:"collectionBtn",badge:"Шаг 3 из 3",heading:"Коллекция и новые предметы",body:"Полностью очищенные предметы сохраняются в коллекции. Кнопка «Дальше» переключает на следующий неочищенный предмет.",pos:{top:"90px",right:"82px"}}
 ];
 
 function revealAll() {
