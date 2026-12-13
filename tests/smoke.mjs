@@ -388,6 +388,8 @@ try {
   assert.ok(pointerDiagnostics.raycasts>0,"RAF raycast scheduler did not run");
 
   console.log("HEADLESS_STAGE: verifying saved water and brush radius upgrades");
+  await page.locator("#btnWater").click();
+  await page.waitForTimeout(120);
   const waterGrowth=await page.evaluate(()=>{
     const canvas=document.getElementById("cleanCanvas");
     return {
