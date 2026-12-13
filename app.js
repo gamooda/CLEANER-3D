@@ -246,6 +246,7 @@ controls.update();
 
 const loader = new GLTFLoader();
 const raycaster = new THREE.Raycaster();
+const occlusionRaycaster = new THREE.Raycaster();
 const pointerNdc = new THREE.Vector2();
 
 function resizeRenderer() {
@@ -287,6 +288,7 @@ class DirtLayer {
     this.label=label;
     this.meshIndex=meshIndex;
     this.segmentSingleMesh=segmentSingleMesh;
+    this.transparentOccluders=mesh.userData.transparentOccluders||[];
     mesh.updateWorldMatrix(true,false);
     const meshWorldBounds=new THREE.Box3().setFromObject(mesh);
     const meshWorldSize=meshWorldBounds.getSize(new THREE.Vector3());
@@ -480,6 +482,10 @@ class DirtLayer {
     const faceNormal=new THREE.Vector3();
     const center=new THREE.Vector3();
     const outward=new THREE.Vector3();
+    const worldCenter=new THREE.Vector3();
+    const worldNormal=new THREE.Vector3();
+    const normalMatrix=new THREE.Matrix3().getNormalMatrix(this.mesh.matrixWorld);
+    const occluderScratch=[];
     const groups=geometry.groups||[];
     const groupMode=groups.length>1;
     const materialList=Array.isArray(this.mesh.material)?this.mesh.material:[this.mesh.material];
@@ -507,6 +513,26 @@ class DirtLayer {
       const groupIndex=group?groups.indexOf(group):0;
       const faceMaterial=groupMode?materialList[group?.materialIndex??0]:(Array.isArray(this.mesh.material)?materialList[0]:this.mesh.material);
       if(isTransparentSurfaceMaterial(faceMaterial)) continue;
+      if(this.transparentOccluders.length) {
+        worldCenter.copy(center).applyMatrix4(this.mesh.matrixWorld);
+        occluderScratch.length=0;
+        for(const occluder of this.transparentOccluders) if(occluder.bounds.containsPoint(worldCenter)) occluderScratch.push(occluder.mesh);
+        if(occluderScratch.length) {
+          worldNormal.copy(faceNormal).applyMatrix3(normalMatrix).normalize();
+          const rayDistance=this.worldReferenceSize*1.5;
+          const rayOrigin=worldCenter.clone().addScaledVector(worldNormal,rayDistance);
+          occlusionRaycaster.set(rayOrigin,worldNormal.clone().negate());
+          occlusionRaycaster.near=.001;
+          occlusionRaycaster.far=rayDistance;
+          const occlusionHits=occlusionRaycaster.intersectObjects(occluderScratch,false);
+          const hiddenByGlass=occlusionHits.some(hit=>{
+            const materials=Array.isArray(hit.object.material)?hit.object.material:[hit.object.material];
+            const material=materials[hit.face?.materialIndex??0];
+            return isTransparentSurfaceMaterial(material)&&hit.distance<rayDistance-.002;
+          });
+          if(hiddenByGlass) continue;
+        }
+      }
       let part;
       if (groupMode) {
         part=groupParts[Math.max(0,groupIndex)]||this.ensurePart("Часть "+(groupIndex+1));
@@ -884,10 +910,16 @@ function createDirtLayers(root,itemIndex) {
   const rootWorldSize=rootWorldBounds.getSize(new THREE.Vector3());
   const objectWorldSize=Math.max(rootWorldSize.x,rootWorldSize.y,rootWorldSize.z,.001);
   const sourceMeshes=[];
+  const transparentOccluders=[];
   root.traverse(node=>{
-    if (!node.isMesh||!node.geometry||!node.geometry.attributes.uv) return;
+    if (!node.isMesh||!node.geometry) return;
     const materials=Array.isArray(node.material)?node.material:[node.material];
-    if (!materials.some(material=>!isTransparentSurfaceMaterial(material))) return;
+    if (materials.some(isTransparentSurfaceMaterial)) {
+      const bounds=new THREE.Box3().setFromObject(node);
+      bounds.expandByScalar(objectWorldSize*.015);
+      transparentOccluders.push({mesh:node,bounds});
+    }
+    if (!node.geometry.attributes.uv||!materials.some(material=>!isTransparentSurfaceMaterial(material))) return;
     sourceMeshes.push(node);
   });
   const singleMesh=sourceMeshes.length===1;
@@ -898,6 +930,7 @@ function createDirtLayers(root,itemIndex) {
     node.castShadow=false;
     node.receiveShadow=false;
     node.userData.cleanMaterial=node.material;
+    node.userData.transparentOccluders=transparentOccluders;
     const layerIndex=++meshIndex;
     const readable=node.name?String(node.name).replace(/[_.-]+/g," ").trim():"";
     const label=readable&& !/^mesh\s*\d*$/i.test(readable)?readable:"Деталь "+layerIndex;
@@ -1190,8 +1223,12 @@ function clearCurrentModel() {
   cameraFocusMotion=null;
   clearPartFlashes();
   partProgressRows.clear();
-  $("partProgressList")?.replaceChildren();
-  $("partTooltip")?.classList.remove("visible");
+  $("drumStage")?.replaceChildren();
+  $("drumDots")?.replaceChildren();
+  drumEntries=[];
+  drumRows=[];
+  drumDots=[];
+  partProgressRows.clear();
   for (const layer of layers) layer.dispose();
   layers = [];
   const oldRoots = [...modelPivot.children];
@@ -2030,6 +2067,7 @@ function runTutorialStep(index) {
   const step=steps[index];
   step.revealIds.forEach(id=>$(id).classList.add("visible"));
   $(step.layerUpId).classList.add("tut-layer-up");
+  $(step.layerUpId).closest(".hud-layer")?.classList.add("tut-layer-up");
   $(step.focusId).classList.add("tut-focus");
   $("tutBadge").textContent=step.badge;
   $("tutHeading").textContent=step.heading;
