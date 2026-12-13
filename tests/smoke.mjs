@@ -8,6 +8,10 @@ const root=process.cwd();
 const catalog=JSON.parse(await readFile(resolve(root,"catalog.json"),"utf8"));
 const appSource=await readFile(resolve(root,"app.js"),"utf8");
 assert.ok(appSource.includes("BRUSH_WORLD_RADIUS_RATIO = .028"),"Brush world radius was not reduced");
+assert.ok(appSource.includes('TOOL_GROWTH_STORAGE_KEY = "cleaner3d.toolGrowth.v1"'),"Persistent tool growth storage key is missing");
+assert.ok(appSource.includes("TOOL_GROWTH_MAX_MULTIPLIER = 1.72"),"Maximum tool radius progression is missing");
+assert.ok(appSource.includes("awardToolGrowth(\"water\",result.wetAdded)")&&appSource.includes("awardToolGrowth(\"brush\",result.cleaned)"),"Water and brush growth must be earned from actual cleaned area");
+assert.ok(appSource.includes("function getToolRadiusMultiplier(tool)")&&appSource.includes("refreshToolGrowthCursor()"),"Tool radius progression and cursor update are missing");
 assert.ok(appSource.includes("Math.pow(1.0-distance/radius,2.0)"),"Brush radial falloff is missing");
 assert.ok(appSource.includes("function smoothstepMask"),"Smooth wet/dirt mask transitions are missing");
 assert.ok(appSource.includes("colorTexture.minFilter=THREE.LinearFilter"),"Color mask must use linear filtering");
@@ -15,6 +19,7 @@ assert.ok(appSource.includes("surfaceTexture.minFilter=THREE.LinearFilter"),"Sur
 assert.ok(appSource.includes("colorTexture.generateMipmaps=false")&&appSource.includes("surfaceTexture.generateMipmaps=false"),"Mask mipmaps must be disabled");
 assert.ok(!appSource.includes("NearestFilter")&&!appSource.includes("alphaTest:"),"Mask uses a hard sampling or alpha cutoff");
 assert.ok(!appSource.includes("hasDryEdge"),"The artificial wet edge rim must be removed");
+assert.ok(!appSource.includes("function updatePartTooltip"),"Technical mesh hover tooltip must remain removed");
 assert.ok(appSource.includes("files.tonemapped?.url")&&appSource.includes("scene.backgroundBlurriness=.16"),"The softly blurred Poly Haven JPG panorama is not configured");
 assert.ok(appSource.includes("function isTransparentSurfaceMaterial")&&appSource.includes("hiddenByGlass"),"Glass-occluded polygons are not excluded from dirt masks");
 assert.ok(appSource.includes("material.opacity<.95")||appSource.includes("opacity<.95"),"Transparent material opacity is not considered");
@@ -28,6 +33,13 @@ assert.equal(catalog.requiresDiffuseTexture,true,"Diffuse/albedo maps must be ma
 assert.deepEqual(models.slice(0,5).map(model=>model.apiId),requiredStarterIds,"The first five Poly Haven models must remain first");
 assert.ok(models.every(model=>model.diffuseTexture&&model.include?.[model.diffuseTexture]),"Every model must have a verified original diffuse map");
 assert.ok(models.every(model=>!model.localTexturedAsset&&!model.fastAsset&&!model.fastStart),"Local and texture-free model fallbacks must be removed");
+const htmlSource=await readFile(resolve(root,"index.html"),"utf8");
+const styleSource=await readFile(resolve(root,"style.css"),"utf8");
+assert.ok(htmlSource.includes('class="load-icon"')&&!htmlSource.includes('class="loader-ring"'),"Loading panel must use a static icon instead of a spinner");
+assert.ok(styleSource.includes(".load-icon{")&&styleSource.includes(".loader-ring{display:none!important;animation:none!important}"),"Static loading icon styles or spinner removal are missing");
+assert.ok(styleSource.includes(".tut-layer-up{z-index:60!important;filter:none!important}")&&!styleSource.includes(".tut-layer-up{position:relative"),"Tutorial highlighting must not alter HUD positioning");
+assert.ok(styleSource.includes(".tut-focus{z-index:62;filter:none!important;")&&!styleSource.includes(".tut-focus{position:relative"),"Tutorial focus must not alter target positioning");
+assert.ok(styleSource.includes("var(--cursor-diameter,36px)"),"Custom cursor must reflect tool radius upgrades");
 const gameplayModel=models[0];
 const completedModel=models.find(model=>model.apiId==="Barrel_02");
 assert.ok(completedModel,"Barrel 02 must remain in the catalog");
@@ -166,6 +178,39 @@ try {
   const gameplayElapsed=Date.now()-gameplayStarted;
   await page.waitForFunction(()=>document.getElementById("cleanCanvas")?.dataset.environmentBackgroundLoaded==="true",null,{timeout:16000,polling:100});
   await page.waitForTimeout(280);
+  await page.waitForFunction(()=>document.getElementById("tutPopover")?.classList.contains("active"),null,{timeout:2000,polling:50});
+  await page.locator("#tutNext").click();
+  const tutorialStepTwo=await page.evaluate(()=>{
+    const node=document.getElementById("wheelStage");
+    const style=getComputedStyle(node);
+    const rect=node.getBoundingClientRect();
+    return {position:style.position,top:rect.top,bottom:style.bottom,left:rect.left,zIndex:style.zIndex};
+  });
+  assert.equal(tutorialStepTwo.position,"absolute","Tool selector lost its absolute positioning during tutorial step 2");
+  assert.ok(Number.parseFloat(tutorialStepTwo.bottom)>0&&tutorialStepTwo.top>innerHeight/2,"Tool selector left the bottom-center position during tutorial step 2");
+  await page.locator("#tutNext").click();
+  const tutorialStepThree=await page.evaluate(()=>{
+    const collection=document.getElementById("collectionStage");
+    const next=document.getElementById("nextStage");
+    const collectionStyle=getComputedStyle(collection);
+    const nextStyle=getComputedStyle(next);
+    const collectionRect=collection.getBoundingClientRect();
+    const nextRect=next.getBoundingClientRect();
+    return {
+      collectionPosition:collectionStyle.position,
+      collectionTop:collectionStyle.top,
+      collectionRight:collectionStyle.right,
+      collectionX:collectionRect.left,
+      nextPosition:nextStyle.position,
+      nextBottom:nextStyle.bottom,
+      nextRight:nextStyle.right,
+      nextY:nextRect.top
+    };
+  });
+  assert.equal(tutorialStepThree.collectionPosition,"absolute","Collection button lost its absolute positioning during tutorial step 3");
+  assert.ok(Number.parseFloat(tutorialStepThree.collectionTop)>0&&Number.parseFloat(tutorialStepThree.collectionRight)>0&&tutorialStepThree.collectionX>innerWidth/2,"Collection button left the upper-right corner during tutorial step 3");
+  assert.equal(tutorialStepThree.nextPosition,"absolute","Next button lost its absolute positioning during tutorial step 3");
+  assert.ok(Number.parseFloat(tutorialStepThree.nextBottom)>0&&Number.parseFloat(tutorialStepThree.nextRight)>0&&tutorialStepThree.nextY>innerHeight/2,"Next button left the bottom-right corner during tutorial step 3");
   await page.evaluate(()=>{
     document.getElementById("tutPopover")?.classList.remove("active");
     document.getElementById("tutDimmer")?.classList.remove("active");
