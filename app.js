@@ -1307,6 +1307,16 @@ function showLoading(visible,message="Загрузка модели…",progress
       caption.style.removeProperty("pointer-events");
     }
   }
+  const instruction=$("liveInstruction");
+  if(instruction) {
+    if(visible) {
+      instruction.style.setProperty("opacity","0","important");
+      instruction.style.pointerEvents="none";
+    } else {
+      instruction.style.removeProperty("opacity");
+      instruction.style.removeProperty("pointer-events");
+    }
+  }
 }
 
 function updateCaption(item) {
