@@ -167,13 +167,14 @@ try {
     topbarPointerEvents:getComputedStyle(document.getElementById("topbarStage")).pointerEvents,
     captionOpacity:getComputedStyle(document.getElementById("objectCaption")).opacity,
     wheelPointerEvents:getComputedStyle(document.getElementById("wheelStage")).pointerEvents,
-    instructionOpacity:getComputedStyle(document.getElementById("liveInstruction")).opacity
+    instructionOpacity:getComputedStyle(document.getElementById("liveInstruction")).opacity,
+    hudOpacity:getComputedStyle(document.getElementById("hudLayer")).opacity
   }));
   assert.equal(loadingHud.loading,true,"HUD was not hidden while the model loaded");
   assert.equal(loadingHud.topbarPointerEvents,"none","Topbar remained interactive during loading");
   assert.equal(loadingHud.wheelPointerEvents,"none","Tool wheel remained interactive during loading");
   assert.equal(loadingHud.captionOpacity,"0","Object caption remained visible during loading");
-  assert.ok(Number(loadingHud.instructionOpacity)<.02,"Instruction remained visible during loading");
+  assert.ok(Number(loadingHud.hudOpacity)<.02,"HUD remained visible during loading");
   await gameplayComplete;
   const gameplayElapsed=Date.now()-gameplayStarted;
   await page.waitForFunction(()=>document.getElementById("cleanCanvas")?.dataset.environmentBackgroundLoaded==="true",null,{timeout:16000,polling:100});
