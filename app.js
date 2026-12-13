@@ -1222,10 +1222,6 @@ function optimizeModel(root) {
 function clearCurrentModel() {
   cameraFocusMotion=null;
   clearPartFlashes();
-  drumEntries=[];
-  drumRows=[];
-  drumDots=[];
-  partProgressRows.clear();
   $("drumStage")?.replaceChildren();
   $("drumDots")?.replaceChildren();
   drumEntries=[];
