@@ -22,6 +22,11 @@ const TEXTURE_UPLOAD_INTERVAL = 1000/30;
 const MODEL_LOAD_TIMEOUT_MS = 12000;
 const POLYHAVEN_API_ROOT = "https://api.polyhaven.com";
 const COMPLETED_STORAGE_KEY = "cleaner3d.completed.v2";
+const TOOL_GROWTH_STORAGE_KEY = "cleaner3d.toolGrowth.v1";
+const TOOL_GROWTH_XP_CAP = 180000;
+const TOOL_GROWTH_LEVEL_COUNT = 12;
+const TOOL_GROWTH_LEVEL_XP = TOOL_GROWTH_XP_CAP/TOOL_GROWTH_LEVEL_COUNT;
+const TOOL_GROWTH_MAX_MULTIPLIER = 1.72;
 const fallbackItems = [];
 
 let items = [];
@@ -69,6 +74,9 @@ let targetDistance = 3.35;
 let baseDistance = 3.35;
 let lastFrameTime = performance.now();
 const completedItems = readCompletedItems();
+const toolGrowth = readToolGrowth();
+let toolGrowthPendingSave = 0;
+let toolGrowthLastSave = performance.now();
 const activeWaves = [];
 let environmentBackgroundTexture = null;
 
@@ -1706,10 +1714,79 @@ function requestSurfaceRaycast(clientX,clientY,mode,callback) {
   });
 }
 
-function getBrushRadius(hit,layer) {
-  const radius=layer.getBrushRadiusForHit(hit);
+function readToolGrowth() {
+  try {
+    const stored=JSON.parse(localStorage.getItem(TOOL_GROWTH_STORAGE_KEY)||"{}");
+    return {
+      water:Math.max(0,Math.min(TOOL_GROWTH_XP_CAP,Number(stored.water)||0)),
+      brush:Math.max(0,Math.min(TOOL_GROWTH_XP_CAP,Number(stored.brush)||0))
+    };
+  } catch (error) {
+    console.warn("Unable to read saved tool growth:",error);
+    return {water:0,brush:0};
+  }
+}
+
+function persistToolGrowth() {
+  try {
+    localStorage.setItem(TOOL_GROWTH_STORAGE_KEY,JSON.stringify(toolGrowth));
+    toolGrowthPendingSave=0;
+    toolGrowthLastSave=performance.now();
+  } catch (error) {
+    console.warn("Unable to save tool growth:",error);
+  }
+}
+
+function getToolGrowthLevel(tool) {
+  return Math.min(TOOL_GROWTH_LEVEL_COUNT,Math.floor(toolGrowth[tool]/TOOL_GROWTH_LEVEL_XP));
+}
+
+function getToolRadiusMultiplier(tool) {
+  const xp=Math.max(0,Math.min(TOOL_GROWTH_XP_CAP,toolGrowth[tool]||0));
+  return 1+(TOOL_GROWTH_MAX_MULTIPLIER-1)*(xp/TOOL_GROWTH_XP_CAP);
+}
+
+function refreshToolGrowthCursor() {
+  const multiplier=getToolRadiusMultiplier(currentTool);
+  const diameter=36*multiplier;
+  customCursor.style.setProperty("--cursor-diameter",diameter.toFixed(1)+"px");
+  customCursor.dataset.radiusMultiplier=multiplier.toFixed(3);
+  canvas.dataset.waterRadiusMultiplier=getToolRadiusMultiplier("water").toFixed(3);
+  canvas.dataset.brushRadiusMultiplier=getToolRadiusMultiplier("brush").toFixed(3);
+  canvas.dataset.activeToolRadiusMultiplier=multiplier.toFixed(3);
+}
+
+function awardToolGrowth(tool,pixels) {
+  const amount=Math.max(0,Math.floor(Number(pixels)||0));
+  if(!amount||currentIsPreview||!Object.prototype.hasOwnProperty.call(toolGrowth,tool)) return;
+  const previousLevel=getToolGrowthLevel(tool);
+  const previousXp=toolGrowth[tool];
+  toolGrowth[tool]=Math.min(TOOL_GROWTH_XP_CAP,previousXp+amount);
+  const gained=toolGrowth[tool]-previousXp;
+  if(!gained) return;
+  toolGrowthPendingSave+=gained;
+  refreshToolGrowthCursor();
+  if(toolGrowthPendingSave>=1200||performance.now()-toolGrowthLastSave>=1800) persistToolGrowth();
+  const newLevel=getToolGrowthLevel(tool);
+  if(newLevel>previousLevel) {
+    const percent=Math.round((getToolRadiusMultiplier(tool)-1)*100);
+    triggerToast((tool==="water"?"Вода":"Чистка")+" усилена • радиус +"+percent+"%",tool==="water"?"info":"success");
+  }
+}
+
+window.addEventListener("pagehide",persistToolGrowth);
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden") persistToolGrowth();
+});
+
+function getBrushRadius(hit,layer,tool=currentTool) {
+  const multiplier=getToolRadiusMultiplier(tool);
+  const baseRadius=layer.getBrushRadiusForHit(hit);
+  const radius=THREE.MathUtils.clamp(baseRadius*multiplier,3.5,48);
+  canvas.dataset.lastBrushRadiusBasePixels=baseRadius.toFixed(2);
   canvas.dataset.lastBrushRadiusPixels=radius.toFixed(2);
-  canvas.dataset.lastBrushRadiusWorld=layer.worldBrushRadius.toFixed(5);
+  canvas.dataset.lastBrushRadiusWorld=(layer.worldBrushRadius*multiplier).toFixed(5);
+  canvas.dataset.lastBrushRadiusMultiplier=multiplier.toFixed(3);
   canvas.dataset.brushWorldRatio=String(BRUSH_WORLD_RADIUS_RATIO);
   return radius;
 }
@@ -1804,7 +1881,7 @@ function triggerToast(message,type="info") {
 function interactWithHit(hit) {
   if (currentIsPreview||!hit||!hit.uv||!hit.object.userData.dirtLayer) return;
   const layer=hit.object.userData.dirtLayer;
-  const result=layer.apply(hit.uv,currentTool,getBrushRadius(hit,layer));
+  const result=layer.apply(hit.uv,currentTool,getBrushRadius(hit,layer,currentTool));
   if (result.dry&&currentTool==="brush"&&performance.now()>dryToastCooldown) {
     triggerToast("Сначала размочите сухую грязь водой","warning");
     dryToastCooldown=performance.now()+1200;
@@ -1823,6 +1900,8 @@ function interactWithHit(hit) {
     renderPartProgress();
     toolFeedback();
     refreshStats(true);
+    if(currentTool==="water") awardToolGrowth("water",result.wetAdded);
+    else awardToolGrowth("brush",result.cleaned);
   }
 }
 
@@ -1858,6 +1937,7 @@ function chooseTool(tool) {
   customCursor.classList.toggle("tool-water",tool==="water");
   customCursor.classList.toggle("tool-brush",tool==="brush");
   $("cursorIconSlot").innerHTML=tool==="water"?iconWaterSVG:iconBrushSVG;
+  refreshToolGrowthCursor();
   refreshStats(false);
 }
 
