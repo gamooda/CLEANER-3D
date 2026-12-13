@@ -916,7 +916,7 @@ function createDirtLayers(root,itemIndex) {
     const materials=Array.isArray(node.material)?node.material:[node.material];
     if (materials.some(isTransparentSurfaceMaterial)) {
       const bounds=new THREE.Box3().setFromObject(node);
-      bounds.expandByScalar(objectWorldSize*.015);
+      bounds.expandByScalar(objectWorldSize*.12);
       transparentOccluders.push({mesh:node,bounds});
     }
     if (!node.geometry.attributes.uv||!materials.some(material=>!isTransparentSurfaceMaterial(material))) return;
