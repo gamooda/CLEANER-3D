@@ -15,7 +15,11 @@ assert.ok(appSource.includes("surfaceTexture.minFilter=THREE.LinearFilter"),"Sur
 assert.ok(appSource.includes("colorTexture.generateMipmaps=false")&&appSource.includes("surfaceTexture.generateMipmaps=false"),"Mask mipmaps must be disabled");
 assert.ok(!appSource.includes("NearestFilter")&&!appSource.includes("alphaTest:"),"Mask uses a hard sampling or alpha cutoff");
 assert.ok(!appSource.includes("hasDryEdge"),"The artificial wet edge rim must be removed");
-assert.ok(appSource.includes("files.tonemapped?.url")&&appSource.includes("scene.backgroundBlurriness=.02"),"The sharp Poly Haven JPG panorama is not configured");
+assert.ok(appSource.includes("files.tonemapped?.url")&&appSource.includes("scene.backgroundBlurriness=.16"),"The softly blurred Poly Haven JPG panorama is not configured");
+assert.ok(appSource.includes("function isTransparentSurfaceMaterial")&&appSource.includes("hiddenByGlass"),"Glass-occluded polygons are not excluded from dirt masks");
+assert.ok(appSource.includes("material.opacity<.95")||appSource.includes("opacity<.95"),"Transparent material opacity is not considered");
+assert.ok(appSource.includes("transmission>0"),"Material transmission is not considered");
+assert.ok(appSource.includes("function renderDrum()")&&appSource.includes("function initDrumControls()"),"Inertial 3D part drum is missing");
 
 const models=catalog.models||[];
 const requiredStarterIds=["vintage_pocket_watch","medical_box","jug_01","metal_jug","bench_vice_01"];
@@ -187,7 +191,11 @@ try {
       triangles:Number(canvas.dataset.modelTriangles||0),
       layers:Number(canvas.dataset.modelLayerCount||0),
       partCount:Number(canvas.dataset.modelPartCount||0),
-      partRows:document.querySelectorAll("#partProgressList .part-progress-row").length,
+      partRows:document.querySelectorAll("#drumStage .part-row").length,
+      partNames:[...document.querySelectorAll("#drumStage .part-name")].map(node=>node.textContent),
+      drumLoop:document.getElementById("drumViewport")?.dataset.loop||"",
+      sourceLink:document.getElementById("sourceLink")?.href||"",
+      ratioTagPresent:Boolean(document.getElementById("cursorRatioTag")),
       maskResolution:Number(canvas.dataset.modelMaskResolution||0),
       maskUploads:Number(canvas.dataset.maskUploadCount||0),
       arcToolCount:document.querySelectorAll("#toolWheel .tool-node").length,
@@ -216,8 +224,8 @@ try {
       progressLabel:document.getElementById("loadLabel")?.textContent||"",
       progressPercent:document.getElementById("loadPercent")?.textContent||"",
       loadingHud:document.body.classList.contains("is-model-loading"),
-      captionLeft:parseFloat(getComputedStyle(caption).left),
-      captionTop:parseFloat(getComputedStyle(caption).top),
+      captionLeft:caption.getBoundingClientRect().left,
+      captionTop:caption.getBoundingClientRect().top,
       topbarOpacity:getComputedStyle(document.getElementById("topbarStage")).opacity,
       wheelOpacity:getComputedStyle(document.getElementById("wheelStage")).opacity
     };
@@ -232,19 +240,22 @@ try {
   assert.ok(gameplay.triangles>0&&gameplay.triangles<=25000,"Runtime triangle count is outside the limit");
   assert.ok(gameplay.layers>0,"Gameplay dirt masks were not initialized");
   assert.ok(gameplay.partCount>0,"Logical model details were not created");
-  assert.ok(gameplay.partRows>0,"Detail progress list was not rendered");
+  assert.ok(gameplay.partRows>0,"3D detail drum was not rendered");
+  assert.ok(gameplay.partNames.every(name=>!/[A-Za-z]/.test(name)),"The detail drum contains technical English mesh names: "+gameplay.partNames.join(", "));
+  assert.ok(gameplay.sourceLink.includes("polyhaven.com/a/"+gameplayModel.apiId),"Current model source link does not point to Poly Haven");
+  assert.equal(gameplay.ratioTagPresent,true,"Cursor percentage badge is missing");
   assert.equal(gameplay.arcToolCount,2,"The tool selector must contain exactly two arc icons");
   assert.equal(gameplay.waterActive,true,"Water icon should be active initially");
   assert.equal(gameplay.brushActive,false,"Brush icon should start inactive");
   assert.equal(gameplay.toastIconPresent,true,"Game notification icon is missing");
-  assert.equal(gameplay.partTooltipPresent,true,"Part hover tooltip is missing");
+  assert.equal(gameplay.partTooltipPresent,false,"Technical mesh tooltip must not be rendered near the cursor");
   assert.equal(gameplay.maskResolution,512,"Dirt mask resolution is not 512x512");
   assert.ok(gameplay.maskUploads>0,"Initial dirt texture upload did not occur");
   assert.equal(gameplay.dirtPbr,"true","Dirt PBR roughness and bump maps were not attached");
   assert.equal(gameplay.dryRoughness,1,"Dry crust roughness must be 1.0");
   assert.ok(Math.abs(gameplay.wetRoughness-.1)<.001,"Wet dirt roughness must be 0.10");
   assert.ok(["true","fallback"].includes(gameplay.environment),"Artist Workshop HDRI or its fallback did not initialize");
-  assert.equal(gameplay.environmentBlur,"0.02","Background blur must be 0.02");
+  assert.equal(gameplay.environmentBlur,"0.16","Background blur must use the soft depth-of-field setting");
   assert.equal(gameplay.backgroundLoaded,"true","Artist Workshop tonemapped JPG background did not load");
   assert.equal(gameplay.backgroundFormat,"jpg","Workshop background must use the tonemapped JPG panorama");
   assert.ok(gameplay.backgroundWidth>=2048&&gameplay.backgroundWidth<=4096,"Workshop JPG panorama must be at least 2K and capped at 4K");
@@ -258,7 +269,7 @@ try {
   assert.ok(Number(gameplay.topbarOpacity)>.9&&Number(gameplay.wheelOpacity)>.9,"Workspace HUD did not fade back in");
   assert.equal(gameplay.progressLabel,"Готово","Loading state did not complete");
   assert.equal(gameplay.progressPercent,"100%","Progress did not reach 100%");
-  assert.ok(gameplay.captionLeft<40&&gameplay.captionTop>=76,"Object caption is not in the upper-left corner");
+  assert.ok(gameplay.captionLeft<40&&gameplay.captionTop>=50,"Object card is not in the upper-left corner");
   assert.ok(gameplayElapsed<22000,"First model failed to finish within the rendering and mask initialization budget: "+gameplayElapsed+" ms");
 
   console.log("HEADLESS_STAGE: dismissing the first-run tutorial");
@@ -306,18 +317,11 @@ try {
   assert.equal(brushBeforeZoom.world,brushAfterZoom.world,"Brush world size changed after zooming the camera");
   assert.equal(brushBeforeZoom.ratio,.028,"Brush size was not reduced to the compact world-space ratio");
   assert.ok(brushBeforeZoom.pixels>=3.5&&brushBeforeZoom.pixels<=28,"Projected UV brush radius is outside its compact limits");
-  let hoveredPart="";
-  for (const point of [
-    [.50,.50],[.44,.43],[.56,.43],[.42,.52],[.58,.52],[.50,.37],[.50,.63],[.37,.50],[.63,.50]
-  ]) {
-    await page.mouse.move(canvasBox.x+canvasBox.width*point[0],canvasBox.y+canvasBox.height*point[1]);
-    await page.waitForTimeout(70);
-    if (await page.locator("#partTooltip").evaluate(node=>node.classList.contains("visible"))) {
-      hoveredPart=await page.locator("#partTooltip").innerText();
-      break;
-    }
-  }
-  assert.match(hoveredPart,/:\s*\d+%$/,"Hover tooltip did not show a part name and percentage");
+  assert.equal(await page.locator("#partTooltip").count(),0,"Technical mesh tooltip must be absent");
+  await page.mouse.click(centerX,centerY,{button:"right"});
+  await page.waitForFunction(()=>document.getElementById("cursorRatioTag")?.classList.contains("visible"),null,{timeout:2500,polling:50});
+  const ratioText=await page.locator("#cursorRatioTag").innerText();
+  assert.match(ratioText,/\d+%\s*\/\s*\d+%/,"Right-click did not show the cleaned/remaining percentage badge");
   await page.keyboard.down("Alt");
   await page.mouse.wheel(0,120);
   await page.keyboard.up("Alt");
