@@ -1787,7 +1787,8 @@ function getBrushRadius(hit,layer,tool=currentTool) {
   const radius=THREE.MathUtils.clamp(baseRadius*multiplier,3.5,48);
   canvas.dataset.lastBrushRadiusBasePixels=baseRadius.toFixed(2);
   canvas.dataset.lastBrushRadiusPixels=radius.toFixed(2);
-  canvas.dataset.lastBrushRadiusWorld=(layer.worldBrushRadius*multiplier).toFixed(5);
+  canvas.dataset.lastBrushRadiusWorld=layer.worldBrushRadius.toFixed(5);
+  canvas.dataset.lastBrushRadiusEffectiveWorld=(layer.worldBrushRadius*multiplier).toFixed(5);
   canvas.dataset.lastBrushRadiusMultiplier=multiplier.toFixed(3);
   canvas.dataset.brushWorldRatio=String(BRUSH_WORLD_RADIUS_RATIO);
   return radius;
