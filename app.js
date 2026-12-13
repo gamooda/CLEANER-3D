@@ -1753,6 +1753,8 @@ function refreshToolGrowthCursor() {
   customCursor.dataset.radiusMultiplier=multiplier.toFixed(3);
   canvas.dataset.waterRadiusMultiplier=getToolRadiusMultiplier("water").toFixed(3);
   canvas.dataset.brushRadiusMultiplier=getToolRadiusMultiplier("brush").toFixed(3);
+  canvas.dataset.waterToolXp=String(toolGrowth.water);
+  canvas.dataset.brushToolXp=String(toolGrowth.brush);
   canvas.dataset.activeToolRadiusMultiplier=multiplier.toFixed(3);
 }
 
