@@ -169,13 +169,15 @@ try {
     captionOpacity:getComputedStyle(document.getElementById("objectCaption")).opacity,
     wheelPointerEvents:getComputedStyle(document.getElementById("wheelStage")).pointerEvents,
     instructionOpacity:getComputedStyle(document.getElementById("liveInstruction")).opacity,
-    hudOpacity:getComputedStyle(document.getElementById("hudLayer")).opacity
+    hudInlineOpacity:document.getElementById("hudLayer").style.opacity,
+    hudInlinePriority:document.getElementById("hudLayer").style.getPropertyPriority("opacity")
   }));
   assert.equal(loadingHud.loading,true,"HUD was not hidden while the model loaded");
   assert.equal(loadingHud.topbarPointerEvents,"none","Topbar remained interactive during loading");
   assert.equal(loadingHud.wheelPointerEvents,"none","Tool wheel remained interactive during loading");
   assert.equal(loadingHud.captionOpacity,"0","Object caption remained visible during loading");
-  assert.ok(Number(loadingHud.hudOpacity)<.02,"HUD remained visible during loading");
+  assert.equal(loadingHud.hudInlineOpacity,"0","HUD opacity was not set to hidden during loading");
+  assert.equal(loadingHud.hudInlinePriority,"important","HUD hide must override all styles during loading");
   await gameplayComplete;
   const gameplayElapsed=Date.now()-gameplayStarted;
   await page.waitForFunction(()=>document.getElementById("cleanCanvas")?.dataset.environmentBackgroundLoaded==="true",null,{timeout:16000,polling:100});
