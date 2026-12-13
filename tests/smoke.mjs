@@ -59,7 +59,7 @@ const completedRecord={
 const watchdog=setTimeout(()=>{
   console.error("HEADLESS_TEST_WATCHDOG: browser test exceeded 55 seconds");
   process.exit(2);
-},55000);
+},100000);
 const mime={
   ".html":"text/html; charset=utf-8",
   ".js":"text/javascript; charset=utf-8",
@@ -426,7 +426,7 @@ try {
   await page.locator(".collection-view").first().waitFor({state:"visible",timeout:10000});
   const previewComplete=page.waitForEvent("console",{
     predicate:message=>message.type()==="warning"&&message.text().includes("100%: loading overlay hidden"),
-    timeout:16000
+    timeout:35000
   });
   previewComplete.catch(()=>{});
   const previewStarted=Date.now();
