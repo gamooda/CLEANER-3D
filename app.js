@@ -313,6 +313,7 @@ class DirtLayer {
     this.dirtStrength=new Uint8Array(this.size*this.size);
     this.wetness=new Uint8Array(this.size*this.size);
     this.coverage=new Uint8Array(this.size*this.size);
+    this.brushGrowthAwarded=new Uint8Array(this.size*this.size);
     this.seed=seed>>>0;
     this.dryRoughness=1;
     this.wetRoughness=.1;
@@ -793,7 +794,7 @@ class DirtLayer {
     const minX=Math.max(0,Math.floor(cx-radius)),maxX=Math.min(this.size-1,Math.ceil(cx+radius));
     const minY=Math.max(0,Math.floor(cy-radius)),maxY=Math.min(this.size-1,Math.ceil(cy+radius));
     const radiusSq=radius*radius;
-    let changed=false,dry=false,wetAdded=0,cleaned=0;
+    let changed=false,dry=false,wetAdded=0,cleaned=0,scrubbed=0;
     let dirtyMinX=this.size,dirtyMinY=this.size,dirtyMaxX=-1,dirtyMaxY=-1;
     for (let y=minY;y<=maxY;y++) for (let x=minX;x<=maxX;x++) {
       const dx=x+.5-cx,dy=y+.5-cy;
@@ -825,6 +826,10 @@ class DirtLayer {
         if (nextStrength!==previousStrength) {
           this.dirtStrength[index]=nextStrength;
           pixelChanged=true;
+          if(!this.brushGrowthAwarded[index]) {
+            this.brushGrowthAwarded[index]=1;
+            scrubbed++;
+          }
         }
         if (nextStrength<=26) {
           this.state[index]=0;
@@ -863,9 +868,9 @@ class DirtLayer {
       }
       this.markDirty(dirtyMinX,dirtyMinY,dirtyMaxX,dirtyMaxY);
       this.cleanedPixels+=cleaned;
-      return {changed,dry,wetAdded,cleaned,completedParts:autoCompleted};
+      return {changed,dry,wetAdded,cleaned,scrubbed,completedParts:autoCompleted};
     }
-    return {changed:false,dry,wetAdded:0,cleaned:0,completedParts:[]};
+    return {changed:false,dry,wetAdded:0,cleaned:0,scrubbed:0,completedParts:[]};
   }
 
   counts() {
@@ -882,6 +887,7 @@ class DirtLayer {
     this.material.dispose();
     this.state.fill(0);
     this.coverage.fill(0);
+    this.brushGrowthAwarded.fill(0);
     this.componentMap.fill(0);
     this.facePartIds.fill(0);
     this.noise.fill(0);
@@ -891,6 +897,7 @@ class DirtLayer {
     this.canvas.height=0;
     this.state=null;
     this.coverage=null;
+    this.brushGrowthAwarded=null;
     this.componentMap=null;
     this.facePartIds=null;
     this.parts.length=0;
@@ -1914,7 +1921,7 @@ function interactWithHit(hit) {
     toolFeedback();
     refreshStats(true);
     if(currentTool==="water") awardToolGrowth("water",result.wetAdded);
-    else awardToolGrowth("brush",result.cleaned);
+    else awardToolGrowth("brush",result.scrubbed);
   }
 }
 
