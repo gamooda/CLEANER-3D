@@ -1482,4 +1482,3 @@ body.is-model-loading .hud-layer *{pointer-events:none!important}
 .load-icon svg{display:block}
 .loader-ring{display:none!important;animation:none!important}
 .cursor-halo{inset:auto;left:50%;top:50%;width:var(--cursor-diameter,36px);height:var(--cursor-diameter,36px);transform:translate(-50%,-50%);transition:width .38s cubic-bezier(.22,1,.36,1),height .38s cubic-bezier(.22,1,.36,1),border-color .2s ease,background .2s ease,box-shadow .2s ease}
-.tut-layer-up,.tut-focus{transform:none}
