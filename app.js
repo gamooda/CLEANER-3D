@@ -944,9 +944,9 @@ function createDirtLayers(root,itemIndex) {
     }
   }
   const elapsed=performance.now()-started;
-  console.warn("[CLEANER-3D] "+(currentItem?.apiId||"model")+" component UV masks created in "+elapsed.toFixed(1)+" ms; meshes="+layers.length+"; details="+layers.reduce((sum,layer)=>sum+layer.parts.length,0));
+  console.warn("[CLEANER-3D] "+(currentItem?.apiId||"model")+" component UV masks created in "+elapsed.toFixed(1)+" ms; meshes="+layers.length+"; details="+layers.reduce((sum,layer)=>sum+layer.parts.filter(part=>part.total>0).length,0));
   canvas.dataset.modelMaskResolution=String(layers[0]?.size||0);
-  canvas.dataset.modelPartCount=String(layers.reduce((sum,layer)=>sum+layer.parts.length,0));
+  canvas.dataset.modelPartCount=String(layers.reduce((sum,layer)=>sum+layer.parts.filter(part=>part.total>0).length,0));
   if (!layers.length) triggerToast("У модели не найдена UV-развёртка для слоя загрязнений","warning");
   renderPartProgress(true);
   return {elapsed,meshCount:layers.length};
@@ -1607,7 +1607,7 @@ async function switchObject(index,cleanView=false,fallbackDepth=0) {
     refreshStats(false);
     canvas.dataset.modelTriangles=String(actualTriangles);
     canvas.dataset.modelLayerCount=String(layers.length);
-    canvas.dataset.modelPartCount=String(layers.reduce((sum,layer)=>sum+layer.parts.length,0));
+    canvas.dataset.modelPartCount=String(layers.reduce((sum,layer)=>sum+layer.parts.filter(part=>part.total>0).length,0));
     canvas.dataset.modelTextureLoaded="true";
     canvas.dataset.modelTextureCount=String(textureStats.count);
     canvas.dataset.modelTextureWidth=String(textureStats.maxWidth);
