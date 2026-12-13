@@ -69,6 +69,10 @@ jobs:
           assert "files.tonemapped?.url" in source and "new THREE.TextureLoader().loadAsync(backgroundUrl)" in source, "Artist Workshop tonemapped JPG background is missing"
           assert "Math.min(2048,renderer.capabilities.maxTextureSize||2048)" in source, "Workshop JPG background must be capped at 4K"
           assert "BRUSH_WORLD_RADIUS_RATIO = .028" in source, "Brush world radius must be reduced"
+          assert 'TOOL_GROWTH_STORAGE_KEY = "cleaner3d.toolGrowth.v1"' in source, "Persistent tool growth storage key is missing"
+          assert "TOOL_GROWTH_MAX_MULTIPLIER = 1.72" in source, "Tool radius upgrade cap is missing"
+          assert 'awardToolGrowth("water",result.wetAdded)' in source and 'awardToolGrowth("brush",result.cleaned)' in source, "Tool growth must be based on useful work pixels"
+          assert "localStorage.setItem(TOOL_GROWTH_STORAGE_KEY" in source and "function refreshToolGrowthCursor()" in source, "Tool growth persistence or cursor update is missing"
           assert "Math.pow(1.0-distance/radius,2.0)" in source, "Soft radial brush falloff is missing"
           assert "Math.sqrt(uvArea/worldArea)" in source, "Brush radius must be projected from world space to UV space"
           assert "function smoothstepMask" in source, "Smooth wetness and dirt-alpha transitions are missing"
@@ -93,6 +97,7 @@ jobs:
           assert 'class="hud-layer"' in html and 'id="drumStage"' in html and 'id="drumDots"' in html, "Corner HUD and 3D part drum are missing"
           assert 'id="sourceLink"' in html and 'id="itemTotal"' in html, "Poly Haven source link or overall progress badge is missing"
           assert 'id="collectionStage"' in html and 'id="resetStage"' in html and 'id="nextStage"' in html, "Corner dock actions are missing"
+          assert 'class="load-icon"' in html and 'class="loader-ring"' not in html, "Loading card must show a static icon without a spinner"
           assert 'class="tools-arc"' in html, "The uploaded animated arc tool selector is missing"
           assert "partTooltip" not in html, "Technical mesh tooltip must be removed"
           assert 'id="btnWater" data-id="water"' in html and 'id="btnBrush" data-id="clean"' in html, "Arc tool selectors are not wired to the game controls"
@@ -107,6 +112,10 @@ jobs:
           assert '"Oswald"' in styles and '"Golos Text"' in styles, "HUD typography must use Oswald and Golos Text"
           assert "backdrop-filter:blur(22px)" in styles and "rgba(247,249,251,.72)" in styles, "Frosted glass style is missing"
           assert ".part-row.is-center" in styles and ".drum-dot-btn.active" in styles, "3D drum active detail and dot indicators are missing"
+          assert ".tut-layer-up{z-index:60!important;filter:none!important}" in styles and ".tut-focus{z-index:62;filter:none!important;" in styles, "Tutorial focus must not change HUD target positioning"
+          assert ".tut-layer-up{position:relative" not in styles and ".tut-focus{position:relative" not in styles, "Tutorial focus overrides absolute corner positioning"
+          assert ".loader-ring{display:none!important;animation:none!important}" in styles, "Rotating loading spinner is not disabled"
+          assert "var(--cursor-diameter,36px)" in styles, "The custom cursor must visualize upgraded radius"
           print(f"Validated {len(models)} direct Poly Haven 1K models, {len(ids)} diffuse textures, per-detail masks, front-face-only dirt and animated arc tools")
           print(f"Validated {len(models)} direct Poly Haven 1K models, {len(ids)} diffuse textures, 12,000 base polygons, 25,000 runtime triangles, 512 dirt masks and 30 Hz texture updates")
           PY
