@@ -503,10 +503,12 @@ class DirtLayer {
       center.copy(aPos).add(bPos).add(cPos).multiplyScalar(1/3);
       outward.copy(center).sub(boxCenter);
       if (outward.lengthSq()>1e-10&&faceNormal.dot(outward.normalize())<-.15) continue;
+      const group=groupMode?groups.find(entry=>i>=entry.start&&i<entry.start+entry.count):null;
+      const groupIndex=group?groups.indexOf(group):0;
+      const faceMaterial=groupMode?materialList[group?.materialIndex??0]:(Array.isArray(this.mesh.material)?materialList[0]:this.mesh.material);
+      if(isTransparentSurfaceMaterial(faceMaterial)) continue;
       let part;
       if (groupMode) {
-        const group=groups.find(entry=>i>=entry.start&&i<entry.start+entry.count);
-        const groupIndex=group?groups.indexOf(group):0;
         part=groupParts[Math.max(0,groupIndex)]||this.ensurePart("Часть "+(groupIndex+1));
       } else if (this.segmentSingleMesh) {
         part=this.ensurePart(this.classifyTriangle(faceNormal,center,boxCenter));
@@ -867,6 +869,13 @@ class DirtLayer {
   }
 }
 
+function isTransparentSurfaceMaterial(material) {
+  if(!material) return true;
+  const opacity=Number.isFinite(Number(material.opacity))?Number(material.opacity):1;
+  const transmission=Number(material.transmission||0);
+  return material.transparent===true||opacity<.95||transmission>0;
+}
+
 function createDirtLayers(root,itemIndex) {
   layers=[];
   partProgressRows.clear();
@@ -876,7 +885,10 @@ function createDirtLayers(root,itemIndex) {
   const objectWorldSize=Math.max(rootWorldSize.x,rootWorldSize.y,rootWorldSize.z,.001);
   const sourceMeshes=[];
   root.traverse(node=>{
-    if (node.isMesh&&node.geometry&&node.geometry.attributes.uv) sourceMeshes.push(node);
+    if (!node.isMesh||!node.geometry||!node.geometry.attributes.uv) return;
+    const materials=Array.isArray(node.material)?node.material:[node.material];
+    if (!materials.some(material=>!isTransparentSurfaceMaterial(material))) return;
+    sourceMeshes.push(node);
   });
   const singleMesh=sourceMeshes.length===1;
   let meshIndex=0;
@@ -1097,7 +1109,6 @@ function initDrumControls() {
   viewport.addEventListener("pointercancel",end);
 }
 
-function updatePartTooltip() {\n  return;\n}\n
 function updatePartFlashes(now) {
   for (const layer of layers) layer.updatePartFlashes(now);
 }
