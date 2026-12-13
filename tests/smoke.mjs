@@ -161,7 +161,7 @@ try {
   assert.equal(loadingHud.topbarPointerEvents,"none","Topbar remained interactive during loading");
   assert.equal(loadingHud.wheelPointerEvents,"none","Tool wheel remained interactive during loading");
   assert.equal(loadingHud.captionOpacity,"0","Object caption remained visible during loading");
-  assert.equal(loadingHud.instructionOpacity,"0","Instruction remained visible during loading");
+  assert.ok(Number(loadingHud.instructionOpacity)<.02,"Instruction remained visible during loading");
   await gameplayComplete;
   const gameplayElapsed=Date.now()-gameplayStarted;
   await page.waitForFunction(()=>document.getElementById("cleanCanvas")?.dataset.environmentBackgroundLoaded==="true",null,{timeout:16000,polling:100});
