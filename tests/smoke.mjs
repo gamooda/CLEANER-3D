@@ -184,10 +184,10 @@ try {
     const node=document.getElementById("wheelStage");
     const style=getComputedStyle(node);
     const rect=node.getBoundingClientRect();
-    return {position:style.position,top:rect.top,bottom:style.bottom,left:rect.left,zIndex:style.zIndex};
+    return {position:style.position,top:rect.top,bottom:style.bottom,left:rect.left,zIndex:style.zIndex,viewportHeight:window.innerHeight};
   });
   assert.equal(tutorialStepTwo.position,"absolute","Tool selector lost its absolute positioning during tutorial step 2");
-  assert.ok(Number.parseFloat(tutorialStepTwo.bottom)>0&&tutorialStepTwo.top>innerHeight/2,"Tool selector left the bottom-center position during tutorial step 2");
+  assert.ok(Number.parseFloat(tutorialStepTwo.bottom)>0&&tutorialStepTwo.top>tutorialStepTwo.viewportHeight/2,"Tool selector left the bottom-center position during tutorial step 2");
   await page.locator("#tutNext").click();
   const tutorialStepThree=await page.evaluate(()=>{
     const collection=document.getElementById("collectionStage");
@@ -204,13 +204,15 @@ try {
       nextPosition:nextStyle.position,
       nextBottom:nextStyle.bottom,
       nextRight:nextStyle.right,
-      nextY:nextRect.top
+      nextY:nextRect.top,
+      viewportHeight:window.innerHeight,
+      viewportWidth:window.innerWidth
     };
   });
   assert.equal(tutorialStepThree.collectionPosition,"absolute","Collection button lost its absolute positioning during tutorial step 3");
-  assert.ok(Number.parseFloat(tutorialStepThree.collectionTop)>0&&Number.parseFloat(tutorialStepThree.collectionRight)>0&&tutorialStepThree.collectionX>innerWidth/2,"Collection button left the upper-right corner during tutorial step 3");
+  assert.ok(Number.parseFloat(tutorialStepThree.collectionTop)>0&&Number.parseFloat(tutorialStepThree.collectionRight)>0&&tutorialStepThree.collectionX>tutorialStepThree.viewportWidth/2,"Collection button left the upper-right corner during tutorial step 3");
   assert.equal(tutorialStepThree.nextPosition,"absolute","Next button lost its absolute positioning during tutorial step 3");
-  assert.ok(Number.parseFloat(tutorialStepThree.nextBottom)>0&&Number.parseFloat(tutorialStepThree.nextRight)>0&&tutorialStepThree.nextY>innerHeight/2,"Next button left the bottom-right corner during tutorial step 3");
+  assert.ok(Number.parseFloat(tutorialStepThree.nextBottom)>0&&Number.parseFloat(tutorialStepThree.nextRight)>0&&tutorialStepThree.nextY>tutorialStepThree.viewportHeight/2,"Next button left the bottom-right corner during tutorial step 3");
   await page.evaluate(()=>{
     document.getElementById("tutPopover")?.classList.remove("active");
     document.getElementById("tutDimmer")?.classList.remove("active");
