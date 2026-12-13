@@ -1766,7 +1766,7 @@ function getToolRadiusMultiplier(tool) {
 function refreshToolGrowthCursor() {
   const multiplier=getToolRadiusMultiplier(currentTool);
   const diameter=36*multiplier;
-  customCursor.style.setProperty("--cursor-diameter",diameter.toFixed(1)+"px");
+  customCursor.style.setProperty("--cursor-diameter",diameter.toFixed(3)+"px");
   customCursor.dataset.radiusMultiplier=multiplier.toFixed(3);
   canvas.dataset.waterRadiusMultiplier=getToolRadiusMultiplier("water").toFixed(3);
   canvas.dataset.brushRadiusMultiplier=getToolRadiusMultiplier("brush").toFixed(3);
