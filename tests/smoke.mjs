@@ -393,7 +393,7 @@ try {
     return {
       xp:Number(canvas.dataset.waterToolXp||0),
       multiplier:Number(canvas.dataset.waterRadiusMultiplier||1),
-      diameter:Number.parseFloat(getComputedStyle(document.querySelector(".cursor-halo")).width)
+      diameter:Number.parseFloat(getComputedStyle(document.getElementById("customCursor")).getPropertyValue("--cursor-diameter"))
     };
   });
   assert.ok(waterGrowth.xp>=60000,"Saved water upgrade XP was not loaded");
