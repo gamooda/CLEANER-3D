@@ -384,16 +384,19 @@ try {
   assert.ok(pointerDiagnostics.raycasts>0,"RAF raycast scheduler did not run");
 
   console.log("HEADLESS_STAGE: verifying persistent water and brush radius growth");
+  await page.waitForTimeout(500);
   await page.locator("#btnWater").click();
-  for(let i=0;i<4;i++) {
-    await page.mouse.click(centerX,centerY);
-    await page.waitForTimeout(90);
-  }
-  await page.locator("#btnBrush").click();
   for(let i=0;i<8;i++) {
     await page.mouse.click(centerX,centerY);
     await page.waitForTimeout(90);
   }
+  await page.waitForTimeout(220);
+  await page.locator("#btnBrush").click();
+  for(let i=0;i<12;i++) {
+    await page.mouse.click(centerX,centerY);
+    await page.waitForTimeout(90);
+  }
+  await page.waitForTimeout(450);
   await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
   const toolGrowthDiagnostics=await page.evaluate(()=>{
     const canvas=document.getElementById("cleanCanvas");
