@@ -1222,6 +1222,9 @@ function optimizeModel(root) {
 function clearCurrentModel() {
   cameraFocusMotion=null;
   clearPartFlashes();
+  drumEntries=[];
+  drumRows=[];
+  drumDots=[];
   partProgressRows.clear();
   $("drumStage")?.replaceChildren();
   $("drumDots")?.replaceChildren();
@@ -1997,7 +2000,6 @@ canvas.addEventListener("pointercancel",()=>{
   middlePointer=null;
   customCursor.classList.remove("is-down");
 });
-canvas.addEventListener("pointerleave",()=>{});
 canvas.addEventListener("contextmenu",event=>event.preventDefault());
 canvas.addEventListener("auxclick",event=>{if(event.button===1)event.preventDefault();});
 
