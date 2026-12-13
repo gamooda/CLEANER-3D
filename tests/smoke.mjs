@@ -10,7 +10,7 @@ const appSource=await readFile(resolve(root,"app.js"),"utf8");
 assert.ok(appSource.includes("BRUSH_WORLD_RADIUS_RATIO = .028"),"Brush world radius was not reduced");
 assert.ok(appSource.includes('TOOL_GROWTH_STORAGE_KEY = "cleaner3d.toolGrowth.v1"'),"Persistent tool growth storage key is missing");
 assert.ok(appSource.includes("TOOL_GROWTH_MAX_MULTIPLIER = 1.72"),"Maximum tool radius progression is missing");
-assert.ok(appSource.includes("awardToolGrowth(\"water\",result.wetAdded)")&&appSource.includes("awardToolGrowth(\"brush\",result.cleaned)"),"Water and brush growth must be earned from actual cleaned area");
+assert.ok(appSource.includes("awardToolGrowth(\"water\",result.wetAdded)")&&appSource.includes("awardToolGrowth(\"brush\",result.scrubbed)"),"Water and brush growth must be earned from actual cleaned area");
 assert.ok(appSource.includes("function getToolRadiusMultiplier(tool)")&&appSource.includes("refreshToolGrowthCursor()"),"Tool radius progression and cursor update are missing");
 assert.ok(appSource.includes("Math.pow(1.0-distance/radius,2.0)"),"Brush radial falloff is missing");
 assert.ok(appSource.includes("function smoothstepMask"),"Smooth wet/dirt mask transitions are missing");
