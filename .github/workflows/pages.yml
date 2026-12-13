@@ -60,7 +60,7 @@ jobs:
           assets = list(Path("assets/models").rglob("*.glb")) if Path("assets/models").exists() else []
           assert not assets, f"Obsolete local GLBs remain: {assets}"
           source = Path("app.js").read_text(encoding="utf-8")
-          assert "MODEL_LOAD_TIMEOUT_MS = 12000" in source, "Runtime model timeout must be 12 seconds"
+          assert "MODEL_LOAD_TIMEOUT_MS = 18000" in source, "Runtime model timeout must be 18 seconds"
           assert "localTexturedAsset" not in source, "Application still references removed local GLB paths"
           assert "DIRT_TEXTURE_SIZE = 512" in source, "Dirt buffers must be 512x512"
           assert "TEXTURE_UPLOAD_INTERVAL = 1000/30" in source, "Dirt GPU uploads must be throttled to 30 Hz"
